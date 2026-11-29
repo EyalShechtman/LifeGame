@@ -1482,9 +1482,9 @@ addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) e.preventDefault();
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0'].includes(e.key)) e.preventDefault(); }, true);
 addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); });
 
-/* ---------------- contact bar, recruiter view, first-visit tour ---------------- */
+/* ---------------- contact bar, first-visit tour ---------------- */
 const EMAIL = 'eyal.shechtman@gmail.com';
-const quick = document.getElementById('quick'), tour = document.getElementById('tour'), toastEl = document.getElementById('toast');
+const tour = document.getElementById('tour'), toastEl = document.getElementById('toast');
 let toastT = 0, modeBeforeSheet = null;
 function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 1800); }
 function copyEmail(){
@@ -1492,39 +1492,25 @@ function copyEmail(){
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(EMAIL).then(done, () => toast(EMAIL));
   else toast(EMAIL);
 }
-const linkOf = p => p.facts.find(([k, v]) => /^https?:/.test(v) && ['Link', 'Demo', 'Code'].includes(k.split(' · ')[0]));
-document.getElementById('qProjects').innerHTML = PLAYERS.filter(p => p.id !== 'chewy').map(p => {
-  const f = linkOf(p), u = f && f[1], lbl = !f ? '' : f[0].startsWith('Demo') ? 'demo video' : f[0].startsWith('Code') ? 'code' : u.replace(/^https?:\/\/(www\.)?/, '').split(/[/?]/)[0];
-  return `<li><b>${p.name}</b><span>${p.short}</span>${u ? `<a href="${u}" target="_blank" rel="noopener">${lbl} ↗</a>` : '<span></span>'}</li>`;
-}).join('') + `<li><b>EyalBot</b><span>This site's chess opponent: a neural net trained on 6,606 of my chess.com games, exported to ONNX and run in your browser.</span><span></span></li>`;
 function openSheet(el){
   closeDemo();
   if (document.pointerLockElement) document.exitPointerLock();
-  for (const s of [quick, tour]) if (s !== el) s.hidden = true;
   if (modeBeforeSheet === null){ modeBeforeSheet = mode; mode = 'sheet'; }
   for (const k in keys) keys[k] = false;
   el.hidden = false; el.scrollTop = 0;
-  const f = el.querySelector('[data-next],[data-close]'); if (f && !COARSE) f.focus({ preventScroll:true });
+  const f = el.querySelector('[data-next]') || el.querySelector('[data-close]'); if (f && !COARSE) f.focus({ preventScroll:true });
 }
 function closeSheets(){
-  quick.hidden = tour.hidden = true;
+  tour.hidden = true;
   if (modeBeforeSheet !== null){ mode = modeBeforeSheet; modeBeforeSheet = null; }
   try { localStorage.setItem('cr_toured', '1'); } catch (_) {}
 }
 function tourStep(i){ tour.querySelectorAll('[data-step]').forEach(d => d.hidden = +d.dataset.step !== i); tour.scrollTop = 0; }
 function openTour(){ tourStep(0); openSheet(tour); }
-function openQuick(){ openSheet(quick); }
-document.getElementById('cbRec').addEventListener('click', openQuick);
-document.getElementById('cbWho').addEventListener('click', openQuick);
 document.getElementById('cbCopy').addEventListener('click', copyEmail);
-document.getElementById('rotRec').addEventListener('click', openQuick);
-quick.querySelector('[data-copy]').addEventListener('click', copyEmail);
-for (const s of [quick, tour]){
-  s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) closeSheets(); });
-  s.addEventListener('keydown', e => e.stopPropagation());
-}
+tour.addEventListener('click', e => { if (e.target === tour || e.target.closest('[data-close]')) closeSheets(); });
+tour.addEventListener('keydown', e => e.stopPropagation());
 tour.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => tourStep(+b.closest('[data-step]').dataset.step + 1)));
-tour.querySelector('[data-rec]').addEventListener('click', () => { closeSheets(); openQuick(); });
 addEventListener('keydown', e => { if (modeBeforeSheet !== null && e.key === 'Escape') closeSheets(); }, true);
 function maybeTour(){ let seen = false; try { seen = localStorage.getItem('cr_toured') === '1'; } catch (_) {} if (!seen) openTour(); }
 function start(){ phoneLandscape(); document.getElementById('title').hidden = true; mode = 'walk'; Music.set(true); document.getElementById('tbtns').hidden = false; maybeTour(); coachStart(); }
