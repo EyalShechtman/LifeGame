@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f0e6">
+<title>Eyal Shechtman · Static HTML for dummies</title>
+<meta name="description" content="Eyal Shechtman, founding engineer at Arkero in Seattle. Work, hackathons and projects on one plain page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<style>
+*{box-sizing:border-box}
+html{background:#f4f0e6}
+body{margin:0;background:#f4f0e6;color:#1b1814;font-family:Newsreader,Georgia,serif;-webkit-text-size-adjust:100%}
+a{color:#1b1814}a:hover,a:focus-visible{color:#a3322a}
+main{max-width:760px;margin:0 auto;padding:40px 24px 72px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-family:Nunito,sans-serif}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.2em;color:#7d6f5b}
+.back{font:800 13px Nunito,sans-serif;text-decoration:none;padding:10px 16px;border:1.5px solid #1b1814;border-radius:999px}
+.back:hover,.back:focus-visible{border-color:#a3322a}
+h1{margin:56px 0 12px;font:400 76px/.95 Anton,sans-serif;letter-spacing:.005em}
+.intro{margin:0;font-size:23px;line-height:1.4;max-width:600px;color:#3d362d}
+h2{margin:56px 0 0;padding-bottom:10px;font:800 11px Nunito,sans-serif;letter-spacing:.22em;color:#a3322a}
+h2:first-of-type{margin-top:64px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:18px 0;border-top:1px solid #ded5c3}
+.row:last-of-type{border-bottom:1px solid #ded5c3}
+.row b{font:800 19px Nunito,sans-serif}
+.role{font:600 13px Nunito,sans-serif;color:#7d6f5b}
+.row p{margin:4px 0 0;font-size:18px;line-height:1.45;color:#3d362d}
+.num{font:400 26px/1 Anton,sans-serif;text-align:right;text-decoration:none}
+.num small{display:block;font:600 12px Nunito,sans-serif;color:#7d6f5b;margin-top:4px}
+.else{margin:0;font-size:18px;line-height:1.6;color:#3d362d}
+h2.e{margin-bottom:10px;padding-bottom:0}
+footer{margin-top:72px;padding-top:28px;border-top:2px solid #1b1814}
+.mail{font-size:34px;font-style:italic;text-decoration-thickness:1px;text-underline-offset:6px;overflow-wrap:anywhere}
+.links{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px;font:800 14px Nunito,sans-serif}
+.links .home{margin-left:auto}
+@media (max-width:620px){
+  main{padding:28px 20px 56px}
+  h1{font-size:52px;margin-top:40px}
+  .intro{font-size:20px}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .num{text-align:left;margin-top:6px}
+  .mail{font-size:26px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span class="kicker">STATIC HTML FOR DUMMIES</span>
+    <a class="back" href="/">← Back to the card room</a>
+  </div>
+
+  <h1>EYAL SHECHTMAN</h1>
+  <p class="intro">Founding engineer at Arkero, in Seattle.</p>
+
+  <h2>WORK</h2>
+  <div class="row">
+    <div><b>Arkero</b> <span class="role">Founding engineer · 2026 –</span><p>AI agents and a sponsorship CRM for pro football clubs. Engineer #2 at a $6M seed.</p></div>
+    <a class="num" href="https://arkero.ai">5 + 2<small>clubs live + MLS pilots</small></a>
+  </div>
+  <div class="row">
+    <div><b>Chewy</b> <span class="role">Software engineer · 2025 – 26</span><p>An agentic Airflow framework that automated 11 workflows. Order imports 30% faster.</p></div>
+    <span class="num">3RD<small>of 200, internal hackathon</small></span>
+  </div>
+  <div class="row">
+    <div><b>TAMID at UW</b> <span class="role">Founder and president · 2024 –</span><p>Started the chapter and grew it to 80+ members consulting for 6+ startups. Hosted UW’s first Startupathon, with 200+ participants.</p></div>
+    <span class="num">80+<small>members</small></span>
+  </div>
+
+  <h2>HACKATHONS</h2>
+  <div class="row">
+    <div><b>BeamBell</b> <span class="role">YC × Google DeepMind · 2025</span><p>AI phone agents that call around for competitive intel. Won a YC interview.</p></div>
+    <a class="num" href="https://beambell.com">1ST<small>of ~350</small></a>
+  </div>
+  <div class="row">
+    <div><b>Dress2Impress</b> <span class="role">OpenAI GPT-5 · 2025</span><p>Your webcam becomes an avatar, a GPT stylist dresses it, and it walks a runway.</p></div>
+    <a class="num" href="https://youtu.be/s8o59vPj6kY">4TH<small>of ~800</small></a>
+  </div>
+  <div class="row">
+    <div><b>OpenStylist</b> <span class="role">Meta Llama · 2025</span><p>Outfits planned with real products. Open source, 150k views on Reddit.</p></div>
+    <a class="num" href="https://github.com/parsakhaz/open-ai-stylist">84★<small>7th of 300+</small></a>
+  </div>
+
+  <h2>PROJECTS</h2>
+  <div class="row">
+    <div><b>Panenka</b><p>A daily football quiz where every answer is a penalty kick.</p></div>
+    <a class="num" href="https://dailypanenka.com">274<small>games, first 13 days</small></a>
+  </div>
+  <div class="row">
+    <div><b>Pictur.ai</b><p>45+ AI image tools in one place, plus an iPhone app. Built solo.</p></div>
+    <a class="num" href="https://pictur.ai">1,200+<small>images made</small></a>
+  </div>
+  <div class="row">
+    <div><b>Blitz</b><p>Mass texting and email, co-founded. Used by student groups and a city.</p></div>
+    <span class="num">7 + 1<small>orgs + the City of Medina</small></span>
+  </div>
+  <div class="row">
+    <div><b>VidUnderstand</b><p>Search hours of video by what happened in it. Rust and Gemini.</p></div>
+    <a class="num" href="https://github.com/EyalShechtman/open-ai-video-understanding">CODE<small>on GitHub</small></a>
+  </div>
+
+  <h2 class="e">ELSE</h2>
+  <p class="else">EyalBot, a neural net trained on 6,606 of my chess games. Club soccer in the ECNL with Crossfire, then UPSL with Bellevue Athletic. Informatics and Economics at the University of Washington, December 2026.</p>
+
+  <footer>
+    <a class="mail" href="mailto:eyal.shechtman@gmail.com">eyal.shechtman@gmail.com</a>
+    <div class="links">
+      <a href="https://www.linkedin.com/in/eyal-shechtman">LinkedIn</a><a href="https://github.com/EyalShechtman">GitHub</a><a href="https://x.com/EyalShechtman">X</a><a class="home" href="/">← Back to the card room</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>
