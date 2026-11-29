@@ -7,7 +7,7 @@
 <title>Eyal's Card Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=5">
+<link rel="stylesheet" href="src/styles.css?v=6">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -28,27 +28,52 @@
 <div id="keys" class="hud"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span>Drag to look</span><span>Click to open</span><span><kbd>Shift</kbd> run</span><span><kbd>E</kbd> interact</span><span><kbd>V</kbd> dog's eyes</span><span><kbd>M</kbd> music</span><span><kbd>H</kbd> help</span></div>
 <div id="prompt" class="hud" hidden></div>
 
-<div id="dlg" class="hud" hidden role="dialog" aria-label="Conversation at the table">
-  <div class="who"><span class="tgt"><button type="button" id="dlgPrev" aria-label="Previous player">‹</button><span id="dlgName">ARKERO</span><button type="button" id="dlgNext" aria-label="Next player">›</button></span><span id="dlgCount">TAP A PLAYER TO ASK</span></div>
-  <p id="dlgText" aria-live="polite"></p>
-  <p id="dlgAside" hidden></p>
-  <div id="more" hidden></div>
-  <div class="dlgRow">
-  <div class="acts" id="acts">
-    <button class="act call" type="button" data-q="build"><span class="chip">BUILD</span>What do you build?</button>
-    <button class="act fold" type="button" data-q="who"><span class="chip">WHO</span>Who uses it?</button>
-    <button class="act raise" type="button" data-q="proof"><span class="chip">PROVE</span>Prove it</button>
-    <button class="act allin" type="button" data-q="show"><span class="chip">SHOW</span><em id="showLbl">Show me</em></button>
-  </div>
-  <div class="acts" id="nextRow"><button class="btn" id="talkBtn" type="button">Let’s talk</button><button class="btn ghost" id="standBtn" type="button">Stand up</button></div>
-  </div>
-  <small id="handLog" aria-live="off"></small>
+<small id="handLog" hidden aria-live="off"></small>
+<button type="button" id="seatBack" hidden><kbd>Esc</kbd><span id="seatBackLbl">Stand up</span></button>
+<button type="button" id="dealCta" hidden>▶ Deal me the highlights</button>
+<div id="pcard" hidden role="dialog" aria-label="A player's card">
+  <div class="deck" aria-hidden="true"><i></i><i></i></div>
+  <article class="face" id="pcFace">
+    <div class="media">
+      <div class="still" id="pcStill" aria-hidden="true"><b id="pcStillSuit"></b><span id="pcStillName"></span></div>
+      <iframe id="pcVid" hidden title="Project demo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+      <div class="bars" id="pcBars" aria-hidden="true"></div>
+      <a id="pcWatch" hidden target="_blank" rel="noopener">▶ Watch the demo</a>
+      <button type="button" id="pcSound" hidden aria-label="Unmute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="off" d="m22 9-6 6M16 9l6 6"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+      <div class="idx" id="pcIdx"></div>
+    </div>
+    <div class="words"><div class="head"><span class="rk" id="pcRk"></span><span class="lbl" id="pcLabel"></span></div><div class="num"><b id="pcBig"></b><span id="pcUnit"></span></div><p id="pcLine"></p></div>
+    <button type="button" class="up" id="pcUp">Swipe up for receipts ↑</button>
+  </article>
+  <article class="back" id="pcBack" hidden>
+    <div class="top"><span class="lbl">RECEIPTS</span><span class="ix" id="pcBackIdx"></span></div>
+    <div class="list" id="pcReceipts"></div>
+    <button type="button" id="pcFlip">⟲ Flip back</button>
+  </article>
+  <button type="button" class="fc fold" id="pcFold" aria-label="Fold: next card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>FOLD</span></button>
+  <button type="button" class="fc call" id="pcCall" aria-label="Call: keep this card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>CALL</span></button>
+  <p class="hint fold">swipe or ←</p><p class="hint call">swipe or →</p>
 </div>
-<div id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="demoTitle"><div class="dcard">
-  <div class="dtop"><span id="demoTitle"></span><button type="button" class="btn" id="demoClose">Back to the table · Esc</button></div>
-  <div class="dvid"><iframe id="demoFrame" title="Project demo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-  <a id="demoOpen" target="_blank" rel="noopener">Open on YouTube ↗</a>
-</div></div>
+<div id="hand" hidden><span class="t">Your hand · <b id="handN">0</b></span><span class="mini" id="handMini"></span><button type="button" id="handGo">Let’s talk →</button></div>
+<div id="deal" hidden role="dialog" aria-label="Highlights">
+  <p class="top">HIGHLIGHTS · TAP TO HOLD</p>
+  <div class="deck" aria-hidden="true"><i></i><i></i></div>
+  <article class="dc" id="dealCard">
+    <div class="bars" id="dealBars" aria-hidden="true"></div>
+    <div class="ix" id="dealIdx"></div>
+    <div class="mid"><span class="lbl" id="dealLabel"></span><b id="dealBig"></b><span class="unit" id="dealUnit"></span><p id="dealLine"></p></div>
+    <a id="dealSite" target="_blank" rel="noopener"></a>
+  </article>
+  <div class="ctl"><button type="button" id="dealHold">❚❚ Hold</button><button type="button" id="dealSkip">Skip to the end ›</button></div>
+</div>
+<div id="cashout" hidden role="dialog" aria-labelledby="coTitle">
+  <div class="fan" id="coFan" aria-hidden="true"></div>
+  <div class="ask">
+    <h2 id="coTitle">Let’s talk</h2>
+    <div class="mailRow"><a id="coMail" href="mailto:eyal.shechtman@gmail.com">eyal.shechtman@gmail.com</a><button type="button" id="coCopy" aria-label="Copy email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+    <div class="links" id="coLinks"><button type="button" id="coBack">Back</button></div>
+  </div>
+</div>
 
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
   <div class="idx" id="cardIdx"><span>A</span><span>♦</span></div>
@@ -80,7 +105,7 @@
     <p class="kick">What's in the room</p>
     <h2>Six places to stop</h2>
     <div class="feat">
-      <div><b><i>♠</i>The poker table</b><span>Take the empty chair and a real hand plays around you. Every player is a project I built: ask what they build, who uses it, and make them prove it.</span></div>
+      <div><b><i>♠</i>The poker table</b><span>Take the empty chair and a real hand plays around you. Every player is a project I built: tap one to see its card.</span></div>
       <div><b><i>♥</i>Chess with EyalBot</b><span>A neural net trained on 6,606 of my real chess.com games. It runs in your browser and plays like me, blunders included.</span></div>
       <div><b><i>♦</i>The library</b><span>Pull a book off the shelf to read my essays, page by page.</span></div>
       <div><b><i>♣</i>The soccer wall</b><span>Photos and highlight videos from club soccer in the ECNL and my high school team.</span></div>
@@ -116,4 +141,4 @@
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=5"></script>
+<script type="module" src="src/main.js?v=6"></script>
