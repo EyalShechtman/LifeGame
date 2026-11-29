@@ -7,7 +7,7 @@
 <title>Eyal's Card Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=9">
+<link rel="stylesheet" href="src/styles.css?v=10">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -169,11 +169,11 @@
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/feed.js?v=9"></script>
+<script type="module" src="src/feed.js?v=10"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=9'); };
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=10'); };
 const onTurn = () => { if (!upright.matches) room(); };
 if (upright.matches) upright.addEventListener('change', onTurn); else room();
 </script>
