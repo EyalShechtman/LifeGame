@@ -1,8 +1,8 @@
 /* phone held upright: a full-screen feed of the seven player cards instead of the 3D room.
    Shown by CSS (pointer:coarse, portrait). The 3D room (main.js) is only loaded once the phone is turned sideways. */
-import { PLAYERS, CHAPTERS } from './content.js?v=12';
-import { hand, keep } from './hand.js?v=12';
-import { slides, secs, drawBars, fillBar, paintStill, stillFor, tapDir } from './story.js?v=12';
+import { PLAYERS, CHAPTERS } from './content.js?v=13';
+import { hand, keep } from './hand.js?v=13';
+import { slides, secs, drawBars, fillBar, paintStill, stillFor, tapDir } from './story.js?v=13';
 
 const $ = id => document.getElementById(id);
 const feed = $('feed'), media = $('fdMedia'), vid = $('fdVid'), clip = $('fdClip'), still = $('fdStill');
