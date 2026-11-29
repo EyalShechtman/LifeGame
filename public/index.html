@@ -7,7 +7,7 @@
 <title>Eyal's Card Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=4">
+<link rel="stylesheet" href="src/styles.css?v=5">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -29,17 +29,26 @@
 <div id="prompt" class="hud" hidden></div>
 
 <div id="dlg" class="hud" hidden role="dialog" aria-label="Conversation at the table">
-  <div class="who"><span id="dlgName">ARKERO</span><span id="dlgCount">PLAYER 1 OF 7</span></div>
-  <p id="dlgText"></p>
+  <div class="who"><span class="tgt"><button type="button" id="dlgPrev" aria-label="Previous player">‹</button><span id="dlgName">ARKERO</span><button type="button" id="dlgNext" aria-label="Next player">›</button></span><span id="dlgCount">TAP A PLAYER TO ASK</span></div>
+  <p id="dlgText" aria-live="polite"></p>
+  <p id="dlgAside" hidden></p>
   <div id="more" hidden></div>
+  <div class="dlgRow">
   <div class="acts" id="acts">
-    <button class="act fold" type="button" data-a="fold"><span class="chip">FOLD</span>Skip</button>
-    <button class="act call" type="button" data-a="call"><span class="chip">CALL</span>Tell me more</button>
-    <button class="act raise" type="button" data-a="raise"><span class="chip">RAISE</span>Show me everything</button>
-    <button class="act allin" type="button" data-a="allin"><span class="chip">ALL IN</span>Let's talk</button>
+    <button class="act call" type="button" data-q="build"><span class="chip">BUILD</span>What do you build?</button>
+    <button class="act fold" type="button" data-q="who"><span class="chip">WHO</span>Who uses it?</button>
+    <button class="act raise" type="button" data-q="proof"><span class="chip">PROVE</span>Prove it</button>
+    <button class="act allin" type="button" data-q="show"><span class="chip">SHOW</span><em id="showLbl">Show me</em></button>
   </div>
-  <div class="acts" id="nextRow" hidden><button class="btn" id="nextBtn" type="button">Next player</button><button class="btn ghost" id="standBtn" type="button">Stand up</button></div>
+  <div class="acts" id="nextRow"><button class="btn" id="talkBtn" type="button">Let’s talk</button><button class="btn ghost" id="standBtn" type="button">Stand up</button></div>
+  </div>
+  <small id="handLog" aria-live="off"></small>
 </div>
+<div id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="demoTitle"><div class="dcard">
+  <div class="dtop"><span id="demoTitle"></span><button type="button" class="btn" id="demoClose">Back to the table · Esc</button></div>
+  <div class="dvid"><iframe id="demoFrame" title="Project demo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <a id="demoOpen" target="_blank" rel="noopener">Open on YouTube ↗</a>
+</div></div>
 
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
   <div class="idx" id="cardIdx"><span>A</span><span>♦</span></div>
@@ -105,7 +114,7 @@
     <p class="kick">What's in the room</p>
     <h2>Six places to stop</h2>
     <div class="feat">
-      <div><b><i>♠</i>The poker table</b><span>Take the empty chair. Every player is a project I built and deals you its story. Fold, call, raise, or go all in.</span></div>
+      <div><b><i>♠</i>The poker table</b><span>Take the empty chair and a real hand plays around you. Every player is a project I built: ask what they build, who uses it, and make them prove it.</span></div>
       <div><b><i>♥</i>Chess with EyalBot</b><span>A neural net trained on 6,606 of my real chess.com games. It runs in your browser and plays like me, blunders included.</span></div>
       <div><b><i>♦</i>The library</b><span>Pull a book off the shelf to read my essays, page by page.</span></div>
       <div><b><i>♣</i>The soccer wall</b><span>Photos and highlight videos from club soccer in the ECNL and my high school team.</span></div>
@@ -141,4 +150,4 @@
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=4"></script>
+<script type="module" src="src/main.js?v=5"></script>

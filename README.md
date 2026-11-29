@@ -1,6 +1,6 @@
 # LifeGame
 
-A 3D card room in the browser (Three.js). You walk in as the dog, take the empty seat, and each player at the table pitches one project. Fold, call, raise or go all in.
+A 3D card room in the browser (Three.js). You walk in as the dog, take the empty seat, and a real hand of poker plays around you while you ask each player about the project they stand for.
 
 Around the room: a bar with a bartender (Guinness or Super Bock), a library of essays next to the fireplace, a chess table where EyalBot plays you, the soccer wall and TV, and the Music Corner with a grand piano and a guitar you can play.
 

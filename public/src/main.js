@@ -8,7 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js';
+import { PLAYERS, BANTER, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js';
 import { Chess } from './chess-engine.js';
 
 /* ---------------- content ---------------- */
@@ -266,12 +266,12 @@ function cardFace(label, sub, red){
   });
 }
 const cardBack = canvasTex(256, 360, (g, w, h) => { g.fillStyle = '#9c2731'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fbf6ea'; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 6; for (let i = -h; i < w; i += 22){ g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); } });
-const board = ['ISRAEL', 'BELLEVUE', '[DOG]', 'SEATTLE', 'NOW'];
+const board = ['ISRAEL', 'BELLEVUE', '[DOG]', 'SEATTLE', 'NOW'], boardDecor = []; // the life-story cards; a live hand replaces them while you sit
 board.forEach((t, i) => {
   const mats = [0,0,0,0, std({ map:cardFace(String(i + 1), t, i % 2 === 1), roughness:.6 }), std({ map:cardBack, roughness:.6 })].map(m => m || std({ color:'#efe6d2' }));
   const c = new THREE.Mesh(new THREE.BoxGeometry(.09, .126, .002), mats);
   c.rotation.x = -Math.PI / 2; c.rotation.z = rnd(-.04, .04);
-  c.position.set(-.24 + i * .12, TABLE_Y + .018, -.18); c.castShadow = true; table.add(c);
+  c.position.set(-.24 + i * .12, TABLE_Y + .018, -.18); c.castShadow = true; table.add(c); boardDecor.push(c);
 });
 
 /* lamp over the table */
@@ -1210,9 +1210,15 @@ addEventListener('keydown', e => {
   if (mode === 'sheet' || ((k === 'enter' || k === ' ') && e.target.closest && e.target.closest('#contactBar'))) return;
   if (mode === 'title'){ if (!startBtn.disabled) start(); return; }
   if (mode === 'station'){ if (k === 'm') Music.toggle(); else if (station) station.key(k, e); if (k !== 'tab') e.preventDefault(); return; }
+  if (mode === 'seated' && !demoEl.hidden){ if (k === 'escape') closeDemo(); return; }
   if (k === 'escape'){ if (mode === 'modal') closeCard(); else if (mode === 'seated') standUp(); else if (mode === 'soccer') soccerKey('back'); return; }
   if (mode === 'soccer'){ if (k === 'arrowleft' || k === 'a') soccerKey('prev'); else if (k === 'arrowright' || k === 'd') soccerKey('next'); else if (k === 'enter' || k === 'e') soccerKey('watch'); else if (k === '1' || k === '2') soccerKey('watch' + (+k - 1)); else if (k === 'm') Music.toggle(); e.preventDefault(); return; }
   if (mode === 'modal') return;
+  if (mode === 'seated'){
+    const q = { '1':'build', '2':'who', '3':'proof', '4':'show' }[k];
+    if (q){ const b = document.querySelector(`#acts [data-q="${q}"]`); if (!b.disabled) ask(q); return; }
+    if (k === 'arrowleft' || k === 'arrowright'){ askTarget(askI + (k === 'arrowleft' ? -1 : 1)); e.preventDefault(); return; }
+  }
   if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){ keys[k] = true; e.preventDefault(); }
   if (k === 'v' && (mode === 'walk' || mode === 'seated')) togglePov();
   if (k === 'e') interact();
@@ -1230,6 +1236,7 @@ addEventListener('mouseup', () => { dragging = false; if (mode === 'walk') cvs.s
 for (const [ev, t] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'up']])
   (t === 'down' ? cvs : window).addEventListener(ev, e => { if (mode === 'station' && station && station.ptr){ if (t === 'down'){ e.preventDefault(); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } station.ptr(t, e); } });
 addEventListener('mousemove', e => {
+  if (mode === 'seated'){ hoverSeat(e); return; }
   if (mode !== 'walk'){ hoverAt(null); return; }
   if (dragging){
     dragMoved = Math.max(dragMoved, Math.hypot(e.clientX - downX, e.clientY - downY));
@@ -1241,6 +1248,7 @@ addEventListener('mousemove', e => {
 cvs.addEventListener('mouseleave', () => hoverAt(null));
 cvs.addEventListener('click', e => {
   if (mode === 'station' && station && station.click){ station.click(e); return; }
+  if (mode === 'seated'){ const act = pickAt(e.clientX, e.clientY); if (act && act.startsWith('player:')) askTarget(+act.split(':')[1]); return; }
   if (mode !== 'walk' || dragMoved > 5) return;   // a drag to look around is not a click
   const act = pickAt(e.clientX, e.clientY);
   if (act){ hoverAt(null); doAct(act); }
@@ -1260,7 +1268,9 @@ function pickAt(x, y){
 /* hover: hand cursor plus a tag saying what a click does */
 const hoverTag = document.createElement('div'); hoverTag.id = 'hoverTag'; hoverTag.className = 'hud'; hoverTag.hidden = true; document.body.append(hoverTag);
 const actLabel = act => { const s = SPOTS.find(s => s.id === act); if (s) return s.label; if (act.startsWith('player:')){ const p = players[+act.split(':')[1]]; return p ? 'meet ' + p.name : ''; } if (act === 'guitar') return 'play the guitar'; return CHAPTERS[act] ? 'open ' + CHAPTERS[act].title : 'take a look'; };
-let hoverPending = null;
+let hoverPending = null, seatHover = null;
+/* seated: a hand cursor over the players you can ask */
+function hoverSeat(e){ if (!seatHover) requestAnimationFrame(() => { const p = seatHover; seatHover = null; if (!p || mode !== 'seated') return; const a = pickAt(p.x, p.y); cvs.style.cursor = a && a.startsWith('player:') ? 'pointer' : ''; }); seatHover = { x:e.clientX, y:e.clientY }; }
 function hoverAt(e){
   if (!e){ hoverPending = null; hoverTag.hidden = true; if (mode === 'walk' && !dragging) cvs.style.cursor = ''; return; }
   if (!hoverPending) requestAnimationFrame(() => {   // at most one raycast per frame
@@ -1276,7 +1286,7 @@ function hoverAt(e){
 const stick = document.getElementById('stick'), knob = document.getElementById('knob');
 let stickId = null, lookId = null, lookX = 0, lookY = 0, sx = 0, sy = 0, tap = null;
 const touchLayer = document.getElementById('touch');
-function tapPick(x, y){ const act = pickAt(x, y); if (act) doAct(act); else interact(); }
+function tapPick(x, y){ const act = pickAt(x, y); if (mode === 'seated'){ if (act && act.startsWith('player:')) askTarget(+act.split(':')[1]); return; } if (act) doAct(act); else interact(); }
 touchLayer.addEventListener('touchstart', e => { for (const t of e.changedTouches){
   if (t.clientX < innerWidth * .45 && stickId === null){
     stickId = t.identifier; sx = Math.max(70, t.clientX); sy = Math.min(innerHeight - 70, Math.max(70, t.clientY));
@@ -1293,7 +1303,7 @@ touchLayer.addEventListener('touchmove', e => { for (const t of e.changedTouches
 } }, { passive:true });
 const touchEnd = e => { for (const t of e.changedTouches){
   if (t.identifier === stickId){ stickId = null; stickVec = { x:0, y:0 }; knob.style.transform = ''; stick.style.left = stick.style.top = stick.style.bottom = ''; stick.classList.remove('on'); }
-  if (t.identifier === lookId){ lookId = null; if (e.type === 'touchend' && tap && performance.now() - tap.t < 300 && mode === 'walk') tapPick(tap.x, tap.y); tap = null; }
+  if (t.identifier === lookId){ lookId = null; if (e.type === 'touchend' && tap && performance.now() - tap.t < 300 && (mode === 'walk' || mode === 'seated')) tapPick(tap.x, tap.y); tap = null; }
 } };
 touchLayer.addEventListener('touchend', touchEnd); touchLayer.addEventListener('touchcancel', touchEnd);
 document.getElementById('prompt').addEventListener('click', () => interact());
@@ -1314,8 +1324,9 @@ const sidePanels = ['dlg', 'stUI', 'soccerUI'].map(id => document.getElementById
 let viewShift = 0;
 function updateViewShift(dt){
   let w = 0;
-  if (shortLand.matches) for (const el of sidePanels) if (!el.hidden){ w = el.offsetWidth + 10; break; }
-  document.body.classList.toggle('side', w > 0);
+  /* phones: every side panel; bigger screens: the table panel, which sits on the right there too */
+  for (const el of sidePanels) if (!el.hidden && (shortLand.matches || el === sidePanels[0])){ w = el.offsetWidth + 10; break; }
+  document.body.classList.toggle('side', w > 0 && shortLand.matches);
   const tgt = w / 2;
   if (viewShift === tgt) return;
   viewShift += (tgt - viewShift) * Math.min(1, dt * 7); if (Math.abs(tgt - viewShift) < .5) viewShift = tgt;
@@ -1487,6 +1498,7 @@ document.getElementById('qProjects').innerHTML = PLAYERS.filter(p => p.id !== 'c
   return `<li><b>${p.name}</b><span>${p.short}</span>${u ? `<a href="${u}" target="_blank" rel="noopener">${lbl} ↗</a>` : '<span></span>'}</li>`;
 }).join('') + `<li><b>EyalBot</b><span>This site's chess opponent: a neural net trained on 6,606 of my chess.com games, exported to ONNX and run in your browser.</span><span></span></li>`;
 function openSheet(el){
+  closeDemo();
   if (document.pointerLockElement) document.exitPointerLock();
   for (const s of [quick, tour]) if (s !== el) s.hidden = true;
   if (modeBeforeSheet === null){ modeBeforeSheet = mode; mode = 'sheet'; }
@@ -1526,7 +1538,7 @@ const COACH = [
   { title:'Walk around', text:() => COARSE ? 'Put your left thumb down on the left half of the screen and drag to walk. Push far to run.' : 'Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk. Hold <kbd>Shift</kbd> to run.', done:c => c.moved > 1.6 || c.seen.size > 0 },
   { title:'Look around', text:() => COARSE ? 'Drag with your right thumb to turn the camera.' : 'Move the mouse to turn. Click the room once to lock the mouse; <kbd>Esc</kbd> lets it go.', done:c => c.turned > 1.3 || c.seen.size > 0 },
   { title:'Take the empty chair', text:() => 'Follow the gold marker to the poker table. Stand on the glowing ring and ' + (COARSE ? 'tap <kbd>E</kbd>.' : 'press <kbd>E</kbd>.'), target:() => SEAT, done:c => c.seen.has('sat') || mode === 'sitting' || mode === 'seated' },
-  { title:'Play a hand', text:() => 'Every player is a chapter of my work. <b style="display:inline;font:inherit;color:var(--gold)">Call</b> hears the pitch, <b style="display:inline;font:inherit;color:var(--gold)">Raise</b> shows links and details, Fold skips.', done:c => [...c.seen].some(f => f.startsWith('p-')) },
+  { title:'Ask a player', text:() => 'Every player is a project I built. ' + (COARSE ? 'Tap one' : 'Click one, or use <kbd>←</kbd><kbd>→</kbd>,') + ' then ask: <b style="display:inline;font:inherit;color:var(--gold)">What do you build?</b>, <b style="display:inline;font:inherit;color:var(--gold)">Who uses it?</b>, <b style="display:inline;font:inherit;color:var(--gold)">Prove it</b>.', done:c => [...c.seen].some(f => f.startsWith('p-')) },
   { title:'Explore the room', text:() => (mode === 'seated' ? (COARSE ? 'Tap Stand up when you’re done. ' : 'Press <kbd>Esc</kbd> or Stand up when you’re done. ') : '') + 'Then follow the marker: the chess table, the library, the bar and the soccer wall each earn a chip.', target:nearestUnfound, done:c => EXPLORE.some(id => c.seen.has(id)) }
 ];
 const coach = { seen:new Set(), step:-1, moved:0, turned:0, lastX:0, lastZ:0, lastYaw:0, shown:-1 };
@@ -1620,20 +1632,22 @@ function openCard(c, id){
   document.getElementById('cardBody').textContent = c.body;
   const grid = document.getElementById('cardGrid'); grid.innerHTML = '';
   c.grid.forEach(([k, v]) => { const d = document.createElement('div'); const s = document.createElement('small'); s.textContent = k; d.append(s, factVal(v)); grid.append(d); });
+  document.getElementById('cardClose').textContent = mode === 'seated' ? 'Back to the table' : 'Back to the room';
   modal.hidden = false; modal.dataset.prev = mode; mode = 'modal'; mark(id);
   document.getElementById('cardClose').focus();
 }
 function closeCard(){ modal.hidden = true; mode = modal.dataset.prev === 'seated' ? 'seated' : modal.dataset.prev === 'soccer' ? 'soccer' : 'walk'; if (mode === 'seated') dlg.hidden = false; for (const k in keys) keys[k] = false; }
 document.getElementById('cardClose').addEventListener('click', closeCard);
 
-/* seated conversation */
+/* seated conversation: a real hand plays around you; you pick a player and ask */
 const dlg = document.getElementById('dlg'), dlgText = document.getElementById('dlgText'), more = document.getElementById('more');
-let turn = 0, typeTimer = null, speaker = null, atShowdown = false;
-const hand = [];
+const dlgAside = document.getElementById('dlgAside'), handLog = document.getElementById('handLog'), showLbl = document.getElementById('showLbl');
+let typeTimer = null, speaker = null, askI = 0, asideT = 0, asideBy = null;
+const recentBanter = [];
 function sitDown(){
   if (Math.hypot(dog.position.x - SEAT.x, dog.position.z - SEAT.z) > 2.4){ document.getElementById('help').textContent = 'Walk up to the empty chair first.'; return; }
   if (document.pointerLockElement) document.exitPointerLock();
-  mode = 'sitting'; turn = 0; hand.length = 0; atShowdown = false; mark('sat');
+  mode = 'sitting'; mark('sat');
   seatRing.visible = false; for (const k in keys) keys[k] = false;
   /* walk round the side of the chair to stand in front of it, then sit back into it */
   const side = dog.position.x < SEAT.x ? -1 : 1, front = SEAT.clone().add(new THREE.Vector3(0, 0, -SIT_FWD));
@@ -1643,47 +1657,215 @@ function sitDown(){
 }
 function finishSit(){
   mode = 'seated';
-  document.getElementById('help').innerHTML = 'You took a seat. Each player deals you their project. Fold, call, raise, or go all in. <kbd>V</kbd> dog’s eyes · <kbd>Esc</kbd> stand up';
-  dlg.hidden = false; deal();
+  document.getElementById('help').innerHTML = 'A hand is under way. Every player is a project: tap one and ask. <kbd>1</kbd>–<kbd>4</kbd> ask · <kbd>←</kbd><kbd>→</kbd> switch · <kbd>Esc</kbd> stand up';
+  dlg.hidden = false; handStart(); askTarget(askI);
 }
-function type(text){ clearInterval(typeTimer); dlgText.textContent = ''; let i = 0; typeTimer = setInterval(() => { dlgText.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typeTimer); }, 16); }
-function deal(){
-  if (turn >= players.length) return showdown();
-  speaker = players[turn];
-  players.forEach(p => p.label.userData.draw(p === speaker));
-  document.getElementById('dlgName').textContent = speaker.name.toUpperCase();
-  document.getElementById('dlgCount').textContent = `PLAYER ${turn + 1} OF ${players.length}`;
-  more.hidden = true; document.getElementById('acts').hidden = false; document.getElementById('nextRow').hidden = true;
-  type(speaker.line);
-  setTimeout(() => document.querySelector('.act.call').focus({ preventScroll:true }), 50);
+function type(text, then){ clearInterval(typeTimer); dlgText.textContent = ''; let i = 0; typeTimer = setInterval(() => { dlgText.textContent = text.slice(0, ++i); if (i >= text.length){ clearInterval(typeTimer); if (then) then(); } }, 14); }
+const host = u => u.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0];
+function askTarget(i){
+  askI = (i + players.length) % players.length; const p = players[askI];
+  speaker = p; players.forEach(q => q.label.userData.draw(q === p));
+  document.getElementById('dlgName').textContent = p.name.toUpperCase();
+  more.hidden = true; dlgAside.hidden = true; clearTimeout(asideT); hideProof();
+  const a = p.ask, show = document.querySelector('#acts [data-q="show"]');
+  showLbl.textContent = a.demo ? 'Watch the demo' : a.site ? (/github\.com/.test(a.site) ? 'See the code' : 'Visit ' + host(a.site)) : 'No public demo';
+  show.disabled = !a.demo && !a.site;
+  type(p.line);
 }
-document.getElementById('acts').addEventListener('click', e => {
-  const b = e.target.closest('.act'); if (!b) return;
-  const a = b.dataset.a, p = speaker;
-  if (a === 'fold'){ turn++; return deal(); }
-  if (a === 'allin'){ hand.push(p.name); document.getElementById('acts').hidden = true; document.getElementById('nextRow').hidden = false; document.getElementById('nextBtn').textContent = turn + 1 < players.length ? 'Next player' : 'Showdown'; dlg.hidden = true; openCard(CHAPTERS.contact, 'contact'); modal.dataset.prev = 'seated'; return; }
-  mark('p-' + p.id); hand.push(p.name);
-  type(a === 'call' ? p.more : p.more);
-  more.innerHTML = ''; more.hidden = a !== 'raise';
-  if (a === 'raise') p.facts.forEach(([k, v]) => { const d = document.createElement('div'); const sm = document.createElement('small'); sm.textContent = k; d.append(sm, factVal(v)); more.append(d); });
-  document.getElementById('acts').hidden = true; document.getElementById('nextRow').hidden = false;
-  document.getElementById('nextBtn').textContent = turn + 1 < players.length ? 'Next player' : 'Showdown';
-  document.getElementById('nextBtn').focus({ preventScroll:true });
-});
-document.getElementById('nextBtn').addEventListener('click', () => { if (atShowdown){ dlg.hidden = true; openCard(CHAPTERS.contact, 'contact'); modal.dataset.prev = 'seated'; return; } turn++; deal(); });
+function ask(q){
+  if (mode !== 'seated') return;
+  const p = players[askI], a = p.ask;
+  mark('p-' + p.id); dlgAside.hidden = true; clearTimeout(asideT);
+  if (q === 'show'){ if (a.demo) openDemo(p); else if (a.site) window.open(a.site, '_blank', 'noopener'); return; }
+  if (q === 'proof'){
+    type('Here’s my hand.'); showProof(p);
+    more.innerHTML = '';
+    const card = (k, v) => { const d = document.createElement('div'); d.className = 'pc ' + k.toLowerCase(); const s = document.createElement('small'); s.textContent = k; const b = document.createElement('b'); b.textContent = v; d.append(s, b); more.append(d); };
+    card('PROBLEM', a.problem); card('RESULT', a.result);
+    more.hidden = false; return;
+  }
+  more.hidden = true; hideProof();
+  type(q === 'build' ? a.build : a.who, () => banter(p));
+}
+/* now and then a neighbour cuts in */
+function banter(p){
+  const lines = BANTER.filter(b => b.to === p.id && !recentBanter.includes(b));
+  if (!lines.length || Math.random() > .55) return;
+  const b = lines[Math.floor(Math.random() * lines.length)], by = players.find(x => x.id === b.from); if (!by) return;
+  recentBanter.push(b); if (recentBanter.length > 6) recentBanter.shift();
+  asideT = setTimeout(() => {
+    if (mode !== 'seated' || players[askI] !== p) return;
+    dlgAside.innerHTML = ''; const n = document.createElement('b'); n.textContent = by.name.toUpperCase() + ': '; dlgAside.append(n, b.text); dlgAside.hidden = false;
+    asideBy = by; by.label.userData.draw(true);
+    setTimeout(() => { if (asideBy === by){ asideBy = null; by.label.userData.draw(by === speaker); } }, 2600);
+  }, 650);
+}
+document.getElementById('acts').addEventListener('click', e => { const b = e.target.closest('.act'); if (b && !b.disabled) ask(b.dataset.q); });
+document.getElementById('dlgPrev').addEventListener('click', e => { e.currentTarget.blur(); askTarget(askI - 1); });
+document.getElementById('dlgNext').addEventListener('click', e => { e.currentTarget.blur(); askTarget(askI + 1); });
+document.getElementById('talkBtn').addEventListener('click', () => { closeDemo(); dlg.hidden = true; openCard(CHAPTERS.contact, 'contact'); modal.dataset.prev = 'seated'; });
 document.getElementById('standBtn').addEventListener('click', () => standUp());
-function showdown(){
-  speaker = null; players.forEach(p => p.label.userData.draw(false));
-  document.getElementById('dlgName').textContent = 'SHOWDOWN'; document.getElementById('dlgCount').textContent = '';
-  type(hand.length ? 'Your hand: ' + [...new Set(hand)].join(', ') + '. Good taste. Want to talk about any of them?' : 'You folded every hand. Tough crowd. Want to talk anyway?');
-  more.hidden = true; document.getElementById('acts').hidden = true; document.getElementById('nextRow').hidden = false;
-  atShowdown = true; document.getElementById('nextBtn').textContent = 'Let’s talk';
-}
 function standUp(){
   if (mode !== 'seated') return;
-  clearInterval(typeTimer); dlg.hidden = true; speaker = null;
+  clearInterval(typeTimer); clearTimeout(asideT); closeDemo(); hideProof(); handStop(); dlg.hidden = true; speaker = null;
   players.forEach(p => p.label.userData.draw(false));
   mode = 'standing'; once(dogChar, 'standup', STAND_SPEED); anim = { kind:'stand', phase:'up', t:0 };
+}
+
+/* the demo: a YouTube player on a card over the table */
+const demoEl = document.getElementById('demo'), demoFrame = document.getElementById('demoFrame');
+let demoMusic = false;
+function openDemo(p){
+  const d = p.ask.demo, url = 'https://youtu.be/' + d.id + (d.start ? '?t=' + d.start : '');
+  if (NO_EMBED){ window.open(url, '_blank', 'noopener'); return; }
+  demoMusic = Music.on; if (demoMusic) Music.set(false);
+  demoFrame.src = `https://www.youtube-nocookie.com/embed/${d.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1${d.start ? '&start=' + d.start : ''}`;
+  document.getElementById('demoTitle').textContent = d.title; document.getElementById('demoOpen').href = url;
+  demoEl.hidden = false; document.getElementById('demoClose').focus({ preventScroll:true });
+}
+function closeDemo(){ if (demoEl.hidden) return; demoEl.hidden = true; demoFrame.src = 'about:blank'; if (demoMusic) Music.set(true); demoMusic = false; }
+document.getElementById('demoClose').addEventListener('click', closeDemo);
+demoEl.addEventListener('click', e => { if (e.target === demoEl) closeDemo(); });
+
+/* ---------------- the live hand: real hold'em dealt round the table while you talk ---------------- */
+const RANKS = ['', '', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], SUITS = ['♠', '♥', '♦', '♣'];
+const faceCache = new Map();
+function faceMat(c){
+  const k = c.r + '' + c.s; if (faceCache.has(k)) return faceCache.get(k);
+  const red = c.s === 1 || c.s === 2, col = red ? '#b8323c' : '#1c120b';
+  const m = std({ map:canvasTex(128, 180, (g, w, h) => {
+    g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8c9a8'; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = col; g.textAlign = 'center'; g.font = '40px Anton, Impact, sans-serif'; g.fillText(RANKS[c.r], 30, 48);
+    g.font = '30px serif'; g.fillText(SUITS[c.s], 30, 80); g.font = '78px serif'; g.fillText(SUITS[c.s], w / 2 + 12, h - 34);
+  }), roughness:.6 });
+  faceCache.set(k, m); return m;
+}
+const cardGeo = new THREE.BoxGeometry(.075, .105, .0018), edgeM = std({ color:'#efe6d2' }), backM = std({ map:cardBack, roughness:.6 });
+const chipGeo = new THREE.CylinderGeometry(.022, .022, .007, 20), chipMs = chipCols.map(c => std({ color:c, roughness:.45 }));
+const FACE_UP = -Math.PI / 2, FACE_DOWN = Math.PI / 2, CARD_Y = TABLE_Y + .02;
+const H = { on:false, gen:null, wait:0, tw:[], things:[], seats:[], board:[], pot:[], deck:[] };
+function tw(obj, to, { dur = .4, lift = .04, rx = null, done = null } = {}){
+  H.tw = H.tw.filter(t => t.obj !== obj);
+  H.tw.push({ obj, from:obj.position.clone(), to:to.clone(), rx0:obj.rotation.x, rx1:rx ?? obj.rotation.x, dur, lift, t:0, done });
+}
+const deckAt = () => dealer ? new THREE.Vector3(dealer.group.position.x * .45 + .09, CARD_Y + .02, dealer.group.position.z * .45) : new THREE.Vector3(0, CARD_Y, -.4);
+const towards = (x, z, k) => new THREE.Vector3(x * k, CARD_Y, z * k);
+function makeCard(c){ const m = new THREE.Mesh(cardGeo, [edgeM, edgeM, edgeM, edgeM, faceMat(c), backM]); m.position.copy(deckAt()); m.rotation.set(FACE_DOWN, 0, 0); m.castShadow = true; scene.add(m); H.things.push(m); return m; }
+const handLine = t => { handLog.textContent = t; };
+function* betting(street){
+  for (const s of H.seats){
+    if (!s.in || H.seats.filter(x => x.in).length < 2) continue;
+    if (s.you){ handLine(street + ' · You check'); yield .55; continue; }
+    const sc = score(s.cards.concat(H.board)), pre = !H.board.length;
+    const strong = pre ? (s.cards[0].r === s.cards[1].r || Math.max(s.cards[0].r, s.cards[1].r) >= 12) : sc[0] >= 1;
+    const others = H.seats.filter(x => x.in && !x.you && x !== s).length;
+    if (!strong && others > 0 && s.p !== speaker && Math.random() < (pre ? .4 : .3)){
+      s.in = false; const mk = towards(deckAt().x, deckAt().z, .7);
+      s.meshes.forEach((m, i) => tw(m, mk.clone().setY(CARD_Y + .002 * i), { dur:.45, done:() => { m.visible = false; } }));
+      handLine(street + ' · ' + s.p.name + ' folds');
+    } else if (strong && Math.random() < .6){
+      for (let i = 0; i < 2; i++){ const ch = new THREE.Mesh(chipGeo, chipMs[(i + s.k) % chipMs.length]); ch.position.copy(towards(s.x, s.z, .46)).setY(CARD_Y + i * .008); scene.add(ch); H.things.push(ch); H.pot.push(ch);
+        const n = H.pot.length; tw(ch, new THREE.Vector3(.06 + (n % 3) * .05, CARD_Y + Math.floor(n / 3) * .0075, .14), { dur:.5, lift:.06 }); }
+      handLine(street + ' · ' + s.p.name + (pre ? ' raises' : ' bets'));
+    } else handLine(street + ' · ' + s.p.name + (pre ? ' calls' : ' checks'));
+    yield .7 + Math.random() * .5;
+  }
+}
+function* handScript(){
+  const deck = []; for (let s = 0; s < 4; s++) for (let r = 2; r <= 14; r++) deck.push({ r, s });
+  for (let i = deck.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  H.seats = players.map((p, k) => ({ p, k, x:p.group.position.x, z:p.group.position.z, cards:[], meshes:[], in:true }));
+  H.seats.push({ you:true, k:7, x:SEAT.x, z:SEAT.z, cards:[], meshes:[], in:true });
+  H.board = []; H.pot = [];
+  handLine('New hand · the dealer shuffles'); yield .9;
+  for (let round = 0; round < 2; round++) for (const s of H.seats){
+    const c = deck.pop(), m = makeCard(c); s.cards.push(c); s.meshes.push(m);
+    const t = new THREE.Vector3(-s.z, 0, s.x).normalize().multiplyScalar(round ? .042 : -.042), to = towards(s.x, s.z, s.you ? .55 : .52).add(t);
+    m.rotation.z = Math.atan2(s.x, s.z); tw(m, to, { dur:.35, lift:.05, rx:s.you ? FACE_UP : FACE_DOWN }); yield .08;
+  }
+  yield .6;
+  yield* betting('PREFLOP');
+  for (const [street, n] of [['FLOP', 3], ['TURN', 1], ['RIVER', 1]]){
+    if (H.seats.filter(s => s.in).length < 2) break;
+    deck.pop(); // burn
+    for (let i = 0; i < n; i++){ const c = deck.pop(), m = makeCard(c), k = H.board.length; H.board.push(c); tw(m, new THREE.Vector3(-.24 + k * .12, CARD_Y, -.16), { dur:.4, lift:.06, rx:FACE_UP }); yield .22; }
+    handLine(street + ' · ' + H.board.map(c => RANKS[c.r] + SUITS[c.s]).join(' ')); yield .9;
+    yield* betting(street);
+  }
+  const live = H.seats.filter(s => s.in);
+  let winners = live, how = '';
+  if (live.length > 1){
+    live.forEach(s => { if (!s.you) s.meshes.forEach(m => tw(m, m.position.clone(), { dur:.35, lift:.03, rx:FACE_UP })); });
+    yield .8;
+    const sc = live.map(s => ({ s, v:score(s.cards.concat(H.board)) })), best = sc.reduce((a, b) => cmpScore(b.v, a.v) > 0 ? b : a).v;
+    winners = sc.filter(x => cmpScore(x.v, best) === 0).map(x => x.s); how = ' with ' + handName(best);
+  }
+  const nm = s => s.you ? 'You' : s.p.name;
+  handLine(winners.length > 1 ? 'Split pot · ' + winners.map(nm).join(' and ') + how : nm(winners[0]) + (winners[0].you ? ' win' : ' wins') + (live.length > 1 ? how : ' · everyone else folded'));
+  const w = winners[0]; H.pot.forEach((ch, i) => tw(ch, towards(w.x, w.z, w.you ? .5 : .44).setY(CARD_Y + i * .0075), { dur:.6, lift:.08 }));
+  yield 3.6;
+  const d = deckAt(); H.things.forEach(m => { if (m.visible) tw(m, d, { dur:.45, lift:.04, rx:FACE_DOWN }); });
+  yield .7;
+  H.things.forEach(m => scene.remove(m)); H.things = []; H.tw = [];
+  yield .6;
+}
+/* best five of seven: [category, tiebreakers…] compared left to right */
+function straightHigh(rs){ const u = [...new Set(rs)].sort((a, b) => b - a); if (u[0] === 14) u.push(1); let run = 1; for (let i = 1; i < u.length; i++){ if (u[i] === u[i - 1] - 1){ if (++run >= 5) return u[i] + 4; } else run = 1; } return 0; }
+function score(cs){
+  const rs = cs.map(c => c.r).sort((a, b) => b - a), suits = [[], [], [], []]; cs.forEach(c => suits[c.s].push(c.r));
+  const fl = suits.find(x => x.length >= 5);
+  if (fl){ const sf = straightHigh(fl); if (sf) return [8, sf]; }
+  const cnt = {}; rs.forEach(r => cnt[r] = (cnt[r] || 0) + 1);
+  const g = Object.entries(cnt).map(([r, n]) => [n, +r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const kick = (ex, n) => rs.filter(r => !ex.includes(r)).slice(0, n);
+  if (g[0][0] === 4) return [7, g[0][1], ...kick([g[0][1]], 1)];
+  if (g[0][0] === 3 && g[1] && g[1][0] >= 2) return [6, g[0][1], g[1][1]];
+  if (fl) return [5, ...fl.sort((a, b) => b - a).slice(0, 5)];
+  const st = straightHigh(rs); if (st) return [4, st];
+  if (g[0][0] === 3) return [3, g[0][1], ...kick([g[0][1]], 2)];
+  if (g[0][0] === 2 && g[1] && g[1][0] === 2) return [2, g[0][1], g[1][1], ...kick([g[0][1], g[1][1]], 1)];
+  if (g[0][0] === 2) return [1, g[0][1], ...kick([g[0][1]], 3)];
+  return [0, ...rs.slice(0, 5)];
+}
+function cmpScore(a, b){ for (let i = 0; i < Math.max(a.length, b.length); i++){ const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
+const PLURAL = { 2:'twos', 3:'threes', 4:'fours', 5:'fives', 6:'sixes', 7:'sevens', 8:'eights', 9:'nines', 10:'tens', 11:'jacks', 12:'queens', 13:'kings', 14:'aces' };
+function handName(v){
+  const n = PLURAL, hi = r => ({ 11:'jack', 12:'queen', 13:'king', 14:'ace' })[r] || String(r);
+  return [() => hi(v[1]) + ' high', () => 'a pair of ' + n[v[1]], () => 'two pair, ' + n[v[1]] + ' and ' + n[v[2]], () => 'three ' + n[v[1]], () => 'a straight, ' + hi(v[1]) + ' high',
+    () => 'a flush', () => 'a full house, ' + n[v[1]] + ' over ' + n[v[2]], () => 'four ' + n[v[1]], () => v[1] === 14 ? 'a royal flush' : 'a straight flush'][v[0]]();
+}
+function handStart(){ if (H.on) return; H.on = true; H.gen = handScript(); H.wait = 0; boardDecor.forEach(m => m.visible = false); }
+function handStop(){ H.on = false; H.gen = null; H.things.forEach(m => scene.remove(m)); H.things = []; H.tw = []; handLine(''); boardDecor.forEach(m => m.visible = true); }
+
+/* Prove it: the player's two cards stand up over the table as PROBLEM and RESULT */
+let proof = null;
+function proofMat(kind, text, col){
+  return new THREE.MeshBasicMaterial({ toneMapped:false, side:THREE.DoubleSide, map:canvasTex(256, 352, (g, w, h) => {
+    g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24a'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = col; g.font = '800 24px Nunito, sans-serif'; g.fillText(kind, 22, 46);
+    g.fillStyle = '#1c120b'; g.font = '800 27px Nunito, sans-serif';
+    let y = 92, line = ''; for (const word of text.split(' ')){ const t = line ? line + ' ' + word : word; if (g.measureText(t).width > w - 44){ g.fillText(line, 22, y); y += 34; line = word; } else line = t; } g.fillText(line, 22, y);
+  }) });
+}
+function showProof(p){
+  hideProof();
+  const g = new THREE.Group(), geo = new THREE.PlaneGeometry(.24, .33);
+  [['PROBLEM', p.ask.problem, '#b8323c', -.13], ['RESULT', p.ask.result, '#2f5d8a', .13]].forEach(([k, t, c, x]) => { const m = new THREE.Mesh(geo, proofMat(k, t, c)); m.position.x = x; m.userData.act = 'player:' + p.idx; g.add(m); });
+  g.position.set(p.group.position.x * .6, .86, p.group.position.z * .6); g.scale.setScalar(.01); scene.add(g);
+  proof = { g, t:0 };
+}
+function hideProof(){ if (proof){ scene.remove(proof.g); proof.g.traverse(o => { if (o.material){ o.material.map.dispose(); o.material.dispose(); } }); proof = null; } }
+
+function handTick(dt){
+  if (proof){ proof.t += dt; const k = Math.min(1, proof.t / .45); proof.g.scale.setScalar(.01 + .99 * ease(k)); proof.g.lookAt(camera.position); proof.g.rotateY((1 - ease(k)) * Math.PI); proof.g.position.y = .86 + Math.sin(proof.t * 2) * .008; }
+  if (!H.on) return;
+  for (const t of H.tw.slice()){
+    t.t += dt; const k = Math.min(1, t.t / t.dur), e = ease(k);
+    t.obj.position.lerpVectors(t.from, t.to, e); t.obj.position.y += Math.sin(k * Math.PI) * t.lift; t.obj.rotation.x = t.rx0 + (t.rx1 - t.rx0) * e;
+    if (k >= 1){ H.tw.splice(H.tw.indexOf(t), 1); if (t.done) t.done(); }
+  }
+  H.wait -= dt;
+  while (H.on && H.wait <= 0){ const r = H.gen.next(); if (r.done){ H.gen = handScript(); continue; } H.wait += r.value; }
 }
 const SIT_SPEED = 1.15, STAND_SPEED = 1.25, WALK_NAT = .75; // WALK_NAT: ground speed the walk cycle matches at normal playback
 function turnTo(goal, k){ let d = goal - dog.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); dog.rotation.y += d * Math.min(1, k); return Math.abs(d); }
@@ -2949,6 +3131,7 @@ function frame(now){
   if (dogChar) dogChar.lookAt = (speaker && atTable) ? headOf(speaker.group.userData.char) : null;
   chars.forEach(c => tickChar(c, dt));
   soccerTick(dt);
+  handTick(dt);
   stationTick(dt);
   coachTick(dt);
   if (dogChar){ dog.updateMatrixWorld(true); emberMark.getWorldPosition(ember.position); ember.visible = dog.visible; }
