@@ -1,10 +1,10 @@
 /* phone held upright: a full-screen feed of the seven player cards instead of the 3D room.
    Shown by CSS (pointer:coarse, portrait). The 3D room (main.js) is only loaded once the phone is turned sideways. */
-import { PLAYERS, CHAPTERS } from './content.js?v=7';
-import { hand, keep } from './hand.js?v=7';
+import { PLAYERS, CHAPTERS } from './content.js?v=8';
+import { hand, keep } from './hand.js?v=8';
 
 const $ = id => document.getElementById(id);
-const feed = $('feed'), media = $('fdMedia'), vid = $('fdVid'), still = $('fdStill');
+const feed = $('feed'), media = $('fdMedia'), vid = $('fdVid'), clip = $('fdClip'), still = $('fdStill');
 const RED = s => s === '♥' || s === '♦';
 const N = PLAYERS.length;
 let i = 0, sound = false, paused = false;
@@ -28,13 +28,16 @@ function show(k){
 function play(v){
   paused = false; sound = false; feed.classList.remove('paused');
   $('fdSound').hidden = $('fdSoundL').hidden = !v; $('fdSound').setAttribute('aria-pressed', 'false'); $('fdSound').setAttribute('aria-label', 'Unmute');
-  if (!v){ if (!vid.hidden){ vid.hidden = true; vid.src = 'about:blank'; } return; }
+  if (!vid.hidden){ vid.hidden = true; vid.src = 'about:blank'; }
+  if (!clip.hidden){ clip.pause(); clip.hidden = true; clip.removeAttribute('src'); clip.load(); }
+  if (!v) return;
+  if (v.src){ clip.poster = v.poster || ''; clip.src = v.src; clip.muted = true; clip.hidden = false; clip.play().catch(() => {}); return; }
   vid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;
   vid.hidden = false;
 }
 const yt = (func) => { try { vid.contentWindow.postMessage(JSON.stringify({ event:'command', func, args:[] }), '*'); } catch (_) {} };
-function toggleSound(){ sound = !sound; yt(sound ? 'unMute' : 'mute'); $('fdSound').setAttribute('aria-pressed', sound); $('fdSound').setAttribute('aria-label', sound ? 'Mute' : 'Unmute'); }
-function holdOrPlay(){ if (vid.hidden) return; paused = !paused; yt(paused ? 'pauseVideo' : 'playVideo'); feed.classList.toggle('paused', paused); }
+function toggleSound(){ sound = !sound; if (!clip.hidden) clip.muted = !sound; else yt(sound ? 'unMute' : 'mute'); $('fdSound').setAttribute('aria-pressed', sound); $('fdSound').setAttribute('aria-label', sound ? 'Mute' : 'Unmute'); }
+function holdOrPlay(){ if (vid.hidden && clip.hidden) return; paused = !paused; if (!clip.hidden){ if (paused) clip.pause(); else clip.play().catch(() => {}); } else yt(paused ? 'pauseVideo' : 'playVideo'); feed.classList.toggle('paused', paused); }
 function call(){ keep(i); handPill(); show(i + 1); }
 function handPill(){ const n = hand.length; $('fdHandN').textContent = n; $('fdHand').hidden = !n; }
 function receipts(){

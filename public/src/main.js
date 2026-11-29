@@ -8,8 +8,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=7';
-import { hand, keep } from './hand.js?v=7';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=8';
+import { hand, keep } from './hand.js?v=8';
 import { Chess } from './chess-engine.js';
 
 /* ---------------- content ---------------- */
@@ -1624,7 +1624,7 @@ document.getElementById('cardClose').addEventListener('click', closeCard);
 
 /* seated: the table is the menu. One state drives one view: lobby | card | receipts | deal | cashout */
 const $id = id => document.getElementById(id);
-const pcard = $id('pcard'), pcFace = $id('pcFace'), pcBack = $id('pcBack'), pcVid = $id('pcVid'), pcSound = $id('pcSound');
+const pcard = $id('pcard'), pcFace = $id('pcFace'), pcBack = $id('pcBack'), pcVid = $id('pcVid'), pcClip = $id('pcClip'), pcSound = $id('pcSound');
 const dealEl = $id('deal'), cashEl = $id('cashout'), handEl = $id('hand'), dealCta = $id('dealCta'), seatBack = $id('seatBack');
 const DEAL_SECS = 6, handLog = $id('handLog');
 let speaker = null;
@@ -1683,6 +1683,7 @@ function showCard(i){
 function pcPlay(v){
   const w = $id('pcWatch'); w.hidden = true; pcSound.hidden = true;
   if (!v) return;
+  if (v.src){ pcClip.poster = v.poster || ''; pcClip.src = v.src; pcClip.muted = true; pcClip.hidden = false; pcClip.play().catch(() => {}); pcSound.hidden = false; seat.sound = false; pcSound.setAttribute('aria-pressed', 'false'); pcSound.setAttribute('aria-label', 'Unmute'); return; }
   const url = 'https://youtu.be/' + v.id + (v.start ? '?t=' + v.start : '');
   if (NO_EMBED){ w.href = url; w.hidden = false; return; }
   pcVid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;
@@ -1690,11 +1691,13 @@ function pcPlay(v){
 }
 function pcStop(){
   if (!pcVid.hidden){ pcVid.hidden = true; pcVid.src = 'about:blank'; }
+  if (!pcClip.hidden){ pcClip.pause(); pcClip.hidden = true; pcClip.removeAttribute('src'); pcClip.load(); }
   if (seat.soundMusic) Music.set(true); seat.sound = seat.soundMusic = false;
 }
 function pcToggleSound(){
   seat.sound = !seat.sound;
-  try { pcVid.contentWindow.postMessage(JSON.stringify({ event:'command', func:seat.sound ? 'unMute' : 'mute', args:[] }), '*'); } catch (_) {}
+  if (!pcClip.hidden) pcClip.muted = !seat.sound;
+  else try { pcVid.contentWindow.postMessage(JSON.stringify({ event:'command', func:seat.sound ? 'unMute' : 'mute', args:[] }), '*'); } catch (_) {}
   if (seat.sound && Music.on){ seat.soundMusic = true; Music.set(false); } else if (!seat.sound && seat.soundMusic){ seat.soundMusic = false; Music.set(true); }
   pcSound.setAttribute('aria-pressed', seat.sound); pcSound.setAttribute('aria-label', seat.sound ? 'Mute' : 'Unmute');
 }
