@@ -1,7 +1,7 @@
 /* phone held upright: a full-screen feed of the seven player cards instead of the 3D room.
    Shown by CSS (pointer:coarse, portrait). The 3D room (main.js) is only loaded once the phone is turned sideways. */
-import { PLAYERS, CHAPTERS } from './content.js?v=8';
-import { hand, keep } from './hand.js?v=8';
+import { PLAYERS, CHAPTERS } from './content.js?v=9';
+import { hand, keep } from './hand.js?v=9';
 
 const $ = id => document.getElementById(id);
 const feed = $('feed'), media = $('fdMedia'), vid = $('fdVid'), clip = $('fdClip'), still = $('fdStill');
@@ -16,22 +16,24 @@ function show(k){
   $('fdBars').setAttribute('aria-label', `Player ${i + 1} of ${N}`);
   $('fdIdx').innerHTML = `${c.rank}<span>${c.suit}</span>`; $('fdIdx').classList.toggle('red', RED(c.suit));
   $('fdLabel').textContent = c.label; $('fdBig').textContent = c.big; $('fdUnit').textContent = c.unit; $('fdLine').textContent = c.line;
-  $('fdStillSuit').textContent = c.suit; $('fdStillName').textContent = p.name; still.classList.toggle('red', RED(c.suit));
+  still.classList.toggle('photo', !!c.photo); still.style.backgroundImage = c.photo ? `url(${c.photo})` : ''; $('fdStillSuit').textContent = c.suit; $('fdStillName').textContent = p.name; still.classList.toggle('red', RED(c.suit));
   $('fdCall').classList.toggle('kept', hand.includes(i)); $('fdCall').setAttribute('aria-pressed', hand.includes(i));
   $('fdRcpt').hidden = !(p.receipts || []).length; $('fdRcptL').hidden = $('fdRcpt').hidden;
-  play(c.video);
+  play(c.video, c.photo ? 3000 : 0);
   closeSheet();
   handPill();
   media.classList.remove('in'); void media.offsetWidth; media.classList.add('in');
 }
 /* one clip at a time: the YouTube player, muted and looping; the still sits under it */
-function play(v){
+let clipT = 0;
+function play(v, delay = 0){
+  clearTimeout(clipT);
   paused = false; sound = false; feed.classList.remove('paused');
   $('fdSound').hidden = $('fdSoundL').hidden = !v; $('fdSound').setAttribute('aria-pressed', 'false'); $('fdSound').setAttribute('aria-label', 'Unmute');
   if (!vid.hidden){ vid.hidden = true; vid.src = 'about:blank'; }
   if (!clip.hidden){ clip.pause(); clip.hidden = true; clip.removeAttribute('src'); clip.load(); }
   if (!v) return;
-  if (v.src){ clip.poster = v.poster || ''; clip.src = v.src; clip.muted = true; clip.hidden = false; clip.play().catch(() => {}); return; }
+  if (v.src){ clip.poster = v.poster || ''; clip.src = v.src; clip.muted = true; clip.hidden = false; clip.classList.toggle('on', !delay); const go = () => { clip.classList.add('on'); if (!paused) clip.play().catch(() => {}); }; if (delay) clipT = setTimeout(go, delay); else go(); return; }
   vid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;
   vid.hidden = false;
 }
@@ -43,7 +45,7 @@ function handPill(){ const n = hand.length; $('fdHandN').textContent = n; $('fdH
 function receipts(){
   const r = PLAYERS[i].receipts || []; if (!r.length) return;
   const list = $('fdRList'); list.innerHTML = '';
-  r.slice(0, 3).forEach(x => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; const b = document.createElement('b'); b.textContent = x.big; const s = document.createElement('span'); s.textContent = x.label; const ar = document.createElement('i'); ar.textContent = '↗'; ar.setAttribute('aria-hidden', 'true'); a.append(b, s, ar); list.append(a); });
+  r.slice(0, 3).forEach(x => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; const b = document.createElement('b'); b.textContent = x.big; const s = document.createElement('span'); s.textContent = x.label; if (x.img){ const im = document.createElement('img'); im.src = x.img; im.alt = ''; a.append(im); } const ar = document.createElement('i'); ar.textContent = '↗'; ar.setAttribute('aria-hidden', 'true'); a.append(b, s, ar); list.append(a); });
   $('fdSheet').hidden = false; $('fdRClose').focus();
 }
 function closeSheet(){ $('fdSheet').hidden = true; }
@@ -56,7 +58,7 @@ function cashOut(){
     const nm = document.createElement('span'); nm.textContent = PLAYERS[j].name; d.append(ix, big, nm); fan.append(d); });
   $('fdCash').hidden = false; feed.classList.add('cashing'); play(null); $('fdMail').focus();
 }
-function closeCash(){ $('fdCash').hidden = true; feed.classList.remove('cashing'); play(PLAYERS[i].card.video); }
+function closeCash(){ $('fdCash').hidden = true; feed.classList.remove('cashing'); play(PLAYERS[i].card.video, PLAYERS[i].card.photo ? 3000 : 0); }
 for (const k of ['LinkedIn', 'GitHub', 'X']){ const a = document.createElement('a'); a.href = new Map(CHAPTERS.contact.grid).get(k); a.target = '_blank'; a.rel = 'noopener'; a.textContent = k; $('fdLinks').insertBefore(a, $('fdBack')); }
 $('fdCopy').addEventListener('click', () => {
   const addr = $('fdMail').getAttribute('href').replace('mailto:', ''), t = $('fdToast');
