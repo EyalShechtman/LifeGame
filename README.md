@@ -2,7 +2,7 @@
 
 A 3D card room in the browser (Three.js). You walk in as the dog, take the empty seat, and a real hand of poker plays around you while you ask each player about the project they stand for.
 
-Around the room: a bar with a bartender (Guinness or Super Bock), a library of essays next to the fireplace, a chess table where EyalBot plays you, the soccer wall and TV, and the Music Corner with a grand piano and a guitar you can play.
+Around the room: a bar with a bartender (Guinness or Super Bock on tap, a back bar of real bottles), a window onto Seattle at golden hour, Monet on the walls, a library of essays next to the fireplace, a chess table where EyalBot plays you, the soccer wall and TV, and the Music Corner with a grand piano and a guitar you can play.
 
 First-time visitors get a short welcome tour (the `#tour` sheet) and then a step-by-step guide with a marker in the room. The contact bar at the top opens the Recruiter view (the `#quick` sheet): everything on one page.
 
@@ -40,6 +40,7 @@ public/                    everything the site serves (deployed as-is)
     dog.webp               title-screen picture
     autumn-leaves.mp3      the background track; if it can't load, the room plays generated lounge jazz
     chess/                 EyalBot's model (bot.onnx) and its move list
+    art/                   the Monet reproductions on the walls (public domain, from Wikimedia Commons)
     soccer/                album photos and the TV crests (crest.jpg for Bellevue Athletic, highschool.png for the high school TV)
     essays/                the essays in the library (Markdown, listed in essays/index.json)
 tools/                     build-only Python scripts, not deployed (see tools/README.md)
