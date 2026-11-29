@@ -284,17 +284,12 @@ board.forEach((t, i) => {
 
 /* lamp over the table */
 const lampY = 1.95;
-const shade = new THREE.Mesh(new THREE.CylinderGeometry(.16, .55, .28, 48, 1, true), std({ color:'#1f4a35', roughness:.35, metalness:.5, side:THREE.DoubleSide }));
-add(shade, 0, lampY, 0, false, false);
-add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, RH - lampY), std({ color:'#111' })), 0, (RH + lampY) / 2, 0, false, false);
-const bulb = new THREE.Mesh(new THREE.SphereGeometry(.08, 24, 16), new THREE.MeshBasicMaterial({ color:new THREE.Color(4, 3.2, 2.2), toneMapped:false }));
-add(bulb, 0, lampY - .1, 0, false, false);
+/* the shade, cord, bulb and light cone are gone: just the light on the felt */
 const spot = new THREE.SpotLight('#ffd9a0', 70, 7, .8, .55, 1.4);
 spot.position.set(0, lampY - .05, 0); spot.target.position.set(0, 0, 0);
 spot.castShadow = true; spot.shadow.mapSize.setScalar(LITE ? 1024 : 2048); spot.shadow.bias = -.0004; spot.shadow.radius = 4; spot.shadow.camera.near = .2; spot.shadow.camera.far = 6;
 scene.add(spot, spot.target);
-const cone = new THREE.Mesh(new THREE.ConeGeometry(1.35, lampY - .15, 48, 1, true), new THREE.MeshBasicMaterial({ color:'#ffd9a0', transparent:true, opacity:.045, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
-cone.position.set(0, (lampY - .15) / 2, 0); scene.add(cone);
+
 
 scene.add(new THREE.HemisphereLight('#8a6070', '#1c0f0a', 1.1));
 const fill = new THREE.PointLight('#ff9a6a', 14, 10, 1.6); fill.position.set(0, 2.6, 3.6); scene.add(fill);
@@ -951,9 +946,9 @@ function blob(size){ const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size
 function label(text){
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, depthWrite:false, transparent:true }));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, depthWrite:false, transparent:true, toneMapped:false, fog:false }));
   s.scale.set(.8, .2, 1);
-  s.userData.draw = (hot) => { g.clearRect(0, 0, 512, 128); g.font = '700 44px Inter, system-ui, sans-serif'; const tw = g.measureText(text).width + 40; g.fillStyle = 'rgba(0,0,0,.75)'; g.beginPath(); g.roundRect(256 - tw/2, 20, tw, 70, 10); g.fill(); g.strokeStyle = hot ? '#ffd75a' : 'rgba(255,255,255,.6)'; g.lineWidth = 5; g.stroke(); g.fillStyle = hot ? '#ffd75a' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 57); g.fillStyle = hot ? '#ffd75a' : 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(240, 92); g.lineTo(272, 92); g.lineTo(256, 112); g.fill(); tex.needsUpdate = true; };
+  s.userData.draw = (hot) => { g.clearRect(0, 0, 512, 128); g.font = '700 44px Inter, system-ui, sans-serif'; const tw = g.measureText(text).width + 40; g.fillStyle = '#000'; g.beginPath(); g.roundRect(256 - tw/2, 20, tw, 70, 10); g.fill(); g.strokeStyle = hot ? '#fff' : 'rgba(255,255,255,.35)'; g.lineWidth = 5; g.stroke(); g.fillStyle = hot ? '#ffd75a' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 57); g.fillStyle = hot ? '#ffd75a' : 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(240, 92); g.lineTo(272, 92); g.lineTo(256, 112); g.fill(); tex.needsUpdate = true; };
   s.userData.draw(false);
   return s;
 }
@@ -1455,7 +1450,7 @@ const Synth = (() => {
       setTimeout(() => { if (!on){ clearInterval(timer); timer = null; if (!(station && (station.id === 'piano' || station.id === 'guitar'))) ctx.suspend(); } }, 500);
     }
     const b = document.getElementById('musicBtn');
-    if (b){ b.textContent = on ? '♪ MUSIC ON' : '♪ MUSIC OFF'; b.setAttribute('aria-pressed', on); }
+    if (b){ b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Mute music' : 'Play music'); }
   }
   return { set, toggle: () => set(!on), get on(){ return on; }, get ctx(){ return ctx; } };
 })();
@@ -1471,7 +1466,7 @@ const Music = (() => {
     else if (v) song.play().then(() => { if (on) ramp(.55); else song.pause(); }).catch(err => { if (err.name === "NotAllowedError") return; broken = true; Synth.set(true); });
     else ramp(0);
     const b = document.getElementById('musicBtn');
-    if (b){ b.textContent = on ? '♪ MUSIC ON' : '♪ MUSIC OFF'; b.setAttribute('aria-pressed', on); }
+    if (b){ b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Mute music' : 'Play music'); }
   }
   return { set, toggle: () => set(!on), get on(){ return on; }, song };
 })();
@@ -3019,7 +3014,7 @@ function gtStrum(up, vel = .8){
 function gtCard(i, on){
   const [name, , L] = GT_CHORDS[i];
   return canvasTex(192, 96, (g, w, h) => {
-    g.fillStyle = on ? '#e2b552' : 'rgba(14,9,7,.88)'; g.strokeStyle = on ? '#fff3cf' : 'rgba(226,181,82,.75)'; g.lineWidth = 6;
+    g.fillStyle = on ? '#e2b552' : '#000'; g.strokeStyle = on ? '#fff3cf' : 'rgba(255,255,255,.18)'; g.lineWidth = 6;
     g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 18); g.fill(); g.stroke();
     g.fillStyle = on ? '#1c120b' : '#f3e9d8'; g.font = '700 54px Inter, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(name, 22, h / 2 + 3);
     if (!COARSE){ g.fillStyle = on ? 'rgba(28,18,11,.85)' : '#fff'; g.beginPath(); g.roundRect(w - 62, h / 2 - 20, 42, 40, 8); g.fill(); g.fillStyle = on ? '#e2b552' : '#111'; g.font = '700 28px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(L, w - 41, h / 2 + 2); }
