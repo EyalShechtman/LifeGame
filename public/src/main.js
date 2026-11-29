@@ -1498,6 +1498,7 @@ document.getElementById('qProjects').innerHTML = PLAYERS.filter(p => p.id !== 'c
   return `<li><b>${p.name}</b><span>${p.short}</span>${u ? `<a href="${u}" target="_blank" rel="noopener">${lbl} ↗</a>` : '<span></span>'}</li>`;
 }).join('') + `<li><b>EyalBot</b><span>This site's chess opponent: a neural net trained on 6,606 of my chess.com games, exported to ONNX and run in your browser.</span><span></span></li>`;
 function openSheet(el){
+  closeDemo();
   if (document.pointerLockElement) document.exitPointerLock();
   for (const s of [quick, tour]) if (s !== el) s.hidden = true;
   if (modeBeforeSheet === null){ modeBeforeSheet = mode; mode = 'sheet'; }
@@ -1631,6 +1632,7 @@ function openCard(c, id){
   document.getElementById('cardBody').textContent = c.body;
   const grid = document.getElementById('cardGrid'); grid.innerHTML = '';
   c.grid.forEach(([k, v]) => { const d = document.createElement('div'); const s = document.createElement('small'); s.textContent = k; d.append(s, factVal(v)); grid.append(d); });
+  document.getElementById('cardClose').textContent = mode === 'seated' ? 'Back to the table' : 'Back to the room';
   modal.hidden = false; modal.dataset.prev = mode; mode = 'modal'; mark(id);
   document.getElementById('cardClose').focus();
 }
