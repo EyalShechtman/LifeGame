@@ -6,8 +6,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Eyal's Card Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=13">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="src/styles.css?v=14">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -83,7 +84,7 @@
 </div></div>
 
 <nav id="contactBar" aria-label="Contact Eyal">
-  <a id="cbWho" href="plain.html" aria-label="Eyal Shechtman: everything on one plain page"><b>EYAL SHECHTMAN</b><small>FOUNDING ENGINEER · SEATTLE</small></a>
+  <a id="cbWho" href="plain.html" aria-label="Eyal Shechtman: everything on one plain page"><b>Eyal Shechtman</b><small>Founding engineer · Seattle</small></a>
   <a class="cbBtn mail" href="mailto:eyal.shechtman@gmail.com" aria-label="Email eyal.shechtman@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="lbl">eyal.shechtman@gmail.com</span></a>
   <button type="button" class="cbBtn" id="cbCopy" aria-label="Copy email address" title="Copy email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
   <a class="cbBtn" href="https://www.linkedin.com/in/eyal-shechtman" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.48 2.48 0 1 1-4.96 0 2.48 2.48 0 0 1 4.96 0zM.24 8.25h4.5V23H.24V8.25zm7.32 0h4.31v2.02h.06c.6-1.14 2.07-2.34 4.26-2.34 4.56 0 5.4 3 5.4 6.9V23h-4.5v-7.2c0-1.72-.03-3.93-2.4-3.93-2.4 0-2.76 1.87-2.76 3.8V23h-4.5V8.25z"/></svg></a>
@@ -136,7 +137,7 @@
   </div>
   <div class="bars" id="fdBars"></div>
   <a id="fdMore" hidden target="_blank" rel="noopener"></a>
-  <div class="top"><b>EYAL’S CARD ROOM</b><a id="rotRec" href="plain.html">Static HTML</a></div>
+  <div class="top"><b>Eyal’s Card Room</b><a id="rotRec" href="plain.html">Static HTML</a></div>
   <button type="button" id="fdTurn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/></svg>Turn sideways for the 3D room</button>
   <div class="rail">
     <button type="button" id="fdCall" class="call" aria-label="Call: keep this card" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><span>Call</span>
@@ -161,7 +162,7 @@
   <img src="assets/dog.webp" alt="The dog: fedora, suspenders, cigarette">
   <div class="copy">
     <span class="eyebrow">EYAL'S</span>
-    <h1>CARD<br>ROOM</h1>
+    <h1>Card<br>Room</h1>
     <p class="tag">A life, one hand at a time. You play as the dog.</p>
     <button class="btn" id="startBtn" type="button" disabled>Loading the room…</button>
     <div class="ctl kOnly"><span><kbd>WASD</kbd> move</span><span>drag to look</span><span>click to open</span><span><kbd>E</kbd> interact</span><span><kbd>V</kbd> dog's eyes</span></div>
@@ -174,7 +175,7 @@
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=13'); };
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=14'); };
 const onTurn = () => { if (!upright.matches) room(); };
 if (upright.matches) upright.addEventListener('change', onTurn); else room();
 </script>
