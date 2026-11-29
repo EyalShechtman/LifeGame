@@ -410,7 +410,7 @@ function seattleView(){
   /* 1. far: the Cascades and Mount Rainier in alpenglow */
   const far = seaLayer((g) => {
     ridge(g, noisy(-4.6, 3.3, .012, .012, .01, 1), 'rgba(122,104,150,.9)');
-    const peak = [-.36, .22], L = .8, R = .95;
+    const peak = [.13, .1], L = .45, R = .5;                         // behind downtown, framed by the window from the room's opening view
     const body = new Path2D(); body.moveTo(seaX(peak[0] - L), seaY(-.005));
     for (let k = 0; k <= 1.0001; k += .02){ const x = peak[0] - L + L * k; body.lineTo(seaX(x), seaY(-.005 + (peak[1] + .005) * Math.pow(k, 2.2) + Math.sin(k * 40) * .002)); }
     for (let k = 0; k <= 1.0001; k += .02){ const x = peak[0] + R * k; body.lineTo(seaX(x), seaY(peak[1] - (peak[1] + .005) * Math.pow(k, .55) + Math.sin(k * 33) * .002)); }
@@ -437,6 +437,10 @@ function seattleView(){
   /* 3. downtown: towers with sun on their west faces, the Space Needle, the Great Wheel on the waterfront */
   const city = seaLayer((g) => {
     const base = -.085;
+    /* the skyline is drawn at authoring scale, then shrunk to 36% around its middle and moved to where the window
+       sits from the room's opening view (slope x ~.33), so the Needle, the towers and the Wheel all fit in the frame */
+    const HERO = .36, PX = seaX(-1.045), TX = seaX(.075), PY = seaY(base);
+    g.translate(TX, PY); g.scale(HERO, HERO); g.translate(-PX, -PY);
     g.fillStyle = '#3a2c44'; g.fillRect(seaX(-1.65), seaY(base), seaX(-.5) - seaX(-1.65), seaY(base - .012) - seaY(base));      // the waterfront
     const towers = []; let x = -1.33; while (x < -.8){ const w = rnd(.055, .11), mid = 1 - Math.abs(x + 1.07) / .36; towers.push([x, w, .05 + Math.max(0, mid) * rnd(.08, .24)]); x += w + rnd(.003, .012); }
     towers.push([-1.15, .09, .36], [-1.03, .085, .3], [-1.26, .08, .27], [-.92, .075, .24]);                                  // Columbia Center and friends
