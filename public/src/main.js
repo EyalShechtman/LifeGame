@@ -8,7 +8,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=6';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=7';
+import { hand, keep } from './hand.js?v=7';
 import { Chess } from './chess-engine.js';
 
 /* ---------------- content ---------------- */
@@ -1626,7 +1627,7 @@ const pcard = $id('pcard'), pcFace = $id('pcFace'), pcBack = $id('pcBack'), pcVi
 const dealEl = $id('deal'), cashEl = $id('cashout'), handEl = $id('hand'), dealCta = $id('dealCta'), seatBack = $id('seatBack');
 const DEAL_SECS = 6, handLog = $id('handLog');
 let speaker = null;
-const seat = { s:'lobby', i:0, hand:[], from:'lobby', deal:{ i:0, t:0, held:false }, sound:false, soundMusic:false };
+const seat = { s:'lobby', i:0, hand, from:'lobby', deal:{ i:0, t:0, held:false }, sound:false, soundMusic:false };
 const RED = s => s === '♥' || s === '♦';
 const bars = (el, i, frac) => { el.innerHTML = PLAYERS.map((_, k) => `<i style="--f:${k < i ? 1 : k === i ? frac : 0}"></i>`).join(''); };
 function sitDown(){
@@ -1697,7 +1698,7 @@ function pcToggleSound(){
   pcSound.setAttribute('aria-pressed', seat.sound); pcSound.setAttribute('aria-label', seat.sound ? 'Mute' : 'Unmute');
 }
 function fold(){ if (seat.s === 'card') showCard(seat.i + 1); }
-function call(){ if (seat.s !== 'card') return; if (!seat.hand.includes(seat.i)) seat.hand.push(seat.i); showCard(seat.i + 1); }
+function call(){ if (seat.s !== 'card') return; keep(seat.i); showCard(seat.i + 1); }
 function receipts(){
   if (seat.s !== 'card') return;
   const r = PLAYERS[seat.i].receipts || []; if (!r.length) return;

@@ -7,7 +7,7 @@
 <title>Eyal's Card Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=6">
+<link rel="stylesheet" href="src/styles.css?v=7">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -124,7 +124,33 @@
     <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i></div><button type="button" class="pbtn gold" data-close>Deal me in</button></div>
   </div>
 </div></div>
-<div id="rotate" role="alert"><div class="ph"></div><b>TURN YOUR PHONE SIDEWAYS</b><span>The card room is built for landscape. Rotate your device to deal in.</span><small>Screen not turning? Switch off rotation lock, or</small><a id="rotRec" href="plain.html">Read the highlights</a></div>
+<div id="feed" role="region" aria-label="Eyal's projects, one card at a time">
+  <div class="stage" id="fdStage">
+    <div class="media in" id="fdMedia">
+      <div class="still" id="fdStill" aria-hidden="true"><b id="fdStillSuit"></b><span id="fdStillName"></span></div>
+      <iframe id="fdVid" hidden title="Project demo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+  </div>
+  <div class="bars" id="fdBars"></div>
+  <div class="top"><b>EYAL’S CARD ROOM</b><a id="rotRec" href="plain.html">Static HTML</a></div>
+  <button type="button" id="fdTurn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/></svg>Turn sideways for the 3D room</button>
+  <div class="rail">
+    <button type="button" id="fdCall" class="call" aria-label="Call: keep this card" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><span>Call</span>
+    <button type="button" id="fdRcpt" aria-label="Receipts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><span id="fdRcptL">Receipts</span>
+    <button type="button" id="fdSound" aria-label="Unmute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="off" d="m22 9-6 6M16 9l6 6"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><span id="fdSoundL">Sound</span>
+  </div>
+  <div class="words"><div class="head"><div class="idx" id="fdIdx"></div><span class="lbl" id="fdLabel"></span></div><div class="num"><b id="fdBig"></b><span id="fdUnit"></span></div><p id="fdLine"></p></div>
+  <div class="bottom"><span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Swipe up · next player</span><button type="button" id="fdHand" hidden>Your hand · <b id="fdHandN">0</b> <i>→</i></button></div>
+  <div class="sheet2" id="fdSheet" hidden role="dialog" aria-label="Receipts"><div class="hd"><span>RECEIPTS</span><button type="button" id="fdRClose">Close</button></div><div class="list" id="fdRList"></div></div>
+  <div class="cash" id="fdCash" hidden role="dialog" aria-labelledby="fdCoTitle">
+    <div class="fan" id="fdFan" aria-hidden="true"></div>
+    <h2 id="fdCoTitle">Let’s talk</h2>
+    <div class="mailRow"><a id="fdMail" href="mailto:eyal.shechtman@gmail.com">eyal.shechtman@gmail.com</a><button type="button" id="fdCopy" aria-label="Copy email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+    <div class="links" id="fdLinks"><button type="button" id="fdBack">Back</button></div>
+    <p id="fdToast" hidden role="status"></p>
+  </div>
+</div>
 <div id="touch"><div id="stick"><div id="knob"></div></div></div>
 <div id="tbtns" hidden><button type="button" id="tV" aria-label="Dog's eye view">V</button><button type="button" id="tE" class="e" aria-label="Interact">E</button></div>
 
@@ -141,4 +167,11 @@
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/main.js?v=6"></script>
+<script type="module" src="src/feed.js?v=7"></script>
+<script type="module">
+/* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
+const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=7'); };
+const onTurn = () => { if (!upright.matches) room(); };
+if (upright.matches) upright.addEventListener('change', onTurn); else room();
+</script>
