@@ -8,7 +8,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=6';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=7';
+import { hand, keep } from './hand.js?v=7';
 import { Chess } from './chess-engine.js';
 
 /* ---------------- content ---------------- */
@@ -1206,6 +1207,7 @@ const keys = {};
 let yaw = 0, pitch = .08, pov = false, mode = 'title'; // title | walk | seated | modal
 let dragging = false, stickVec = { x:0, y:0 };
 addEventListener('keydown', e => {
+  if (portraitGate.matches) return;   /* the phone feed is up and owns the keys */
   const k = e.key.toLowerCase();
   if (mode === 'sheet' || ((k === 'enter' || k === ' ') && e.target.closest && e.target.closest('#contactBar'))) return;
   if (mode === 'title'){ if (!startBtn.disabled) start(); return; }
@@ -1626,7 +1628,7 @@ const pcard = $id('pcard'), pcFace = $id('pcFace'), pcBack = $id('pcBack'), pcVi
 const dealEl = $id('deal'), cashEl = $id('cashout'), handEl = $id('hand'), dealCta = $id('dealCta'), seatBack = $id('seatBack');
 const DEAL_SECS = 6, handLog = $id('handLog');
 let speaker = null;
-const seat = { s:'lobby', i:0, hand:[], from:'lobby', deal:{ i:0, t:0, held:false }, sound:false, soundMusic:false };
+const seat = { s:'lobby', i:0, hand, from:'lobby', deal:{ i:0, t:0, held:false }, sound:false, soundMusic:false };
 const RED = s => s === '♥' || s === '♦';
 const bars = (el, i, frac) => { el.innerHTML = PLAYERS.map((_, k) => `<i style="--f:${k < i ? 1 : k === i ? frac : 0}"></i>`).join(''); };
 function sitDown(){
@@ -1697,7 +1699,7 @@ function pcToggleSound(){
   pcSound.setAttribute('aria-pressed', seat.sound); pcSound.setAttribute('aria-label', seat.sound ? 'Mute' : 'Unmute');
 }
 function fold(){ if (seat.s === 'card') showCard(seat.i + 1); }
-function call(){ if (seat.s !== 'card') return; if (!seat.hand.includes(seat.i)) seat.hand.push(seat.i); showCard(seat.i + 1); }
+function call(){ if (seat.s !== 'card') return; keep(seat.i); showCard(seat.i + 1); }
 function receipts(){
   if (seat.s !== 'card') return;
   const r = PLAYERS[seat.i].receipts || []; if (!r.length) return;
@@ -3122,6 +3124,12 @@ function blocked(x, z){
 }
 /* skip drawing while nothing of the room can be seen (rotate screen, open book, open card), and cap phones at 30 fps */
 const readerEl = document.getElementById('reader'), portraitGate = matchMedia('(pointer:coarse) and (orientation:portrait)');
+/* upright again: the feed takes over, so the room's music pauses until the phone turns back */
+let musicBeforeFeed = false;
+portraitGate.addEventListener('change', () => {
+  if (portraitGate.matches){ musicBeforeFeed = Music.on; if (musicBeforeFeed) Music.set(false); }
+  else if (musicBeforeFeed){ musicBeforeFeed = false; Music.set(true); }
+});
 let lastFrame = 0;
 function frame(now){
   if ((LITE && now - lastFrame < 31) || (mode !== 'title' && (portraitGate.matches || !readerEl.hidden || mode === 'modal'))){ requestAnimationFrame(frame); return; }
