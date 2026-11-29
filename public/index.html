@@ -7,7 +7,7 @@
 <title>Eyal's Card Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=11">
+<link rel="stylesheet" href="src/styles.css?v=12">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -135,6 +135,7 @@
     <div class="shade" aria-hidden="true"></div>
   </div>
   <div class="bars" id="fdBars"></div>
+  <a id="fdMore" hidden target="_blank" rel="noopener"></a>
   <div class="top"><b>EYAL’S CARD ROOM</b><a id="rotRec" href="plain.html">Static HTML</a></div>
   <button type="button" id="fdTurn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/></svg>Turn sideways for the 3D room</button>
   <div class="rail">
@@ -169,11 +170,11 @@
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/feed.js?v=11"></script>
+<script type="module" src="src/feed.js?v=12"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=11'); };
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=12'); };
 const onTurn = () => { if (!upright.matches) room(); };
 if (upright.matches) upright.addEventListener('change', onTurn); else room();
 </script>

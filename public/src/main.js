@@ -8,9 +8,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=11';
-import { hand, keep } from './hand.js?v=11';
-import { slides, secs, drawBars, fillBar, paintStill, tapDir } from './story.js?v=11';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=12';
+import { hand, keep } from './hand.js?v=12';
+import { slides, secs, drawBars, fillBar, paintStill, stillFor, tapDir } from './story.js?v=12';
 import { Chess } from './chess-engine.js';
 
 /* ---------------- content ---------------- */
@@ -1685,11 +1685,12 @@ function pcSlide(k){
   if (k >= st.length && st.length) return fold();
   seat.j = Math.max(0, Math.min(k, st.length - 1)); seat.t = 0;
   drawBars($id('pcBars'), st.length, seat.j); $id('pcBars').dataset.story = st.length ? `${seat.j + 1}/${st.length}` : '0/0';
-  const s = st[seat.j]; pcStop(); paintStill($id('pcStill'), s && !s.video ? s : null); pcPlay(s && s.video);
+  const s = st[seat.j]; pcStop(); paintStill($id('pcStill'), stillFor(s)); pcPlay(s && s.video);
 }
 /* the demo clip: a muted, looping YouTube embed over the still (YouTube's own player; no autoplay where embeds are blocked) */
 function pcPlay(v){
   const w = $id('pcWatch'); w.hidden = true; pcSound.hidden = true;
+  if (v && v.more){ w.href = v.more; w.textContent = '▶ ' + (v.moreLabel || 'Keep watching'); w.hidden = false; }
   if (!v) return;
   if (v.src){ pcClip.poster = v.poster || ''; pcClip.src = v.src; pcClip.muted = true; pcClip.hidden = false; pcClip.classList.add('on'); pcClip.play().catch(() => {}); pcSound.hidden = false; seat.sound = false; pcSound.setAttribute('aria-pressed', 'false'); pcSound.setAttribute('aria-label', 'Unmute'); return; }
   const url = 'https://youtu.be/' + v.id + (v.start ? '?t=' + v.start : '');
