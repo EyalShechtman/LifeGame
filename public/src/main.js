@@ -1670,20 +1670,22 @@ function showCard(i){
   speaker = p; players.forEach(q => q.label.userData.draw(q === p));
   mark('p-' + p.id);
   $id('pcIdx').innerHTML = `${c.rank}<span>${c.suit}</span>`; $id('pcIdx').classList.toggle('red', RED(c.suit));
-  $id('pcStillSuit').textContent = c.suit; $id('pcStillName').textContent = p.name; $id('pcStill').classList.toggle('red', RED(c.suit));
+  stillPhoto($id('pcStill'), c.photo); $id('pcStillSuit').textContent = c.suit; $id('pcStillName').textContent = p.name; $id('pcStill').classList.toggle('red', RED(c.suit));
   $id('pcLabel').textContent = c.label; $id('pcRk').textContent = c.rank + c.suit; $id('pcRk').classList.toggle('red', RED(c.suit)); $id('pcBig').textContent = c.big; $id('pcUnit').textContent = c.unit; $id('pcLine').textContent = c.line;
   bars($id('pcBars'), seat.i, 1);
   const r = PLAYERS[seat.i].receipts || [];
   $id('pcUp').hidden = !r.length;
   $id('pcCall').classList.toggle('kept', seat.hand.includes(seat.i));
-  pcStop(); pcPlay(c.video);
+  pcStop(); pcPlay(c.video, c.photo ? 3000 : 0);
   seatView('card');
 }
 /* the demo clip: a muted, looping YouTube embed over the still (YouTube's own player; no autoplay where embeds are blocked) */
-function pcPlay(v){
+function stillPhoto(el, src){ el.classList.toggle('photo', !!src); el.style.backgroundImage = src ? `url(${src})` : ''; }
+let pcClipT = 0;
+function pcPlay(v, delay = 0){
   const w = $id('pcWatch'); w.hidden = true; pcSound.hidden = true;
   if (!v) return;
-  if (v.src){ pcClip.poster = v.poster || ''; pcClip.src = v.src; pcClip.muted = true; pcClip.hidden = false; pcClip.play().catch(() => {}); pcSound.hidden = false; seat.sound = false; pcSound.setAttribute('aria-pressed', 'false'); pcSound.setAttribute('aria-label', 'Unmute'); return; }
+  if (v.src){ pcClip.poster = v.poster || ''; pcClip.src = v.src; pcClip.muted = true; pcClip.hidden = false; pcClip.classList.toggle('on', !delay); clearTimeout(pcClipT); const go = () => { pcClip.classList.add('on'); pcClip.play().catch(() => {}); }; if (delay) pcClipT = setTimeout(go, delay); else go(); pcSound.hidden = false; seat.sound = false; pcSound.setAttribute('aria-pressed', 'false'); pcSound.setAttribute('aria-label', 'Unmute'); return; }
   const url = 'https://youtu.be/' + v.id + (v.start ? '?t=' + v.start : '');
   if (NO_EMBED){ w.href = url; w.hidden = false; return; }
   pcVid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;
@@ -1691,6 +1693,7 @@ function pcPlay(v){
 }
 function pcStop(){
   if (!pcVid.hidden){ pcVid.hidden = true; pcVid.src = 'about:blank'; }
+  clearTimeout(pcClipT);
   if (!pcClip.hidden){ pcClip.pause(); pcClip.hidden = true; pcClip.removeAttribute('src'); pcClip.load(); }
   if (seat.soundMusic) Music.set(true); seat.sound = seat.soundMusic = false;
 }
@@ -1708,7 +1711,7 @@ function receipts(){
   const r = PLAYERS[seat.i].receipts || []; if (!r.length) return;
   const c = PLAYERS[seat.i].card, list = $id('pcReceipts'); list.innerHTML = '';
   $id('pcBackIdx').textContent = c.rank + ' ' + c.suit; $id('pcBackIdx').classList.toggle('red', RED(c.suit));
-  r.slice(0, 3).forEach(x => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; const b = document.createElement('b'); b.textContent = x.big; const sp = document.createElement('span'); sp.textContent = x.label; const ar = document.createElement('i'); ar.textContent = '↗'; ar.setAttribute('aria-hidden', 'true'); a.append(b, sp, ar); list.append(a); });
+  r.slice(0, 3).forEach(x => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; const b = document.createElement('b'); b.textContent = x.big; const sp = document.createElement('span'); sp.textContent = x.label; if (x.img){ const im = document.createElement('img'); im.src = x.img; im.alt = ''; a.append(im); } const ar = document.createElement('i'); ar.textContent = '↗'; ar.setAttribute('aria-hidden', 'true'); a.append(b, sp, ar); list.append(a); });
   seatView('receipts');
 }
 /* highlights: all seven cards, six seconds each; any tap or key holds */
