@@ -1,45 +1,63 @@
 /* phone held upright: a full-screen feed of the seven player cards instead of the 3D room.
    Shown by CSS (pointer:coarse, portrait). The 3D room (main.js) is only loaded once the phone is turned sideways. */
-import { PLAYERS, CHAPTERS } from './content.js?v=10';
-import { hand, keep } from './hand.js?v=10';
+import { PLAYERS, CHAPTERS } from './content.js?v=11';
+import { hand, keep } from './hand.js?v=11';
+import { slides, secs, drawBars, fillBar, paintStill, tapDir } from './story.js?v=11';
 
 const $ = id => document.getElementById(id);
 const feed = $('feed'), media = $('fdMedia'), vid = $('fdVid'), clip = $('fdClip'), still = $('fdStill');
 const RED = s => s === '♥' || s === '♦';
 const N = PLAYERS.length;
-let i = 0, sound = false, paused = false;
+let i = 0, j = 0, t = 0, sound = false, paused = false;
 
 function show(k){
   i = (k + N) % N;
   const p = PLAYERS[i], c = p.card;
-  $('fdBars').innerHTML = PLAYERS.map((_, j) => `<i style="--f:${j <= i ? 1 : 0}"></i>`).join('');
   $('fdBars').setAttribute('aria-label', `Player ${i + 1} of ${N}`);
   $('fdIdx').innerHTML = `${c.rank}<span>${c.suit}</span>`; $('fdIdx').classList.toggle('red', RED(c.suit));
   $('fdLabel').textContent = c.label; $('fdBig').textContent = c.big; $('fdUnit').textContent = c.unit; $('fdLine').textContent = c.line;
-  still.classList.toggle('photo', !!c.photo); still.style.backgroundImage = c.photo ? `url(${c.photo})` : ''; $('fdStillSuit').textContent = c.suit; $('fdStillName').textContent = p.name; still.classList.toggle('red', RED(c.suit));
+  $('fdStillSuit').textContent = c.suit; $('fdStillName').textContent = p.name; still.classList.toggle('red', RED(c.suit));
   $('fdCall').classList.toggle('kept', hand.includes(i)); $('fdCall').setAttribute('aria-pressed', hand.includes(i));
   $('fdRcpt').hidden = !(p.receipts || []).length; $('fdRcptL').hidden = $('fdRcpt').hidden;
-  play(c.video, c.photo ? 3000 : 0);
+  slide(0);
   closeSheet();
   handPill();
   media.classList.remove('in'); void media.offsetWidth; media.classList.add('in');
 }
-/* one clip at a time: the YouTube player, muted and looping; the still sits under it */
-let clipT = 0;
-function play(v, delay = 0){
-  clearTimeout(clipT);
+/* one slide of the current card: a photo or screenshot, or a clip; past the last slide goes to the next player */
+function slide(k){
+  const st = slides(PLAYERS[i].card);
+  if (k >= st.length && st.length) return show(i + 1);
+  j = Math.max(0, Math.min(k, st.length - 1)); t = 0;
+  drawBars($('fdBars'), st.length, j);
+  $('fdBars').dataset.story = st.length ? `${j + 1}/${st.length}` : '0/0';
+  const s = st[j]; paintStill(still, s && !s.video ? s : null); play(s && s.video);
+}
+/* the bar fills while the slide is up; the last one fills and holds */
+let last = performance.now();
+(function tick(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const st = slides(PLAYERS[i].card);
+  if (st.length && !paused && $('fdCash').hidden && $('fdSheet').hidden && getComputedStyle(feed).display !== 'none'){
+    t += dt; fillBar($('fdBars'), j, t / secs(st[j]));
+    if (t >= secs(st[j]) && j < st.length - 1) slide(j + 1);
+  }
+  requestAnimationFrame(tick);
+})(last);
+/* one clip at a time: a local clip or the YouTube player, muted and looping */
+function play(v){
   paused = false; sound = false; feed.classList.remove('paused');
   $('fdSound').hidden = $('fdSoundL').hidden = !v; $('fdSound').setAttribute('aria-pressed', 'false'); $('fdSound').setAttribute('aria-label', 'Unmute');
   if (!vid.hidden){ vid.hidden = true; vid.src = 'about:blank'; }
   if (!clip.hidden){ clip.pause(); clip.hidden = true; clip.removeAttribute('src'); clip.load(); }
   if (!v) return;
-  if (v.src){ clip.poster = v.poster || ''; clip.src = v.src; clip.muted = true; clip.hidden = false; clip.classList.toggle('on', !delay); const go = () => { clip.classList.add('on'); if (!paused) clip.play().catch(() => {}); }; if (delay) clipT = setTimeout(go, delay); else go(); return; }
+  if (v.src){ clip.poster = v.poster || ''; clip.src = v.src; clip.muted = true; clip.hidden = false; clip.classList.add('on'); clip.play().catch(() => {}); return; }
   vid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;
   vid.hidden = false;
 }
 const yt = (func) => { try { vid.contentWindow.postMessage(JSON.stringify({ event:'command', func, args:[] }), '*'); } catch (_) {} };
 function toggleSound(){ sound = !sound; if (!clip.hidden) clip.muted = !sound; else yt(sound ? 'unMute' : 'mute'); $('fdSound').setAttribute('aria-pressed', sound); $('fdSound').setAttribute('aria-label', sound ? 'Mute' : 'Unmute'); }
-function holdOrPlay(){ if (vid.hidden && clip.hidden) return; paused = !paused; if (!clip.hidden){ if (paused) clip.pause(); else clip.play().catch(() => {}); } else yt(paused ? 'pauseVideo' : 'playVideo'); feed.classList.toggle('paused', paused); }
+function hold(on){ if (paused === on) return; paused = on; if (!clip.hidden){ if (paused) clip.pause(); else clip.play().catch(() => {}); } else yt(paused ? 'pauseVideo' : 'playVideo'); feed.classList.toggle('paused', paused); }
 function call(){ keep(i); handPill(); show(i + 1); }
 function handPill(){ const n = hand.length; $('fdHandN').textContent = n; $('fdHand').hidden = !n; }
 function receipts(){
@@ -58,28 +76,31 @@ function cashOut(){
     const nm = document.createElement('span'); nm.textContent = PLAYERS[j].name; d.append(ix, big, nm); fan.append(d); });
   $('fdCash').hidden = false; feed.classList.add('cashing'); play(null); $('fdMail').focus();
 }
-function closeCash(){ $('fdCash').hidden = true; feed.classList.remove('cashing'); play(PLAYERS[i].card.video, PLAYERS[i].card.photo ? 3000 : 0); }
+function closeCash(){ $('fdCash').hidden = true; feed.classList.remove('cashing'); slide(j); }
 for (const k of ['LinkedIn', 'GitHub', 'X']){ const a = document.createElement('a'); a.href = new Map(CHAPTERS.contact.grid).get(k); a.target = '_blank'; a.rel = 'noopener'; a.textContent = k; $('fdLinks').insertBefore(a, $('fdBack')); }
 $('fdCopy').addEventListener('click', () => {
   const addr = $('fdMail').getAttribute('href').replace('mailto:', ''), t = $('fdToast');
   const done = m => { t.textContent = m; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 1800); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr).then(() => done('Email copied'), () => done(addr)); else done(addr);
 });
-/* swipe up for the next player, down for the previous; a tap holds or plays the clip */
-let y0 = null, x0 = 0, t0 = 0;
+/* swipe up for the next player, down for the previous; tap the right side for the next slide, the left to go back; press and hold to pause */
+let y0 = null, x0 = 0, t0 = 0, holdT = 0, held = false;
 /* the whole card listens (the words sit over the clip), but not its buttons, links or open panels */
 const stage = feed, skip = e => !!e.target.closest('button, a, #fdSheet, #fdCash');
-stage.addEventListener('touchstart', e => { if (e.touches.length !== 1 || skip(e)) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = performance.now(); }, { passive:true });
-stage.addEventListener('touchmove', e => { if (y0 !== null) e.preventDefault(); }, { passive:false });
+stage.addEventListener('touchstart', e => { if (e.touches.length !== 1 || skip(e)) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = performance.now(); held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; hold(true); }, 320); }, { passive:true });
+stage.addEventListener('touchmove', e => { if (y0 === null) return; e.preventDefault(); const m = e.touches[0]; if (Math.abs(m.clientY - y0) > 10 || Math.abs(m.clientX - x0) > 10) clearTimeout(holdT); }, { passive:false });
 stage.addEventListener('touchend', e => {
-  if (y0 === null) return; const t = e.changedTouches[0], dy = t.clientY - y0, dx = t.clientX - x0; y0 = null;
+  clearTimeout(holdT); if (held){ held = false; hold(false); y0 = null; return; }
+  if (y0 === null) return; const p = e.changedTouches[0], dy = p.clientY - y0, dx = p.clientX - x0; y0 = null;
   if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx)) show(i + (dy < 0 ? 1 : -1));
-  else if (Math.abs(dy) < 10 && Math.abs(dx) < 10 && performance.now() - t0 < 300) holdOrPlay();
+  else if (Math.abs(dy) < 10 && Math.abs(dx) < 10 && performance.now() - t0 < 320) slide(j + tapDir(p.clientX, feed.getBoundingClientRect()));
 });
-stage.addEventListener('click', e => { if (!skip(e) && (e.pointerType === 'mouse' || e.detail === 0)) holdOrPlay(); });
+stage.addEventListener('touchcancel', () => { clearTimeout(holdT); y0 = null; if (held){ held = false; hold(false); } });
+stage.addEventListener('click', e => { if (!skip(e) && (e.pointerType === 'mouse' || e.detail === 0)) slide(j + tapDir(e.clientX, feed.getBoundingClientRect())); });
 addEventListener('keydown', e => {
   if (getComputedStyle(feed).display === 'none') return;
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && $('fdCash').hidden){ show(i + (e.key === 'ArrowDown' ? 1 : -1)); e.preventDefault(); }
+  if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && $('fdCash').hidden && $('fdSheet').hidden){ slide(j + (e.key === 'ArrowRight' ? 1 : -1)); e.preventDefault(); }
   if (e.key === 'Escape'){ if (!$('fdCash').hidden) closeCash(); else closeSheet(); }
 });
 $('fdCall').addEventListener('click', call);

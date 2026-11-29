@@ -8,8 +8,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=10';
-import { hand, keep } from './hand.js?v=10';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=11';
+import { hand, keep } from './hand.js?v=11';
+import { slides, secs, drawBars, fillBar, paintStill, tapDir } from './story.js?v=11';
 import { Chess } from './chess-engine.js';
 
 /* ---------------- content ---------------- */
@@ -1628,7 +1629,7 @@ const pcard = $id('pcard'), pcFace = $id('pcFace'), pcBack = $id('pcBack'), pcVi
 const dealEl = $id('deal'), cashEl = $id('cashout'), handEl = $id('hand'), dealCta = $id('dealCta'), seatBack = $id('seatBack');
 const DEAL_SECS = 6, handLog = $id('handLog');
 let speaker = null;
-const seat = { s:'lobby', i:0, hand, from:'lobby', deal:{ i:0, t:0, held:false }, sound:false, soundMusic:false };
+const seat = { s:'lobby', i:0, j:0, t:0, hand, from:'lobby', deal:{ i:0, t:0, held:false }, sound:false, soundMusic:false };
 const RED = s => s === '♥' || s === '♦';
 const bars = (el, i, frac) => { el.innerHTML = PLAYERS.map((_, k) => `<i style="--f:${k < i ? 1 : k === i ? frac : 0}"></i>`).join(''); };
 function sitDown(){
@@ -1670,22 +1671,27 @@ function showCard(i){
   speaker = p; players.forEach(q => q.label.userData.draw(q === p));
   mark('p-' + p.id);
   $id('pcIdx').innerHTML = `${c.rank}<span>${c.suit}</span>`; $id('pcIdx').classList.toggle('red', RED(c.suit));
-  stillPhoto($id('pcStill'), c.photo); $id('pcStillSuit').textContent = c.suit; $id('pcStillName').textContent = p.name; $id('pcStill').classList.toggle('red', RED(c.suit));
+  $id('pcStillSuit').textContent = c.suit; $id('pcStillName').textContent = p.name; $id('pcStill').classList.toggle('red', RED(c.suit));
   $id('pcLabel').textContent = c.label; $id('pcRk').textContent = c.rank + c.suit; $id('pcRk').classList.toggle('red', RED(c.suit)); $id('pcBig').textContent = c.big; $id('pcUnit').textContent = c.unit; $id('pcLine').textContent = c.line;
-  bars($id('pcBars'), seat.i, 1);
   const r = PLAYERS[seat.i].receipts || [];
   $id('pcUp').hidden = !r.length;
   $id('pcCall').classList.toggle('kept', seat.hand.includes(seat.i));
-  pcStop(); pcPlay(c.video, c.photo ? 3000 : 0);
   seatView('card');
+  pcSlide(0);
+}
+/* one slide of this card's stories; past the last one folds to the next player */
+function pcSlide(k){
+  const st = slides(PLAYERS[seat.i].card);
+  if (k >= st.length && st.length) return fold();
+  seat.j = Math.max(0, Math.min(k, st.length - 1)); seat.t = 0;
+  drawBars($id('pcBars'), st.length, seat.j); $id('pcBars').dataset.story = st.length ? `${seat.j + 1}/${st.length}` : '0/0';
+  const s = st[seat.j]; pcStop(); paintStill($id('pcStill'), s && !s.video ? s : null); pcPlay(s && s.video);
 }
 /* the demo clip: a muted, looping YouTube embed over the still (YouTube's own player; no autoplay where embeds are blocked) */
-function stillPhoto(el, src){ el.classList.toggle('photo', !!src); el.style.backgroundImage = src ? `url(${src})` : ''; }
-let pcClipT = 0;
-function pcPlay(v, delay = 0){
+function pcPlay(v){
   const w = $id('pcWatch'); w.hidden = true; pcSound.hidden = true;
   if (!v) return;
-  if (v.src){ pcClip.poster = v.poster || ''; pcClip.src = v.src; pcClip.muted = true; pcClip.hidden = false; pcClip.classList.toggle('on', !delay); clearTimeout(pcClipT); const go = () => { pcClip.classList.add('on'); pcClip.play().catch(() => {}); }; if (delay) pcClipT = setTimeout(go, delay); else go(); pcSound.hidden = false; seat.sound = false; pcSound.setAttribute('aria-pressed', 'false'); pcSound.setAttribute('aria-label', 'Unmute'); return; }
+  if (v.src){ pcClip.poster = v.poster || ''; pcClip.src = v.src; pcClip.muted = true; pcClip.hidden = false; pcClip.classList.add('on'); pcClip.play().catch(() => {}); pcSound.hidden = false; seat.sound = false; pcSound.setAttribute('aria-pressed', 'false'); pcSound.setAttribute('aria-label', 'Unmute'); return; }
   const url = 'https://youtu.be/' + v.id + (v.start ? '?t=' + v.start : '');
   if (NO_EMBED){ w.href = url; w.hidden = false; return; }
   pcVid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;
@@ -1693,7 +1699,6 @@ function pcPlay(v, delay = 0){
 }
 function pcStop(){
   if (!pcVid.hidden){ pcVid.hidden = true; pcVid.src = 'about:blank'; }
-  clearTimeout(pcClipT);
   if (!pcClip.hidden){ pcClip.pause(); pcClip.hidden = true; pcClip.removeAttribute('src'); pcClip.load(); }
   if (seat.soundMusic) Music.set(true); seat.sound = seat.soundMusic = false;
 }
@@ -1726,6 +1731,12 @@ function dealShow(){
 const dealHoldLbl = () => { $id('dealHold').textContent = seat.deal.held ? '▶ Play' : '❚❚ Hold'; dealEl.classList.toggle('held', seat.deal.held); };
 function dealHold(){ seat.deal.held = !seat.deal.held; dealHoldLbl(); }
 function seatTick(dt){
+  if (mode === 'seated' && seat.s === 'card'){
+    const st = slides(PLAYERS[seat.i].card); if (!st.length) return;
+    seat.t += dt; fillBar($id('pcBars'), seat.j, seat.t / secs(st[seat.j]));
+    if (seat.t >= secs(st[seat.j]) && seat.j < st.length - 1) pcSlide(seat.j + 1);
+    return;
+  }
   if (mode !== 'seated' || seat.s !== 'deal' || seat.deal.held) return;
   const d = seat.deal; d.t += dt;
   if (d.t >= DEAL_SECS){ d.t = 0; d.i++; if (d.i >= PLAYERS.length) return cashOut(); dealShow(); }
@@ -1780,6 +1791,9 @@ function swipe(el, on){
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 swipe(pcFace, d => d === 'left' ? fold() : d === 'right' ? call() : d === 'up' ? receipts() : null);
+/* a click on the picture: the right side is the next slide, the left side goes back */
+{ const m = pcFace.querySelector('.media'); let px = 0, py = 0; m.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
+m.addEventListener('click', e => { if (e.target.closest('a,button') || Math.hypot(e.clientX - px, e.clientY - py) > 8) return; pcSlide(seat.j + tapDir(e.clientX, e.currentTarget.getBoundingClientRect())); }); }
 swipe(pcBack, d => { if (d === 'down') seatView('card'); });
 $id('pcFold').addEventListener('click', fold); $id('pcCall').addEventListener('click', call);
 $id('pcUp').addEventListener('click', receipts); $id('pcFlip').addEventListener('click', () => seatView('card'));
