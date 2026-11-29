@@ -1,8 +1,8 @@
 /* phone held upright: a full-screen feed of the seven player cards instead of the 3D room.
    Shown by CSS (pointer:coarse, portrait). The 3D room (main.js) is only loaded once the phone is turned sideways. */
-import { PLAYERS, CHAPTERS } from './content.js?v=11';
-import { hand, keep } from './hand.js?v=11';
-import { slides, secs, drawBars, fillBar, paintStill, tapDir } from './story.js?v=11';
+import { PLAYERS, CHAPTERS } from './content.js?v=12';
+import { hand, keep } from './hand.js?v=12';
+import { slides, secs, drawBars, fillBar, paintStill, stillFor, tapDir } from './story.js?v=12';
 
 const $ = id => document.getElementById(id);
 const feed = $('feed'), media = $('fdMedia'), vid = $('fdVid'), clip = $('fdClip'), still = $('fdStill');
@@ -31,7 +31,7 @@ function slide(k){
   j = Math.max(0, Math.min(k, st.length - 1)); t = 0;
   drawBars($('fdBars'), st.length, j);
   $('fdBars').dataset.story = st.length ? `${j + 1}/${st.length}` : '0/0';
-  const s = st[j]; paintStill(still, s && !s.video ? s : null); play(s && s.video);
+  const s = st[j]; paintStill(still, stillFor(s)); play(s && s.video);
 }
 /* the bar fills while the slide is up; the last one fills and holds */
 let last = performance.now();
@@ -44,12 +44,16 @@ let last = performance.now();
   }
   requestAnimationFrame(tick);
 })(last);
+/* Keep watching sits just under the picture (the poster is framed exactly where the clip plays) */
+function placeMore(){ const pic = still.querySelector('img.pic'), more = $('fdMore'); if (more.hidden || !pic) return; const go = () => { more.style.top = (pic.offsetTop + pic.offsetHeight + 12) + 'px'; }; if (pic.complete && pic.naturalWidth) go(); else pic.addEventListener('load', go, { once:true }); }
+addEventListener('resize', placeMore);
 /* one clip at a time: a local clip or the YouTube player, muted and looping */
 function play(v){
   paused = false; sound = false; feed.classList.remove('paused');
   $('fdSound').hidden = $('fdSoundL').hidden = !v; $('fdSound').setAttribute('aria-pressed', 'false'); $('fdSound').setAttribute('aria-label', 'Unmute');
   if (!vid.hidden){ vid.hidden = true; vid.src = 'about:blank'; }
   if (!clip.hidden){ clip.pause(); clip.hidden = true; clip.removeAttribute('src'); clip.load(); }
+  const more = $('fdMore'); more.hidden = !(v && v.more); if (v && v.more){ more.href = v.more; more.textContent = '▶ ' + (v.moreLabel || 'Keep watching'); placeMore(); }
   if (!v) return;
   if (v.src){ clip.poster = v.poster || ''; clip.src = v.src; clip.muted = true; clip.hidden = false; clip.classList.add('on'); clip.play().catch(() => {}); return; }
   vid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;

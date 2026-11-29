@@ -16,4 +16,6 @@ export function paintStill(el, s){
   if (pic.getAttribute('src') !== img) pic.src = img;
 }
 /* which way a tap goes: the left third goes back, the rest goes forward */
+/* a clip's still: its poster, framed like a photo, so the clip plays exactly over it */
+export const stillFor = s => !s ? null : s.video ? (s.video.poster ? { img:s.video.poster } : null) : s;
 export const tapDir = (x, rect) => (x - rect.left) < rect.width / 3 ? -1 : 1;
