@@ -1207,6 +1207,7 @@ const keys = {};
 let yaw = 0, pitch = .08, pov = false, mode = 'title'; // title | walk | seated | modal
 let dragging = false, stickVec = { x:0, y:0 };
 addEventListener('keydown', e => {
+  if (portraitGate.matches) return;   /* the phone feed is up and owns the keys */
   const k = e.key.toLowerCase();
   if (mode === 'sheet' || ((k === 'enter' || k === ' ') && e.target.closest && e.target.closest('#contactBar'))) return;
   if (mode === 'title'){ if (!startBtn.disabled) start(); return; }
@@ -3123,6 +3124,12 @@ function blocked(x, z){
 }
 /* skip drawing while nothing of the room can be seen (rotate screen, open book, open card), and cap phones at 30 fps */
 const readerEl = document.getElementById('reader'), portraitGate = matchMedia('(pointer:coarse) and (orientation:portrait)');
+/* upright again: the feed takes over, so the room's music pauses until the phone turns back */
+let musicBeforeFeed = false;
+portraitGate.addEventListener('change', () => {
+  if (portraitGate.matches){ musicBeforeFeed = Music.on; if (musicBeforeFeed) Music.set(false); }
+  else if (musicBeforeFeed){ musicBeforeFeed = false; Music.set(true); }
+});
 let lastFrame = 0;
 function frame(now){
   if ((LITE && now - lastFrame < 31) || (mode !== 'title' && (portraitGate.matches || !readerEl.hidden || mode === 'modal'))){ requestAnimationFrame(frame); return; }

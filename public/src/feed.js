@@ -26,7 +26,7 @@ function show(k){
 }
 /* one clip at a time: the YouTube player, muted and looping; the still sits under it */
 function play(v){
-  paused = false; sound = false;
+  paused = false; sound = false; feed.classList.remove('paused');
   $('fdSound').hidden = $('fdSoundL').hidden = !v; $('fdSound').setAttribute('aria-pressed', 'false'); $('fdSound').setAttribute('aria-label', 'Unmute');
   if (!v){ if (!vid.hidden){ vid.hidden = true; vid.src = 'about:blank'; } return; }
   vid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;
@@ -41,7 +41,7 @@ function receipts(){
   const r = PLAYERS[i].receipts || []; if (!r.length) return;
   const list = $('fdRList'); list.innerHTML = '';
   r.slice(0, 3).forEach(x => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; const b = document.createElement('b'); b.textContent = x.big; const s = document.createElement('span'); s.textContent = x.label; const ar = document.createElement('i'); ar.textContent = '↗'; ar.setAttribute('aria-hidden', 'true'); a.append(b, s, ar); list.append(a); });
-  $('fdSheet').hidden = false;
+  $('fdSheet').hidden = false; $('fdRClose').focus();
 }
 function closeSheet(){ $('fdSheet').hidden = true; }
 /* cash out: the called cards, and how to reach me (same content as at the table) */
@@ -51,7 +51,7 @@ function cashOut(){
     const ix = document.createElement('b'); ix.className = 'ix' + (RED(c.suit) ? ' red' : ''); ix.textContent = c.rank + c.suit;
     const big = document.createElement('b'); big.className = 'big'; big.textContent = c.big;
     const nm = document.createElement('span'); nm.textContent = PLAYERS[j].name; d.append(ix, big, nm); fan.append(d); });
-  $('fdCash').hidden = false; feed.classList.add('cashing'); play(null);
+  $('fdCash').hidden = false; feed.classList.add('cashing'); play(null); $('fdMail').focus();
 }
 function closeCash(){ $('fdCash').hidden = true; feed.classList.remove('cashing'); play(PLAYERS[i].card.video); }
 for (const k of ['LinkedIn', 'GitHub', 'X']){ const a = document.createElement('a'); a.href = new Map(CHAPTERS.contact.grid).get(k); a.target = '_blank'; a.rel = 'noopener'; a.textContent = k; $('fdLinks').insertBefore(a, $('fdBack')); }
@@ -74,7 +74,7 @@ stage.addEventListener('touchend', e => {
 stage.addEventListener('click', e => { if (!skip(e) && (e.pointerType === 'mouse' || e.detail === 0)) holdOrPlay(); });
 addEventListener('keydown', e => {
   if (getComputedStyle(feed).display === 'none') return;
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ show(i + (e.key === 'ArrowDown' ? 1 : -1)); e.preventDefault(); }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && $('fdCash').hidden){ show(i + (e.key === 'ArrowDown' ? 1 : -1)); e.preventDefault(); }
   if (e.key === 'Escape'){ if (!$('fdCash').hidden) closeCash(); else closeSheet(); }
 });
 $('fdCall').addEventListener('click', call);
@@ -91,5 +91,8 @@ $('fdTurn').addEventListener('click', () => {
 });
 /* leaving portrait stops the clip; coming back starts it again */
 const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
-portrait.addEventListener('change', () => { if (portrait.matches) show(i); else play(null); });
-if (portrait.matches) show(0);
+/* while the feed is up, the room behind it is out of reach (no Tab into hidden buttons) */
+const behind = () => [...document.body.children].filter(el => el !== feed && el.tagName !== 'SCRIPT');
+const cover = on => { for (const el of behind()) el.inert = on; };
+portrait.addEventListener('change', () => { cover(portrait.matches); if (!portrait.matches) play(null); else if ($('fdCash').hidden) show(i); });
+if (portrait.matches){ cover(true); show(0); }
