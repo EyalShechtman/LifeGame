@@ -8,9 +8,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=12';
-import { hand, keep } from './hand.js?v=12';
-import { slides, secs, drawBars, fillBar, paintStill, stillFor, tapDir } from './story.js?v=12';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=13';
+import { hand, keep } from './hand.js?v=13';
+import { slides, secs, drawBars, fillBar, paintStill, stillFor, tapDir } from './story.js?v=13';
 import { Chess } from './chess-engine.js';
 
 /* ---------------- content ---------------- */
