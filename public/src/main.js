@@ -8,9 +8,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=13';
-import { hand, keep } from './hand.js?v=13';
-import { slides, secs, drawBars, fillBar, paintStill, stillFor, tapDir } from './story.js?v=13';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=14';
+import { openStories, closeStories, storiesOpen } from './stories.js?v=14';
 import { Chess } from './chess-engine.js';
 
 /* the room's canvas textures (name tags, signs, book spines) are drawn once at load, so wait for the web fonts first (capped so a slow font never blocks the room) */
@@ -1325,7 +1324,7 @@ const keys = {};
 let yaw = 0, pitch = .08, pov = false, mode = 'title'; // title | walk | seated | modal
 let dragging = false, stickVec = { x:0, y:0 };
 addEventListener('keydown', e => {
-  if (portraitGate.matches) return;   /* the phone feed is up and owns the keys */
+  if (portraitGate.matches || storiesOpen()) return;   /* the phone's stories home, or the stories viewer, owns the keys */
   const k = e.key.toLowerCase();
   if (mode === 'sheet' || ((k === 'enter' || k === ' ') && e.target.closest && e.target.closest('#contactBar'))) return;
   if (mode === 'title'){ if (!startBtn.disabled) start(); return; }
@@ -1363,7 +1362,7 @@ addEventListener('mousemove', e => {
 cvs.addEventListener('mouseleave', () => hoverAt(null));
 cvs.addEventListener('click', e => {
   if (mode === 'station' && station && station.click){ station.click(e); return; }
-  if (mode === 'seated'){ const act = pickAt(e.clientX, e.clientY); if (seat.s === 'lobby' && act && act.startsWith('player:')) showCard(+act.split(':')[1]); return; }
+  if (mode === 'seated'){ const act = pickAt(e.clientX, e.clientY); if (act && act.startsWith('player:')) roomStories(+act.split(':')[1]); return; }
   if (mode !== 'walk' || dragMoved > 5) return;   // a drag to look around is not a click
   const act = pickAt(e.clientX, e.clientY);
   if (act){ hoverAt(null); doAct(act); }
@@ -1401,7 +1400,7 @@ function hoverAt(e){
 const stick = document.getElementById('stick'), knob = document.getElementById('knob');
 let stickId = null, lookId = null, lookX = 0, lookY = 0, sx = 0, sy = 0, tap = null;
 const touchLayer = document.getElementById('touch');
-function tapPick(x, y){ const act = pickAt(x, y); if (mode === 'seated'){ if (seat.s === 'lobby' && act && act.startsWith('player:')) showCard(+act.split(':')[1]); return; } if (act) doAct(act); else interact(); }
+function tapPick(x, y){ const act = pickAt(x, y); if (mode === 'seated'){ if (act && act.startsWith('player:')) roomStories(+act.split(':')[1]); return; } if (act) doAct(act); else interact(); }
 touchLayer.addEventListener('touchstart', e => { for (const t of e.changedTouches){
   if (t.clientX < innerWidth * .45 && stickId === null){
     stickId = t.identifier; sx = Math.max(70, t.clientX); sy = Math.min(innerHeight - 70, Math.max(70, t.clientY));
@@ -1608,7 +1607,6 @@ function copyEmail(){
   else toast(EMAIL);
 }
 function openSheet(el){
-  if (seat.s === 'deal') seat.deal.held = true, dealHoldLbl();
   if (document.pointerLockElement) document.exitPointerLock();
   if (modeBeforeSheet === null){ modeBeforeSheet = mode; mode = 'sheet'; }
   for (const k in keys) keys[k] = false;
@@ -1639,7 +1637,7 @@ const COACH = [
   { title:'Walk around', text:() => COARSE ? 'Put your left thumb down on the left half of the screen and drag to walk. Push far to run.' : 'Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk. Hold <kbd>Shift</kbd> to run.', done:c => c.moved > 1.6 || c.seen.size > 0 },
   { title:'Look around', text:() => COARSE ? 'Drag with your right thumb to turn the camera.' : 'Move the mouse to turn. Click the room once to lock the mouse; <kbd>Esc</kbd> lets it go.', done:c => c.turned > 1.3 || c.seen.size > 0 },
   { title:'Take the empty chair', text:() => 'Follow the gold marker to the poker table. Stand on the glowing ring and ' + (COARSE ? 'tap <kbd>E</kbd>.' : 'press <kbd>E</kbd>.'), target:() => SEAT, done:c => c.seen.has('sat') || mode === 'sitting' || mode === 'seated' },
-  { title:'Ask a player', text:() => 'Every player is a project I built. ' + (COARSE ? 'Tap one to see its card.' : 'Click one to see its card, or press <kbd>→</kbd>.'), done:c => [...c.seen].some(f => f.startsWith('p-')) },
+  { title:'Ask a player', text:() => 'Every player is a project I built. ' + (COARSE ? 'Tap one to see their stories.' : 'Click one to see their stories, or press <kbd>→</kbd>.'), done:c => [...c.seen].some(f => f.startsWith('p-')) },
   { title:'Explore the room', text:() => (mode === 'seated' ? (COARSE ? 'Tap Stand up when you’re done. ' : 'Press <kbd>Esc</kbd> or Stand up when you’re done. ') : '') + 'Then follow the marker: the chess table, the library, the bar and the soccer wall each earn a chip.', target:nearestUnfound, done:c => EXPLORE.some(id => c.seen.has(id)) }
 ];
 const coach = { seen:new Set(), step:-1, moved:0, turned:0, lastX:0, lastZ:0, lastYaw:0, shown:-1 };
@@ -1713,7 +1711,7 @@ function doAct(act){
   if (act === 'sit') return sitDown();
   if (act === 'soccer') return enterSoccer();
   if (STATIONS[act]) return enterStation(act);
-  if (act.startsWith('player:')){ const p = players[+act.split(':')[1]]; return openCard({ rank:p.rank, suit:p.suit, kick:'Seat at the table', title:p.name, body:p.line, grid:p.facts }, 'p-' + p.id); }
+  if (act.startsWith('player:')) return roomStories(+act.split(':')[1]);
   openCard(CHAPTERS[act], act);
 }
 const modal = document.getElementById('modal');
@@ -1740,15 +1738,11 @@ function openCard(c, id){
 function closeCard(){ modal.hidden = true; mode = modal.dataset.prev === 'seated' ? 'seated' : modal.dataset.prev === 'soccer' ? 'soccer' : 'walk'; for (const k in keys) keys[k] = false; }
 document.getElementById('cardClose').addEventListener('click', closeCard);
 
-/* seated: the table is the menu. One state drives one view: lobby | card | receipts | deal | cashout */
+/* seated: the players plus one button. A player, or "Deal me the highlights", opens the stories (stories.js) */
 const $id = id => document.getElementById(id);
-const pcard = $id('pcard'), pcFace = $id('pcFace'), pcBack = $id('pcBack'), pcVid = $id('pcVid'), pcClip = $id('pcClip'), pcSound = $id('pcSound');
-const dealEl = $id('deal'), cashEl = $id('cashout'), handEl = $id('hand'), dealCta = $id('dealCta'), seatBack = $id('seatBack');
-const DEAL_SECS = 6, handLog = $id('handLog');
+const dealCta = $id('dealCta'), seatBack = $id('seatBack');
+const handLog = $id('handLog');
 let speaker = null;
-const seat = { s:'lobby', i:0, j:0, t:0, hand, from:'lobby', deal:{ i:0, t:0, held:false }, sound:false, soundMusic:false };
-const RED = s => s === '♥' || s === '♦';
-const bars = (el, i, frac) => { el.innerHTML = PLAYERS.map((_, k) => `<i style="--f:${k < i ? 1 : k === i ? frac : 0}"></i>`).join(''); };
 function sitDown(){
   if (Math.hypot(dog.position.x - SEAT.x, dog.position.z - SEAT.z) > 2.4){ $id('help').textContent = 'Walk up to the empty chair first.'; return; }
   if (document.pointerLockElement) document.exitPointerLock();
@@ -1760,176 +1754,40 @@ function sitDown(){
   anim = { kind:'sit', phase:'walk', path, t:0 };
   $id('help').textContent = 'Pulling up a chair…';
 }
-function finishSit(){ mode = 'seated'; document.body.classList.add('seated'); handStart(); seatView('lobby'); }
-/* show one state; everything else hides */
-function seatView(s){
-  if (seat.s === 'card' && s !== 'card' && s !== 'receipts') pcStop();
-  if (s !== 'cashout' && cashEl.contains(document.activeElement)) document.activeElement.blur();
-  seat.s = s;
-  const lobby = s === 'lobby';
-  dealCta.hidden = !lobby;
-  pcard.hidden = s !== 'card' && s !== 'receipts'; pcard.classList.toggle('flipped', s === 'receipts');
-  pcFace.hidden = s === 'receipts'; pcBack.hidden = s !== 'receipts';
-  dealEl.hidden = s !== 'deal'; cashEl.hidden = s !== 'cashout';
-  seatBack.hidden = s === 'cashout'; seatBack.className = s;
-  $id('seatBackLbl').textContent = { lobby:'Stand up', card:shortLand.matches ? 'Table' : 'Back to the table', receipts:'Flip back', deal:'Stop' }[s] || '';
-  handPill();
-  if (lobby || s === 'cashout' || s === 'deal'){ speaker = null; players.forEach(p => p.label.userData.draw(false)); }
+function finishSit(){ mode = 'seated'; document.body.classList.add('seated'); handStart(); seatLobby(); }
+function seatLobby(){
+  dealCta.hidden = false; seatBack.hidden = false;
+  $id('seatBackLbl').textContent = 'Stand up';
+  speaker = null; players.forEach(p => p.label.userData.draw(false));
 }
-function handPill(){
-  const n = seat.hand.length; $id('handN').textContent = n;
-  handEl.hidden = !n || !(seat.s === 'lobby' || seat.s === 'card');
-  $id('handMini').innerHTML = seat.hand.slice(-3).map(i => { const c = PLAYERS[i].card; return `<i class="${RED(c.suit) ? 'red' : ''}">${c.rank}${c.suit}</i>`; }).join('') + (n < 3 ? '<i class="slot"></i>' : '');
-}
-function showCard(i){
-  if (mode !== 'seated') return;
-  seat.i = (i + PLAYERS.length) % PLAYERS.length;
-  const p = players[seat.i], c = PLAYERS[seat.i].card;
-  speaker = p; players.forEach(q => q.label.userData.draw(q === p));
-  mark('p-' + p.id);
-  $id('pcIdx').innerHTML = `${c.rank}<span>${c.suit}</span>`; $id('pcIdx').classList.toggle('red', RED(c.suit));
-  $id('pcStillSuit').textContent = c.suit; $id('pcStillName').textContent = p.name; $id('pcStill').classList.toggle('red', RED(c.suit));
-  $id('pcLabel').textContent = c.label; $id('pcRk').textContent = c.rank + c.suit; $id('pcRk').classList.toggle('red', RED(c.suit)); $id('pcBig').textContent = c.big; $id('pcUnit').textContent = c.unit; $id('pcLine').textContent = c.line;
-  const r = PLAYERS[seat.i].receipts || [];
-  $id('pcUp').hidden = !r.length;
-  $id('pcCall').classList.toggle('kept', seat.hand.includes(seat.i));
-  seatView('card');
-  pcSlide(0);
-}
-/* one slide of this card's stories; past the last one folds to the next player */
-function pcSlide(k){
-  const st = slides(PLAYERS[seat.i].card);
-  if (k >= st.length && st.length) return fold();
-  seat.j = Math.max(0, Math.min(k, st.length - 1)); seat.t = 0;
-  drawBars($id('pcBars'), st.length, seat.j); $id('pcBars').dataset.story = st.length ? `${seat.j + 1}/${st.length}` : '0/0';
-  const s = st[seat.j]; pcStop(); paintStill($id('pcStill'), stillFor(s)); pcPlay(s && s.video);
-}
-/* the demo clip: a muted, looping YouTube embed over the still (YouTube's own player; no autoplay where embeds are blocked) */
-function pcPlay(v){
-  const w = $id('pcWatch'); w.hidden = true; pcSound.hidden = true;
-  if (v && v.more){ w.href = v.more; w.textContent = '▶ ' + (v.moreLabel || 'Keep watching'); w.hidden = false; }
-  if (!v) return;
-  if (v.src){ pcClip.poster = v.poster || ''; pcClip.src = v.src; pcClip.muted = true; pcClip.hidden = false; pcClip.classList.add('on'); pcClip.play().catch(() => {}); pcSound.hidden = false; seat.sound = false; pcSound.setAttribute('aria-pressed', 'false'); pcSound.setAttribute('aria-label', 'Unmute'); return; }
-  const url = 'https://youtu.be/' + v.id + (v.start ? '?t=' + v.start : '');
-  if (NO_EMBED){ w.href = url; w.hidden = false; return; }
-  pcVid.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v.id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${v.start ? '&start=' + v.start : ''}`;
-  pcVid.hidden = false; pcSound.hidden = false; seat.sound = false; pcSound.setAttribute('aria-pressed', 'false'); pcSound.setAttribute('aria-label', 'Unmute');
-}
-function pcStop(){
-  if (!pcVid.hidden){ pcVid.hidden = true; pcVid.src = 'about:blank'; }
-  if (!pcClip.hidden){ pcClip.pause(); pcClip.hidden = true; pcClip.removeAttribute('src'); pcClip.load(); }
-  if (seat.soundMusic) Music.set(true); seat.sound = seat.soundMusic = false;
-}
-function pcToggleSound(){
-  seat.sound = !seat.sound;
-  if (!pcClip.hidden) pcClip.muted = !seat.sound;
-  else try { pcVid.contentWindow.postMessage(JSON.stringify({ event:'command', func:seat.sound ? 'unMute' : 'mute', args:[] }), '*'); } catch (_) {}
-  if (seat.sound && Music.on){ seat.soundMusic = true; Music.set(false); } else if (!seat.sound && seat.soundMusic){ seat.soundMusic = false; Music.set(true); }
-  pcSound.setAttribute('aria-pressed', seat.sound); pcSound.setAttribute('aria-label', seat.sound ? 'Mute' : 'Unmute');
-}
-function fold(){ if (seat.s === 'card') showCard(seat.i + 1); }
-function call(){ if (seat.s !== 'card') return; keep(seat.i); showCard(seat.i + 1); }
-function receipts(){
-  if (seat.s !== 'card') return;
-  const r = PLAYERS[seat.i].receipts || []; if (!r.length) return;
-  const c = PLAYERS[seat.i].card, list = $id('pcReceipts'); list.innerHTML = '';
-  $id('pcBackIdx').textContent = c.rank + ' ' + c.suit; $id('pcBackIdx').classList.toggle('red', RED(c.suit));
-  r.slice(0, 3).forEach(x => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; const b = document.createElement('b'); b.textContent = x.big; const sp = document.createElement('span'); sp.textContent = x.label; if (x.img){ const im = document.createElement('img'); im.src = x.img; im.alt = ''; a.append(im); } const ar = document.createElement('i'); ar.textContent = '↗'; ar.setAttribute('aria-hidden', 'true'); a.append(b, sp, ar); list.append(a); });
-  seatView('receipts');
-}
-/* highlights: all seven cards, six seconds each; any tap or key holds */
-function deal(){ if (mode !== 'seated') return; seat.deal = { i:0, t:0, held:false }; dealShow(); seatView('deal'); dealHoldLbl(); }
-function dealShow(){
-  const i = seat.deal.i, p = PLAYERS[i], c = p.card;
-  $id('dealIdx').innerHTML = `${c.rank}<br><span>${c.suit}</span>`; $id('dealIdx').classList.toggle('red', RED(c.suit));
-  $id('dealLabel').textContent = c.label; $id('dealBig').textContent = c.big; $id('dealUnit').textContent = c.unit; $id('dealLine').textContent = c.line;
-  const a = $id('dealSite'), site = c.site; a.hidden = !site; if (site){ a.href = site; a.textContent = host(site) + ' ↗'; }
-  bars($id('dealBars'), i, 0);
-}
-const dealHoldLbl = () => { $id('dealHold').textContent = seat.deal.held ? '▶ Play' : '❚❚ Hold'; dealEl.classList.toggle('held', seat.deal.held); };
-function dealHold(){ seat.deal.held = !seat.deal.held; dealHoldLbl(); }
-function seatTick(dt){
-  if (mode === 'seated' && seat.s === 'card'){
-    const st = slides(PLAYERS[seat.i].card); if (!st.length) return;
-    seat.t += dt; fillBar($id('pcBars'), seat.j, seat.t / secs(st[seat.j]));
-    if (seat.t >= secs(st[seat.j]) && seat.j < st.length - 1) pcSlide(seat.j + 1);
-    return;
-  }
-  if (mode !== 'seated' || seat.s !== 'deal' || seat.deal.held) return;
-  const d = seat.deal; d.t += dt;
-  if (d.t >= DEAL_SECS){ d.t = 0; d.i++; if (d.i >= PLAYERS.length) return cashOut(); dealShow(); }
-  const b = $id('dealBars').children[d.i]; if (b) b.style.setProperty('--f', Math.min(1, d.t / DEAL_SECS));
-}
-/* cash out: the hand you kept (or all seven after the highlights), and how to reach me */
-function cashOut(){
-  if (mode !== 'seated') return;
-  seat.from = seat.s === 'card' ? 'card' : 'lobby';
-  pcStop(); mark('contact');
-  const idx = seat.hand.length ? seat.hand : PLAYERS.map((_, i) => i), n = idx.length, fan = $id('coFan'); fan.innerHTML = '';
-  idx.forEach((i, k) => {
-    const c = PLAYERS[i].card, d = document.createElement('div'), a = n > 1 ? (k / (n - 1) - .5) : 0;
-    d.className = 'fc'; d.style.setProperty('--a', (a * Math.min(36, (n - 1) * 6)).toFixed(1)); d.style.setProperty('--x', (a * (n - 1) * 70).toFixed(0)); d.style.setProperty('--y', (a * a * 4 * Math.min(64, (n - 1) * 11)).toFixed(0));
-    const ix = document.createElement('b'); ix.className = 'ix' + (RED(c.suit) ? ' red' : ''); ix.textContent = c.rank + c.suit;
-    const big = document.createElement('b'); big.className = 'big'; big.textContent = c.big;
-    const nm = document.createElement('span'); nm.textContent = PLAYERS[i].name;
-    d.append(ix, big, nm); fan.append(d);
+/* the stories over the room: the room pauses behind them (mode 'modal'); each profile shown earns its player's chip,
+   the end slide earns the contact chip, and the player whose story is up looks at the dog */
+function roomStories(i){
+  if (mode !== 'seated' && mode !== 'walk') return;
+  if (document.pointerLockElement) document.exitPointerLock();
+  for (const k in keys) keys[k] = false;
+  const prev = mode; modal.dataset.prev = prev; mode = 'modal';
+  dealCta.hidden = seatBack.hidden = true;
+  let musicWas = null;
+  openStories({ start:i, from:'room',
+    onProfile:k => { const p = players[k]; if (!p) return; mark('p-' + p.id); if (prev === 'seated'){ speaker = p; players.forEach(q => q.label.userData.draw(q === p)); } },
+    onEnd:() => mark('contact'),
+    onSound:on => { if (on && Music.on){ musicWas = true; Music.set(false); } else if (!on && musicWas){ musicWas = null; Music.set(true); } },
+    onClose:() => { if (musicWas){ Music.set(true); musicWas = null; } mode = prev; for (const k in keys) keys[k] = false; if (prev === 'seated') seatLobby(); }
   });
-  seatView('cashout'); if (!COARSE) $id('coMail').focus({ preventScroll:true });
-}
-function seatEsc(){
-  const s = seat.s;
-  if (s === 'lobby') return standUp();
-  if (s === 'receipts') return seatView('card');
-  if (s === 'cashout') return seat.from === 'card' ? showCard(seat.i) : seatView('lobby');
-  seatView('lobby');
 }
 /* keys while seated; true when the key was used */
 function seatKey(k, e){
-  if (k === 'escape'){ seatEsc(); return true; }
-  const s = seat.s;
-  if (s === 'deal'){ if (['m', 'h', 'v', 'tab', 'shift', 'control', 'alt', 'meta'].includes(k)) return false; if (k === 'arrowright') { seat.deal.t = DEAL_SECS; return true; } dealHold(); e.preventDefault(); return true; }
-  if (s === 'card'){
-    if (k === 'arrowleft'){ fold(); e.preventDefault(); return true; }
-    if (k === 'arrowright'){ call(); e.preventDefault(); return true; }
-    if (k === 'arrowup'){ receipts(); e.preventDefault(); return true; }
-    return false;
-  }
-  if (s === 'receipts' && k === 'arrowdown'){ seatView('card'); e.preventDefault(); return true; }
-  if (s === 'lobby' && (k === 'arrowleft' || k === 'arrowright')){ showCard(k === 'arrowleft' ? PLAYERS.length - 1 : 0); e.preventDefault(); return true; }
-  return ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd'].includes(k);
+  if (k === 'escape'){ standUp(); return true; }
+  if (k === 'arrowleft' || k === 'arrowright'){ roomStories(k === 'arrowleft' ? PLAYERS.length - 1 : 0); e.preventDefault(); return true; }
+  return ['arrowup', 'arrowdown', 'w', 'a', 's', 'd'].includes(k);
 }
-/* swipe the card: left folds, right calls, up flips it to the receipts; down flips it back. A mouse drag works too */
-function swipe(el, on){
-  let x0 = null, y0 = 0, id = null;
-  el.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; x0 = e.clientX; y0 = e.clientY; id = e.pointerId; el.style.transition = 'none'; });
-  el.addEventListener('pointermove', e => { if (x0 === null || e.pointerId !== id) return; const dx = e.clientX - x0, dy = e.clientY - y0; el.style.transform = `translate(${dx * .6}px,${Math.min(0, dy) * .4}px) rotate(${dx * .03}deg)`; });
-  const end = e => { if (x0 === null || e.pointerId !== id) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; el.style.transition = ''; el.style.transform = '';
-    if (e.type !== 'pointerup') return;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)) on(dx < 0 ? 'left' : 'right'); else if (Math.abs(dy) > 60) on(dy < 0 ? 'up' : 'down'); };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-}
-swipe(pcFace, d => d === 'left' ? fold() : d === 'right' ? call() : d === 'up' ? receipts() : null);
-/* a click on the picture: the right side is the next slide, the left side goes back */
-{ const m = pcFace.querySelector('.media'); let px = 0, py = 0; m.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
-m.addEventListener('click', e => { if (e.target.closest('a,button') || Math.hypot(e.clientX - px, e.clientY - py) > 8) return; pcSlide(seat.j + tapDir(e.clientX, e.currentTarget.getBoundingClientRect())); }); }
-swipe(pcBack, d => { if (d === 'down') seatView('card'); });
-$id('pcFold').addEventListener('click', fold); $id('pcCall').addEventListener('click', call);
-$id('pcUp').addEventListener('click', receipts); $id('pcFlip').addEventListener('click', () => seatView('card'));
-pcSound.addEventListener('click', pcToggleSound);
-dealCta.addEventListener('click', deal);
-seatBack.addEventListener('click', e => { e.currentTarget.blur(); seatEsc(); });
-$id('handGo').addEventListener('click', cashOut); handEl.querySelector('.t').addEventListener('click', cashOut);
-$id('dealSkip').addEventListener('click', e => { e.stopPropagation(); cashOut(); });
-$id('dealHold').addEventListener('click', e => { e.stopPropagation(); dealHold(); });
-dealEl.addEventListener('click', e => { if (!e.target.closest('a,button')) dealHold(); });
-$id('coCopy').addEventListener('click', copyEmail);
-$id('coBack').addEventListener('click', seatEsc);
-for (const k of ['LinkedIn', 'GitHub', 'X']){ const v = new Map(CHAPTERS.contact.grid).get(k), a = document.createElement('a'); a.href = v; a.target = '_blank'; a.rel = 'noopener'; a.textContent = k; $id('coLinks').insertBefore(a, $id('coBack')); }
-for (const el of [pcard, dealEl, cashEl, handEl, dealCta, seatBack]) el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
-const host = u => u.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0];
+dealCta.addEventListener('click', () => roomStories(0));
+seatBack.addEventListener('click', e => { e.currentTarget.blur(); standUp(); });
+for (const el of [dealCta, seatBack]) el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
 function standUp(){
   if (mode !== 'seated') return;
-  pcStop(); handStop(); seatView('lobby'); dealCta.hidden = true; seatBack.hidden = true; handEl.hidden = true; document.body.classList.remove('seated'); speaker = null;
+  handStop(); dealCta.hidden = true; seatBack.hidden = true; document.body.classList.remove('seated'); speaker = null;
   players.forEach(p => p.label.userData.draw(false));
   mode = 'standing'; once(dogChar, 'standup', STAND_SPEED); anim = { kind:'stand', phase:'up', t:0 };
 }
@@ -3269,11 +3127,11 @@ function blocked(x, z){
 }
 /* skip drawing while nothing of the room can be seen (rotate screen, open book, open card), and cap phones at 30 fps */
 const readerEl = document.getElementById('reader'), portraitGate = matchMedia('(pointer:coarse) and (orientation:portrait)');
-/* upright again: the feed takes over, so the room's music pauses until the phone turns back */
-let musicBeforeFeed = false;
+/* upright again: the stories home takes over, so the room's music pauses until the phone turns back */
+let musicBeforeHome = false;
 portraitGate.addEventListener('change', () => {
-  if (portraitGate.matches){ musicBeforeFeed = Music.on; if (musicBeforeFeed) Music.set(false); }
-  else if (musicBeforeFeed){ musicBeforeFeed = false; Music.set(true); }
+  if (portraitGate.matches){ musicBeforeHome = Music.on; if (musicBeforeHome) Music.set(false); }
+  else if (musicBeforeHome){ musicBeforeHome = false; Music.set(true); }
 });
 let lastFrame = 0;
 function frame(now){
@@ -3331,7 +3189,7 @@ function frame(now){
   if (dogChar) dogChar.lookAt = (speaker && atTable) ? headOf(speaker.group.userData.char) : null;
   chars.forEach(c => tickChar(c, dt));
   soccerTick(dt);
-  handTick(dt); seatTick(dt);
+  handTick(dt);
   stationTick(dt);
   coachTick(dt);
   if (dogChar){ dog.updateMatrixWorld(true); emberMark.getWorldPosition(ember.position); ember.visible = dog.visible; }
