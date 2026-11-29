@@ -175,7 +175,7 @@
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=15'); };
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=16'); };
 const onTurn = () => { if (!upright.matches) room(); };
 if (upright.matches) upright.addEventListener('change', onTurn); else room();
 </script>
