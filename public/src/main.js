@@ -13,6 +13,12 @@ import { hand, keep } from './hand.js?v=13';
 import { slides, secs, drawBars, fillBar, paintStill, stillFor, tapDir } from './story.js?v=13';
 import { Chess } from './chess-engine.js';
 
+/* the room's canvas textures (name tags, signs, book spines) are drawn once at load, so wait for the web fonts first (capped so a slow font never blocks the room) */
+await Promise.race([
+  Promise.all(['800 40px "Plus Jakarta Sans"', '700 40px Inter', '400 16px Inter'].map(f => document.fonts.load(f))).catch(() => {}),
+  new Promise(r => setTimeout(r, 2500)),
+]);
+
 /* ---------------- content ---------------- */
 const TOTAL = 4 + PLAYERS.length + 1 + 1 + 3; // flag, soccer, piano, guitar, players, sat down, contact, bar, library, chess
 const found = new Set();
@@ -236,7 +242,7 @@ const feltMarks = canvasTex(1024, 640, (g, w, h) => {
   g.clearRect(0, 0, w, h);
   g.strokeStyle = 'rgba(246,236,217,.35)'; g.setLineDash([16, 12]); g.lineWidth = 4;
   g.beginPath(); g.ellipse(w/2, h/2, w/2 - 110, h/2 - 90, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
-  g.fillStyle = 'rgba(246,236,217,.22)'; g.font = '64px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('EYAL’S CARD ROOM', w/2, h/2 + 150);
+  g.fillStyle = 'rgba(246,236,217,.22)'; g.font = '800 52px "Plus Jakarta Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('EYAL’S CARD ROOM', w/2, h/2 + 150);
 });
 const table = new THREE.Group(); scene.add(table);
 function oval(rx, rz, y, hgt, mat, seg = 96){ const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, hgt, seg), mat); m.scale.set(rx, 1, rz); m.position.y = y; m.castShadow = true; m.receiveShadow = true; table.add(m); return m; }
@@ -263,8 +269,8 @@ function cardFace(label, sub, red){
   return canvasTex(256, 360, (g, w, h) => {
     g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#d8c9a8'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20);
-    g.fillStyle = red ? '#b8323c' : '#1c120b'; g.font = '64px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText(label, w/2, h/2 + 10);
-    g.font = '800 22px Nunito, sans-serif'; g.fillText(sub, w/2, h/2 + 60);
+    g.fillStyle = red ? '#b8323c' : '#1c120b'; g.font = '800 52px "Plus Jakarta Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(label, w/2, h/2 + 10);
+    g.font = '700 22px Inter, system-ui, sans-serif'; g.fillText(sub, w/2, h/2 + 60);
   });
 }
 const cardBack = canvasTex(256, 360, (g, w, h) => { g.fillStyle = '#9c2731'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fbf6ea'; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 6; for (let i = -h; i < w; i += 22){ g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); } });
@@ -334,7 +340,7 @@ const envBulbs = []; // matrices of small glowing elements (candle flames, pictu
 function glowBit(at, x, y, z, sx, sy, sz){ const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz)); if (at) m.premultiply(at); envBulbs.push(m); }
 picLight(WALLS.back, 0, 2.98, .9);
 function plaque(text, w = 1.2){
-  const t = canvasTex(512, 96, (g, W, H) => { g.fillStyle = '#c99a3e'; g.fillRect(0, 0, W, H); g.strokeStyle = '#7a5a1c'; g.lineWidth = 4; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = '#1c120b'; g.font = '800 40px Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W/2, H/2 + 2); });
+  const t = canvasTex(512, 96, (g, W, H) => { g.fillStyle = '#c99a3e'; g.fillRect(0, 0, W, H); g.strokeStyle = '#7a5a1c'; g.lineWidth = 4; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = '#1c120b'; g.font = '700 40px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W/2, H/2 + 2); });
   return new THREE.Mesh(new THREE.BoxGeometry(w, w * 96 / 512, .015), [0,0,0,0, std({ map:t, metalness:.6, roughness:.35, envMapIntensity:1 }), 0].map(m => m || std({ color:'#a37b2c', metalness:.8, roughness:.3 })));
 }
 add(plaque('BEHIND THE FLAG · PROJECTS', 1.05), 0, 1.25, -RD / 2 + .045, false, false);
@@ -642,7 +648,7 @@ K.green = kit(greenGlassM);
     g.fillStyle = '#8a6a30'; g.beginPath(); g.ellipse(w * .38, h * .5, 70, 110, 0, 0, Math.PI * 2); g.fill(); g.fillRect(w * .38 - 26, h * .25, 52, 60); g.strokeStyle = '#8a6a30'; g.lineWidth = 12; g.beginPath(); g.arc(w * .38 + 80, h * .45, 40, -1.2, 1.2); g.stroke();
     g.fillStyle = 'rgba(255,230,160,.35)'; g.beginPath(); g.ellipse(w * .38 - 30, h * .46, 14, 50, 0, 0, Math.PI * 2); g.fill();
     for (const [x, c] of [[.66, '#a8a040'], [.76, '#c08a30'], [.58, '#7a8a30']]){ g.fillStyle = c; g.beginPath(); g.ellipse(w * x, h * .66, 30, 40, .2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(w * x + 6, h * .6, 18, 24, .2, 0, Math.PI * 2); g.fill(); }
-    g.save(); g.translate(w * .3, h * .76); g.rotate(-.25); g.fillStyle = '#efe6d2'; g.fillRect(0, 0, 70, 46); g.fillStyle = '#9c2731'; g.font = '30px Anton, Impact'; g.fillText('A', 10, 36); g.restore();
+    g.save(); g.translate(w * .3, h * .76); g.rotate(-.25); g.fillStyle = '#efe6d2'; g.fillRect(0, 0, 70, 46); g.fillStyle = '#9c2731'; g.font = '800 26px "Plus Jakarta Sans", system-ui, sans-serif'; g.fillText('A', 10, 36); g.restore();
     brush(g, w, h);
   });
   painting(3.1, (g, w, h) => {                  // seascape: a schooner at dusk
@@ -708,8 +714,8 @@ const soccerFrame = framedPicture((g, w, h) => {
   g.fillStyle = '#1d3a5f'; g.strokeStyle = '#10213a'; g.lineWidth = 1.2; const p = new Path2D('M30 20 L52 9 Q70 24 88 9 L110 20 L132 46 L113 60 L105 52 L105 122 L35 122 L35 52 L27 60 L8 46 Z'); g.fill(p); g.stroke(p);
   g.strokeStyle = '#e0b84a'; g.lineWidth = 3; g.stroke(new Path2D('M52 9 Q70 24 88 9'));
   g.restore();
-  g.fillStyle = '#f6ecd9'; g.textAlign = 'center'; g.font = '800 40px Nunito, sans-serif'; g.fillText('BELLEVUE', w/2, 245); g.fillStyle = '#e0b84a'; g.font = '800 26px Nunito, sans-serif'; g.fillText('ATHLETIC', w/2, 280);
-  g.fillStyle = '#f6ecd9'; g.font = '110px Anton, Impact, sans-serif'; g.fillText('[#]', w/2, 410);
+  g.fillStyle = '#f6ecd9'; g.textAlign = 'center'; g.font = '700 40px Inter, system-ui, sans-serif'; g.fillText('BELLEVUE', w/2, 245); g.fillStyle = '#e0b84a'; g.font = '700 26px Inter, system-ui, sans-serif'; g.fillText('ATHLETIC', w/2, 280);
+  g.fillStyle = '#f6ecd9'; g.font = '800 90px "Plus Jakarta Sans", system-ui, sans-serif'; g.fillText('[#]', w/2, 410);
 }, 'BELLEVUE ATHLETIC FC', -RW / 2 + .05, -1.6, Math.PI / 2, 'soccer');
 framedPicture((g, w, h) => {
   /* a page of sheet music: five staves of notes on old cream paper */
@@ -947,7 +953,7 @@ function label(text){
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, depthWrite:false, transparent:true }));
   s.scale.set(.8, .2, 1);
-  s.userData.draw = (hot) => { g.clearRect(0, 0, 512, 128); g.font = '800 44px Nunito, sans-serif'; const tw = g.measureText(text).width + 40; g.fillStyle = 'rgba(0,0,0,.75)'; g.beginPath(); g.roundRect(256 - tw/2, 20, tw, 70, 10); g.fill(); g.strokeStyle = hot ? '#ffd75a' : 'rgba(255,255,255,.6)'; g.lineWidth = 5; g.stroke(); g.fillStyle = hot ? '#ffd75a' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 57); g.fillStyle = hot ? '#ffd75a' : 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(240, 92); g.lineTo(272, 92); g.lineTo(256, 112); g.fill(); tex.needsUpdate = true; };
+  s.userData.draw = (hot) => { g.clearRect(0, 0, 512, 128); g.font = '700 44px Inter, system-ui, sans-serif'; const tw = g.measureText(text).width + 40; g.fillStyle = 'rgba(0,0,0,.75)'; g.beginPath(); g.roundRect(256 - tw/2, 20, tw, 70, 10); g.fill(); g.strokeStyle = hot ? '#ffd75a' : 'rgba(255,255,255,.6)'; g.lineWidth = 5; g.stroke(); g.fillStyle = hot ? '#ffd75a' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 57); g.fillStyle = hot ? '#ffd75a' : 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(240, 92); g.lineTo(272, 92); g.lineTo(256, 112); g.fill(); tex.needsUpdate = true; };
   s.userData.draw(false);
   return s;
 }
@@ -1825,7 +1831,7 @@ function faceMat(c){
   const red = c.s === 1 || c.s === 2, col = red ? '#b8323c' : '#1c120b';
   const m = std({ map:canvasTex(128, 180, (g, w, h) => {
     g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8c9a8'; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10);
-    g.fillStyle = col; g.textAlign = 'center'; g.font = '40px Anton, Impact, sans-serif'; g.fillText(RANKS[c.r], 30, 48);
+    g.fillStyle = col; g.textAlign = 'center'; g.font = '800 33px "Plus Jakarta Sans", system-ui, sans-serif'; g.fillText(RANKS[c.r], 30, 48);
     g.font = '30px serif'; g.fillText(SUITS[c.s], 30, 80); g.font = '78px serif'; g.fillText(SUITS[c.s], w / 2 + 12, h - 34);
   }), roughness:.6 });
   faceCache.set(k, m); return m;
@@ -2013,11 +2019,11 @@ const TVS = VIDEOS.map((v, k) => {
     const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, k ? '#0e1a12' : '#121626'); gr.addColorStop(1, '#050806'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.strokeStyle = 'rgba(214,180,120,.22)'; g.lineWidth = 2; for (let x = -h; x < w; x += 46){ g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); }
     const tx = crested ? w * .42 : w * .1;
-    g.fillStyle = '#d8b878'; g.textAlign = 'left'; g.font = '800 30px Nunito, sans-serif'; g.fillText('CHANNEL ' + (k + 1) + ' · HIGHLIGHTS', tx, h * .3);
-    g.fillStyle = '#f3e9d8'; g.font = (v.title.length > 14 ? '64px' : '96px') + ' Anton, Impact, sans-serif'; g.fillText(v.title, tx, h * .3 + (v.title.length > 14 ? 90 : 120));
+    g.fillStyle = '#d8b878'; g.textAlign = 'left'; g.font = '700 30px Inter, system-ui, sans-serif'; g.fillText('CHANNEL ' + (k + 1) + ' · HIGHLIGHTS', tx, h * .3);
+    g.fillStyle = '#f3e9d8'; let tfs = v.title.length > 14 ? 54 : 80; g.font = `800 ${tfs}px "Plus Jakarta Sans", system-ui, sans-serif`; while (g.measureText(v.title).width > w - tx - 40 && tfs > 30){ tfs -= 2; g.font = `800 ${tfs}px "Plus Jakarta Sans", system-ui, sans-serif`; } g.fillText(v.title, tx, h * .3 + (v.title.length > 14 ? 90 : 120));
     const cx = tx + 44, cy = h * .78; g.beginPath(); g.arc(cx, cy, 40, 0, Math.PI * 2); g.fillStyle = 'rgba(216,184,120,.95)'; g.fill();
     g.fillStyle = '#101010'; g.beginPath(); g.moveTo(cx - 12, cy - 19); g.lineTo(cx + 21, cy); g.lineTo(cx - 12, cy + 19); g.fill();
-    g.fillStyle = '#f3e9d8'; g.font = '800 30px Nunito, sans-serif'; g.fillText('PRESS PLAY', cx + 64, cy + 11);
+    g.fillStyle = '#f3e9d8'; g.font = '700 30px Inter, system-ui, sans-serif'; g.fillText('PRESS PLAY', cx + 64, cy + 11);
   });
   const grp = new THREE.Group(); grp.position.set(T.x, T.y, T.z); grp.rotation.y = Math.PI / 2; scene.add(grp);
   grp.add(new THREE.Mesh(new RoundedBoxGeometry(TVW + .05, TVH + .05, .045, 3, .012), std({ color:'#0b0b0c', roughness:.25, metalness:.4 })));
@@ -2332,8 +2338,8 @@ function spineTex(b){
     g.fillStyle = '#d6b25e'; for (const y of [30, 44, h - 44, h - 30]) g.fillRect(6, y, w - 12, 5);
     g.save(); g.translate(w / 2 + 2, h / 2); g.rotate(-Math.PI / 2);
     g.fillStyle = '#efd8a0'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    let fs = 40; g.font = `${fs}px Anton, Impact, sans-serif`; while (g.measureText(b.title.toUpperCase()).width > h - 150 && fs > 18){ fs -= 2; g.font = `${fs}px Anton, Impact, sans-serif`; }
-    g.fillText(b.title.toUpperCase(), 0, -10); g.font = '800 17px Nunito, sans-serif'; g.fillStyle = 'rgba(239,216,160,.8)'; g.fillText((b.sub || '').toUpperCase(), 0, 26);
+    let fs = 34; g.font = `800 ${fs}px "Plus Jakarta Sans", system-ui, sans-serif`; while (g.measureText(b.title.toUpperCase()).width > h - 150 && fs > 18){ fs -= 2; g.font = `800 ${fs}px "Plus Jakarta Sans", system-ui, sans-serif`; }
+    g.fillText(b.title.toUpperCase(), 0, -10); g.font = '700 17px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(239,216,160,.8)'; g.fillText((b.sub || '').toUpperCase(), 0, 26);
     g.restore();
   });
 }
@@ -2513,7 +2519,7 @@ function boardTex(flip){
       for (let k = 0; k < 18; k++){ g.fillStyle = light ? `rgba(150,100,40,${rnd(.04, .12)})` : `rgba(20,8,2,${rnd(.05, .18)})`; g.fillRect(x, y + rnd(0, sq), sq, rnd(1, 3)); }
     }
     g.strokeStyle = '#c9a24a'; g.lineWidth = 4; g.strokeRect(bd - 4, bd - 4, 8 * sq + 8, 8 * sq + 8);
-    g.fillStyle = '#d6b25e'; g.font = `800 ${Math.round(bd * .5)}px Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#d6b25e'; g.font = `700 ${Math.round(bd * .5)}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < 8; i++){
       const file = 'abcdefgh'[flip ? 7 - i : i], rank = String(flip ? i + 1 : 8 - i);
       g.fillText(file, bd + (i + .5) * sq, w - bd / 2); g.fillText(rank, bd / 2, bd + (i + .5) * sq);
@@ -2789,7 +2795,7 @@ function fitCam(cam, group, c, n, w, h){
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), d = Math.max(h / 2 / t, w / 2 / (t * camera.aspect)) * 1.05;
   cam.l.copy(c); group.localToWorld(cam.l); cam.p.copy(n).normalize().multiplyScalar(d).add(c); group.localToWorld(cam.p);
 }
-const letterTex = (L, ink, w = 64) => canvasTex(w, 64, (g, W, H) => { g.font = '800 46px Nunito, system-ui, sans-serif'; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L, W / 2, H / 2 + 2); });
+const letterTex = (L, ink, w = 64) => canvasTex(w, 64, (g, W, H) => { g.font = '700 46px Inter, system-ui, sans-serif'; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L, W / 2, H / 2 + 2); });
 
 /* ---- the piano: a top-down view of the keys; the computer-key letters sit on the ivories, keys light up gold as they play ---- */
 /* computer keys by position (e.code), so other layouts work too: the home row is the white keys, the row above the black ones */
@@ -3015,8 +3021,8 @@ function gtCard(i, on){
   return canvasTex(192, 96, (g, w, h) => {
     g.fillStyle = on ? '#e2b552' : 'rgba(14,9,7,.88)'; g.strokeStyle = on ? '#fff3cf' : 'rgba(226,181,82,.75)'; g.lineWidth = 6;
     g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 18); g.fill(); g.stroke();
-    g.fillStyle = on ? '#1c120b' : '#f3e9d8'; g.font = '800 54px Nunito, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(name, 22, h / 2 + 3);
-    if (!COARSE){ g.fillStyle = on ? 'rgba(28,18,11,.85)' : '#fff'; g.beginPath(); g.roundRect(w - 62, h / 2 - 20, 42, 40, 8); g.fill(); g.fillStyle = on ? '#e2b552' : '#111'; g.font = '800 28px Nunito, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(L, w - 41, h / 2 + 2); }
+    g.fillStyle = on ? '#1c120b' : '#f3e9d8'; g.font = '700 54px Inter, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(name, 22, h / 2 + 3);
+    if (!COARSE){ g.fillStyle = on ? 'rgba(28,18,11,.85)' : '#fff'; g.beginPath(); g.roundRect(w - 62, h / 2 - 20, 42, 40, 8); g.fill(); g.fillStyle = on ? '#e2b552' : '#111'; g.font = '700 28px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(L, w - 41, h / 2 + 2); }
   });
 }
 function gtCards(){
