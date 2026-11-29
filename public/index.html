@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=15">
+<link rel="stylesheet" href="src/styles.css?v=16">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -32,51 +32,6 @@
 <small id="handLog" hidden aria-live="off"></small>
 <button type="button" id="seatBack" hidden><kbd>Esc</kbd><span id="seatBackLbl">Stand up</span></button>
 <button type="button" id="dealCta" hidden>▶ Deal me the highlights</button>
-<div id="pcard" hidden role="dialog" aria-label="A player's card">
-  <div class="deck" aria-hidden="true"><i></i><i></i></div>
-  <article class="face" id="pcFace">
-    <div class="media">
-      <div class="still" id="pcStill" aria-hidden="true"><b id="pcStillSuit"></b><span id="pcStillName"></span></div>
-      <video id="pcClip" hidden muted loop playsinline preload="none" aria-label="Project demo"></video>
-      <iframe id="pcVid" hidden title="Project demo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
-      <div class="bars" id="pcBars" aria-hidden="true"></div>
-      <a id="pcWatch" hidden target="_blank" rel="noopener">▶ Watch the demo</a>
-      <button type="button" id="pcSound" hidden aria-label="Unmute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="off" d="m22 9-6 6M16 9l6 6"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-      <div class="idx" id="pcIdx"></div>
-    </div>
-    <div class="words"><div class="head"><span class="rk" id="pcRk"></span><span class="lbl" id="pcLabel"></span></div><div class="num"><b id="pcBig"></b><span id="pcUnit"></span></div><p id="pcLine"></p></div>
-    <button type="button" class="up" id="pcUp">Swipe up for receipts ↑</button>
-  </article>
-  <article class="back" id="pcBack" hidden>
-    <div class="top"><span class="lbl">RECEIPTS</span><span class="ix" id="pcBackIdx"></span></div>
-    <div class="list" id="pcReceipts"></div>
-    <button type="button" id="pcFlip">⟲ Flip back</button>
-  </article>
-  <button type="button" class="fc fold" id="pcFold" aria-label="Fold: next card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>FOLD</span></button>
-  <button type="button" class="fc call" id="pcCall" aria-label="Call: keep this card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>CALL</span></button>
-  <p class="hint fold">swipe or ←</p><p class="hint call">swipe or →</p>
-</div>
-<div id="hand" hidden><span class="t">Your hand · <b id="handN">0</b></span><span class="mini" id="handMini"></span><button type="button" id="handGo">Let’s talk →</button></div>
-<div id="deal" hidden role="dialog" aria-label="Highlights">
-  <p class="top">HIGHLIGHTS · TAP TO HOLD</p>
-  <div class="deck" aria-hidden="true"><i></i><i></i></div>
-  <article class="dc" id="dealCard">
-    <div class="bars" id="dealBars" aria-hidden="true"></div>
-    <div class="ix" id="dealIdx"></div>
-    <div class="mid"><span class="lbl" id="dealLabel"></span><b id="dealBig"></b><span class="unit" id="dealUnit"></span><p id="dealLine"></p></div>
-    <a id="dealSite" target="_blank" rel="noopener"></a>
-  </article>
-  <div class="ctl"><button type="button" id="dealHold">❚❚ Hold</button><button type="button" id="dealSkip">Skip to the end ›</button></div>
-</div>
-<div id="cashout" hidden role="dialog" aria-labelledby="coTitle">
-  <div class="fan" id="coFan" aria-hidden="true"></div>
-  <div class="ask">
-    <h2 id="coTitle">Let’s talk</h2>
-    <div class="mailRow"><a id="coMail" href="mailto:eyal.shechtman@gmail.com">eyal.shechtman@gmail.com</a><button type="button" id="coCopy" aria-label="Copy email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
-    <div class="links" id="coLinks"><button type="button" id="coBack">Back</button></div>
-  </div>
-</div>
-
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
   <div class="idx" id="cardIdx"><span>A</span><span>♦</span></div>
   <p class="kick" id="cardKick"></p><h2 id="cardTitle"></h2><p id="cardBody"></p><div class="grid" id="cardGrid"></div>
@@ -107,7 +62,7 @@
     <p class="kick">What's in the room</p>
     <h2>Six places to stop</h2>
     <div class="feat">
-      <div><b><i>♠</i>The poker table</b><span>Take the empty chair and a real hand plays around you. Every player is a project I built: tap one to see its card.</span></div>
+      <div><b><i>♠</i>The poker table</b><span>Take the empty chair and a real hand plays around you. Every player is a project I built: tap one to see their stories.</span></div>
       <div><b><i>♥</i>Chess with EyalBot</b><span>A neural net trained on 6,606 of my real chess.com games. It runs in your browser and plays like me, blunders included.</span></div>
       <div><b><i>♦</i>The library</b><span>Pull a book off the shelf to read my essays, page by page.</span></div>
       <div><b><i>♣</i>The soccer wall</b><span>Photos and highlight videos from club soccer in the ECNL and my high school team.</span></div>
@@ -126,35 +81,31 @@
     <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i></div><button type="button" class="pbtn gold" data-close>Deal me in</button></div>
   </div>
 </div></div>
-<div id="feed" role="region" aria-label="Eyal's projects, one card at a time">
-  <div class="stage" id="fdStage">
-    <div class="media in" id="fdMedia">
-      <div class="still" id="fdStill" aria-hidden="true"><b id="fdStillSuit"></b><span id="fdStillName"></span></div>
-      <video id="fdClip" hidden muted loop playsinline preload="none" aria-label="Project demo"></video>
-      <iframe id="fdVid" tabindex="-1" hidden title="Project demo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
-    </div>
-    <div class="shade" aria-hidden="true"></div>
+<div id="home" role="region" aria-label="Eyal's stories">
+  <div class="hmMain">
+    <h1>Eyal Shechtman</h1>
+    <p class="sub">Founding engineer at Arkero · Seattle. Tap a story, or play them all.</p>
+    <div class="rings" id="hmRings"></div>
+    <button type="button" class="play" id="hmPlay">▶ Play all stories</button>
+    <button type="button" class="room" id="hmRoom"><span class="t" aria-hidden="true"></span><span class="w"><b>Enter the 3D room</b><small>Best on desktop · a card room you walk around</small></span><span class="ar" aria-hidden="true">›</span></button>
+    <a class="plainLink" href="plain.html">Everything on one plain page</a>
   </div>
-  <div class="bars" id="fdBars"></div>
-  <a id="fdMore" hidden target="_blank" rel="noopener"></a>
-  <div class="top"><b>Eyal’s Card Room</b><a id="rotRec" href="plain.html">Static HTML</a></div>
-  <button type="button" id="fdTurn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/></svg>Turn sideways for the 3D room</button>
-  <div class="rail">
-    <button type="button" id="fdCall" class="call" aria-label="Call: keep this card" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><span>Call</span>
-    <button type="button" id="fdRcpt" aria-label="Receipts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><span id="fdRcptL">Receipts</span>
-    <button type="button" id="fdSound" aria-label="Unmute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="off" d="m22 9-6 6M16 9l6 6"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><span id="fdSoundL">Sound</span>
+  <div class="turn" id="hmTurn" hidden role="dialog" aria-labelledby="hmTurnT">
+    <div class="ph" aria-hidden="true"></div>
+    <h2 id="hmTurnT">Turn your phone sideways</h2>
+    <p>The 3D room opens in landscape. It’s best on a laptop: you walk around with the keyboard.</p>
+    <button type="button" id="hmCopy">Copy the link for your laptop</button>
+    <button type="button" id="hmNot" class="ghost">Not now</button>
   </div>
-  <div class="words"><div class="head"><div class="idx" id="fdIdx"></div><span class="lbl" id="fdLabel"></span></div><div class="num"><b id="fdBig"></b><span id="fdUnit"></span></div><p id="fdLine"></p></div>
-  <div class="bottom"><span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Swipe up · next player</span><button type="button" id="fdHand" hidden>Your hand · <b id="fdHandN">0</b> <i>→</i></button></div>
-  <div class="sheet2" id="fdSheet" hidden role="dialog" aria-label="Receipts"><div class="hd"><span>RECEIPTS</span><button type="button" id="fdRClose">Close</button></div><div class="list" id="fdRList"></div></div>
-  <div class="cash" id="fdCash" hidden role="dialog" aria-labelledby="fdCoTitle">
-    <div class="fan" id="fdFan" aria-hidden="true"></div>
-    <h2 id="fdCoTitle">Let’s talk</h2>
-    <div class="mailRow"><a id="fdMail" href="mailto:eyal.shechtman@gmail.com">eyal.shechtman@gmail.com</a><button type="button" id="fdCopy" aria-label="Copy email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
-    <div class="links" id="fdLinks"><button type="button" id="fdBack">Back</button></div>
-    <p id="fdToast" hidden role="status"></p>
+  <div class="intro" id="hmIntro" role="button" aria-label="Skip the welcome">
+    <div class="dog" aria-hidden="true"></div>
+    <span class="w">Welcome to</span>
+    <h2>Eyal’s<br><span>world.</span></h2>
+    <p>Founding engineer at Arkero · Seattle</p>
+    <small>Tap to start</small>
   </div>
 </div>
+<div id="stories" hidden role="dialog" aria-label="Eyal's stories"></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div></div>
 <div id="tbtns" hidden><button type="button" id="tV" aria-label="Dog's eye view">V</button><button type="button" id="tE" class="e" aria-label="Interact">E</button></div>
 
@@ -164,18 +115,18 @@
     <span class="eyebrow">EYAL'S</span>
     <h1>Card<br>Room</h1>
     <p class="tag">A life, one hand at a time. You play as the dog.</p>
-    <button class="btn" id="startBtn" type="button" disabled>Loading the room…</button>
+    <div class="ctas"><button class="btn" id="startBtn" type="button" disabled>Loading the room…</button><button class="btn ghost" id="storiesBtn" type="button">▶ Watch the stories</button></div>
     <div class="ctl kOnly"><span><kbd>WASD</kbd> move</span><span>drag to look</span><span>click to open</span><span><kbd>E</kbd> interact</span><span><kbd>V</kbd> dog's eyes</span></div>
     <div class="ctl tOnly"><span>Left thumb: walk (push far to run)</span><span>Right thumb: look</span><span>Tap things, or <kbd>E</kbd>, to interact</span></div>
   </div>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/feed.js?v=13"></script>
+<script type="module" src="src/phone.js?v=14"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=17'); };
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=18'); };
 const onTurn = () => { if (!upright.matches) room(); };
 if (upright.matches) upright.addEventListener('change', onTurn); else room();
 </script>
