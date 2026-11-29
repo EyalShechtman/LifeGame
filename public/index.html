@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=14">
+<link rel="stylesheet" href="src/styles.css?v=15">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -16,7 +16,7 @@
 <div id="coach" class="hud" hidden role="status" aria-live="polite"><div class="cTop"><small id="coachStep"></small><button type="button" id="coachSkip">Skip guide</button></div><b id="coachTitle"></b><span id="coachText"></span><div class="cBar"><i id="coachFill"></i></div></div>
 <div id="coachArrow" class="hud" hidden aria-hidden="true">➜</div>
 <div id="chips" class="hud"><b id="chipNum">00/12</b><span>CHIPS FOUND</span><i id="viewLbl">VIEW · CHASE CAM</i></div>
-<button type="button" id="musicBtn" aria-pressed="false">♪ MUSIC OFF</button>
+<button type="button" id="musicBtn" aria-pressed="false" aria-label="Play music" title="Music (M)"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg></button>
 <div id="tvWrap" hidden><iframe id="tvFrame" title="Soccer highlights video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><a id="tvOpen" href="https://youtu.be/uBo_WEquynA" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
 <div id="soccerUI" class="hud" hidden role="region" aria-label="Soccer album">
   <div class="row"><button type="button" class="arrow" id="sPrev" aria-label="Previous photo">‹</button><div class="cap" aria-live="polite"><small id="sCount">1 / 7</small><span id="sCap"></span></div><button type="button" class="arrow" id="sNext" aria-label="Next photo">›</button></div>
@@ -175,7 +175,7 @@
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=14'); };
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=15'); };
 const onTurn = () => { if (!upright.matches) room(); };
 if (upright.matches) upright.addEventListener('change', onTurn); else room();
 </script>
