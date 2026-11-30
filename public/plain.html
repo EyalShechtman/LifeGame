@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f0e6">
-<title>Eyal Shechtman · Static HTML for dummies</title>
+<title>Eyal Shechtman · Work &amp; projects</title>
 <meta name="description" content="Eyal Shechtman, founding engineer at Arkero in Seattle. Work, hackathons and projects on one plain page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,7 @@ h2{margin:56px 0 0;padding-bottom:10px;font:600 12px Inter,sans-serif;letter-spa
 h2:first-of-type{margin-top:64px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:18px 0;border-top:1px solid #ded5c3}
 .row:last-of-type{border-bottom:1px solid #ded5c3}
-.row b{font:700 18px 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}
+.row b{font:700 18px 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}.row b a{text-decoration:none}.row b a:hover{text-decoration:underline}.quicklinks{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:14px;font-weight:600}.quicklinks a{text-underline-offset:4px}.row p+p{margin-top:10px}
 .role{font:500 13px Inter,sans-serif;color:#7d6f5b}
 .row p{margin:4px 0 0;font-size:16px;line-height:1.55;color:#3d362d}
 .num{font:800 24px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.03em;text-align:right;text-decoration:none}
@@ -50,17 +50,17 @@ footer{margin-top:72px;padding-top:28px;border-top:2px solid #1b1814}
 <body>
 <main>
   <div class="top">
-    <span class="kicker">STATIC HTML FOR DUMMIES</span>
+    <span class="kicker">WORK &amp; PROJECTS</span>
     <a class="back" href="/">← Back to the card room</a>
   </div>
 
   <h1>Eyal Shechtman</h1>
-  <p class="intro">Founding engineer at Arkero, in Seattle.</p>
+  <p class="intro">Founding engineer at <a href="https://arkero.ai">Arkero</a>. Previously at Chewy. I like building software and seeing how people actually use it.</p>
+  <nav class="quicklinks" aria-label="Contact"><a href="mailto:eyal.shechtman@gmail.com">Email</a><a href="https://www.linkedin.com/in/eyal-shechtman">LinkedIn</a><a href="https://github.com/EyalShechtman">GitHub</a></nav>
 
   <h2>WORK</h2>
-  <div class="row">
-    <div><b>Arkero</b> <span class="role">Founding engineer · 2026 –</span><p>AI agents and a sponsorship CRM for pro football clubs. Engineer #2 at a $6M seed.</p></div>
-    <a class="num" href="https://arkero.ai">5 + 2<small>clubs live + MLS pilots</small></a>
+  <div class="row" style="grid-template-columns:minmax(0,1fr)">
+    <div><b><a href="https://arkero.ai">Arkero</a></b> <span class="role">Founding engineer · Feb 2026 – present</span><p>Second engineer at a $6M seed-stage startup. Co-conceived and led Commercial, a sponsorship CRM that reached seven clubs (including pilots). Three clubs signed specifically because of the product.</p><p>Embedded myself in Southend, Bolton and Cambridge, working directly with commercial, finance and operations teams to replace their manual workflows. Helped close three five-figure contracts, from technical demos to on-site audits and closing.</p><p><a href="https://www.arkero.ai/case-studies/southend">Southend case study</a></p></div>
   </div>
   <div class="row">
     <div><b>Chewy</b> <span class="role">Software engineer · 2025 – 26</span><p>An agentic Airflow framework that automated 11 workflows. Order imports 30% faster.</p></div>
@@ -72,7 +72,7 @@ footer{margin-top:72px;padding-top:28px;border-top:2px solid #1b1814}
   </div>
 
   <h2>HACKATHONS</h2>
-  <p class="sub">Five wins. Some of the builds:</p>
+  <p class="sub">Selected builds and competition results.</p>
   <div class="row">
     <div><b>BeamBell</b> <span class="role">YC × Google DeepMind · Oct 2025</span><p>AI phone agents that call around for competitive intel. Won a YC interview.</p></div>
     <a class="num" href="https://x.com/kwindla/status/1978312506939727968">1ST<small>of 95 teams</small></a>
@@ -116,7 +116,7 @@ footer{margin-top:72px;padding-top:28px;border-top:2px solid #1b1814}
   </div>
 
   <h2 class="e">ELSE</h2>
-  <p class="else">EyalBot, a neural net trained on 6,606 of my chess games. Club soccer in the ECNL with Crossfire, then UPSL with Bellevue Athletic. Informatics and Economics at the University of Washington, December 2026.</p>
+  <p class="else">EyalBot, a neural net trained on 6,606 of my chess games. Club soccer in the ECNL with Crossfire, then UPSL with Bellevue Athletic. Studied Informatics and Economics at the University of Washington.</p>
 
   <footer>
     <a class="mail" href="mailto:eyal.shechtman@gmail.com">eyal.shechtman@gmail.com</a>
