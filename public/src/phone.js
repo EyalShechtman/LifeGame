@@ -1,7 +1,7 @@
-/* phone held upright: a short welcome, then a row of story circles (one per profile), Play all, and the way into the
-   3D room. Shown by CSS (pointer:coarse, portrait); the room (main.js) only loads once the phone is turned sideways. */
-import { PLAYERS } from './content.js?v=14';
-import { openStories, closeStories, storiesOpen, seen } from './stories.js?v=14';
+/* phone held upright: a short welcome on the first visit, then a row of story circles (one per profile), Play all,
+   Work & projects and the way into the 3D room. Shown by CSS (pointer:coarse, portrait); the room (main.js) only loads once the phone is turned sideways. */
+import { PLAYERS } from './content.js?v=15';
+import { openStories, closeStories, storiesOpen, seen } from './stories.js?v=15';
 
 const $ = id => document.getElementById(id);
 const home = $('home'), intro = $('hmIntro'), turn = $('hmTurn');
@@ -13,6 +13,7 @@ function rings(){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ring' + (seen.has(i) ? ' seen' : ''); b.dataset.i = i;
     const o = document.createElement('span'); o.className = 'o'; const im = document.createElement('i');
     im.style.backgroundImage = `url("${new URL(p.avatar, document.baseURI).href}")`; if (p.avatarFit) im.classList.add('fit');
+    if (p.cardAvatar){ im.className = 'card' + (/[♥♦]/.test(p.suit) ? ' red' : ''); im.textContent = p.rank + p.suit; im.style.backgroundImage = 'none'; }
     o.append(im); const n = document.createElement('span'); n.textContent = p.name; b.append(o, n);
     b.setAttribute('aria-label', `${p.name}: ${p.slides.length} stories`);
     b.addEventListener('click', () => play(i));
@@ -40,7 +41,10 @@ $('hmRoom').addEventListener('click', showTurn);
 intro.addEventListener('click', skipIntro);
 /* leaving portrait: the room takes over, so the stories close; coming back shows the circles again */
 portrait.addEventListener('change', () => { if (!portrait.matches){ if (storiesOpen()) closeStories(); hideTurn(); } });
-/* the desktop title screen's "Watch the stories": its end slide's room button deals you in once the room has loaded */
+/* the desktop title screen's "Or watch the stories": its end slide's room button deals you in once the room has loaded */
 $('storiesBtn').addEventListener('click', () => openStories({ from:'title', onRoom:() => { closeStories(); const go = $('startBtn'); if (!go.disabled) go.click(); else go.focus(); } }));
 rings();
-if (portrait.matches) setTimeout(skipIntro, 2400); else intro.hidden = true;
+$('hmPlayN').textContent = `${PLAYERS.length} profiles · about 3 minutes`;
+/* the welcome plays once, on the first visit upright */
+let welcomed = false; try { welcomed = localStorage.getItem('cr_welcomed') === '1'; } catch (_) {}
+if (portrait.matches && !welcomed){ try { localStorage.setItem('cr_welcomed', '1'); } catch (_) {} setTimeout(skipIntro, 1500); } else intro.hidden = true;

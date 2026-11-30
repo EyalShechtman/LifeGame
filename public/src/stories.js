@@ -4,7 +4,7 @@
    for the one before, hold to pause, swipe sideways for the next or previous profile, swipe down (or ×, Esc) to close.
    A photo stays IMG_SECS, a plain slide TEXT_SECS, a clip plays to its end. After the last profile comes the end slide:
    the 3D room and how to reach me. */
-import { PLAYERS, CHAPTERS } from './content.js?v=14';
+import { PLAYERS, CHAPTERS } from './content.js?v=15';
 
 const IMG_SECS = 5, TEXT_SECS = 7, HOLD_MS = 220;
 const N = PLAYERS.length, END = N;
@@ -51,9 +51,14 @@ const cur = () => slidesOf(p)[j];
 const dur = s => s.end ? Infinity : s.video ? null : s.img ? IMG_SECS : TEXT_SECS;
 const url = u => new URL(u, document.baseURI).href;
 
+/* an app whose screenshot is unreadable this small (cardAvatar) shows its playing card, as on the phone's circles */
+const cardText = q => q.cardAvatar ? q.rank + q.suit : '';
 function avatar(span, k){
-  const q = PLAYERS[k]; span.style.backgroundImage = `url("${url(q.avatar)}")`; span.classList.toggle('fit', !!q.avatarFit);
+  const q = PLAYERS[k]; span.style.backgroundImage = q.cardAvatar ? 'none' : `url("${url(q.avatar)}")`; span.classList.toggle('fit', !!q.avatarFit);
+  span.textContent = cardText(q); span.classList.toggle('card', !!q.cardAvatar); span.classList.toggle('red', /[♥♦]/.test(cardText(q)));
 }
+/* a big number stays on one line: it steps down until it fits the frame */
+function fitBig(b){ b.style.fontSize = ''; if (b.hidden) return; let f = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > b.clientWidth + 1 && f > 18){ f -= 2; b.style.fontSize = f + 'px'; } }
 function show(k, s = 0){
   p = Math.max(0, Math.min(END, k)); j = Math.max(0, Math.min(s, slidesOf(p).length - 1)); t = 0;
   el.dataset.profile = p === END ? 'end' : PLAYERS[p].id; el.dataset.slide = j;
@@ -63,7 +68,7 @@ function show(k, s = 0){
   const endSlide = !!s0.end;
   frame.classList.toggle('end', endSlide);
   $('.svEnd').hidden = !endSlide; $('.svHead').hidden = false;
-  if (endSlide){ $('.svName').textContent = 'Eyal Shechtman'; $('.svWhen').textContent = ''; const a = $('.svAv'); a.style.backgroundImage = `url("${url('assets/dog.webp')}")`; a.classList.remove('fit'); }
+  if (endSlide){ $('.svName').textContent = 'Eyal Shechtman'; $('.svWhen').textContent = ''; const a = $('.svAv'); a.style.backgroundImage = `url("${url('assets/dog.webp')}")`; a.classList.remove('fit', 'card', 'red'); a.textContent = ''; }
   else { $('.svName').textContent = PLAYERS[p].name; $('.svWhen').textContent = PLAYERS[p].when; avatar($('.svAv'), p); }
   frame.style.setProperty('--tint', endSlide ? '#2a1c10' : PLAYERS[p].tint || '#222');
   /* media */
@@ -82,6 +87,7 @@ function show(k, s = 0){
   const txt = $('.svTxt'); txt.hidden = endSlide || !(s0.title || s0.kick);
   $('.svBig').textContent = s0.big || ''; $('.svBig').hidden = !s0.big;
   $('.svKick').textContent = s0.kick || ''; $('.svTitle').textContent = s0.title || ''; $('.svBody').innerHTML = s0.body || '';
+  if (!txt.hidden) fitBig($('.svBig'));
   const a = $('.svLink'); a.hidden = !s0.link; if (s0.link){ a.href = s0.link[0]; a.textContent = s0.link[1] + ' ↗'; }
   /* the profiles either side (wide screens) */
   sideFor($('.svSide.l'), p - 1); sideFor($('.svSide.r'), p + 1);
@@ -95,7 +101,9 @@ function sideFor(b, k){
   b.hidden = k < 0 || k > END; if (b.hidden) return;
   const s0 = k === END ? null : PLAYERS[k].slides.find(s => s.img || (s.video && s.video.poster));
   b.style.backgroundImage = s0 ? `url("${url(s0.img || s0.video.poster)}")` : 'none';
-  b.innerHTML = `<span class="av" style="background-image:url('${url(k === END ? 'assets/dog.webp' : PLAYERS[k].avatar)}')${k < END && PLAYERS[k].avatarFit ? ';background-size:70%;background-repeat:no-repeat' : ''}"></span><b>${k === END ? 'Contact' : PLAYERS[k].name}</b>`;
+  const q = k < END ? PLAYERS[k] : null;
+  b.innerHTML = q && q.cardAvatar ? `<span class="av card${/[♥♦]/.test(q.suit) ? ' red' : ''}">${cardText(q)}</span><b>${q.name}</b>`
+    : `<span class="av" style="background-image:url('${url(k === END ? 'assets/dog.webp' : q.avatar)}')${q && q.avatarFit ? ';background-size:70%;background-repeat:no-repeat' : ''}"></span><b>${k === END ? 'Contact' : q.name}</b>`;
 }
 function next(){ const st = slidesOf(p); if (j < st.length - 1) show(p, j + 1); else if (p < END) show(p + 1); }
 function prev(){ if (j > 0) show(p, j - 1); else if (p > 0) show(p - 1); else show(0); }
@@ -119,6 +127,7 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 
+addEventListener('resize', () => { if (open) fitBig($('.svBig')); });
 export function openStories(o = {}){
   opts = o; open = true; el.hidden = false; muted = true; syncSound();
   if (document.activeElement && !el.contains(document.activeElement) && document.activeElement.blur) document.activeElement.blur();

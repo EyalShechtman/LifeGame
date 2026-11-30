@@ -75,10 +75,10 @@ body.jam canvas{touch-action:none}
 #title::before{content:"";position:absolute;left:-10%;top:-10%;width:55%;height:130%;background:#efe4d0;clip-path:polygon(0 0,100% 0,70% 100%,0 100%)}
 #title::after{content:"";position:absolute;left:-10%;top:-10%;width:62%;height:130%;background:var(--gold);clip-path:polygon(0 0,100% 0,72% 100%,0 100%);z-index:-1}
 #title img{position:relative;height:min(78vh,620px);max-width:44vw;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 20px 30px rgba(0,0,0,.4))}
-#title .copy{position:relative;display:flex;flex-direction:column;gap:6px;max-width:560px}
-#title .eyebrow{font-weight:600;letter-spacing:.06em;color:var(--gold);font-size:16px}
-#title h1{margin:0;font:800 clamp(60px,10vw,136px)/.92 var(--display);letter-spacing:-.045em;color:#fff}
-#title .tag{margin:14px 0 0;font-size:20px;font-weight:500;color:var(--muted)}
+#title .copy{position:relative;display:flex;flex-direction:column;gap:6px;max-width:560px;padding-left:3vw}
+#title .eyebrow{font-weight:600;letter-spacing:.12em;color:var(--gold);font-size:14px}
+#title h1{margin:0;font:800 clamp(52px,6.6vw,100px)/.92 var(--display);letter-spacing:-.045em;color:#fff}
+#title .tag{margin:14px 0 0;max-width:470px;font-size:19px;line-height:1.45;font-weight:500;color:var(--muted)}
 #title .btn{margin-top:30px;align-self:flex-start;font-size:18px;padding:14px 26px}
 #title .btn:disabled{opacity:.6;cursor:wait}
 #title .ctl{margin-top:14px;font-size:13px;font-weight:500;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px}
@@ -178,6 +178,7 @@ body.jam canvas{touch-action:none}
 .sheet h2{margin:4px 0 6px;font:800 40px/1.05 var(--display);letter-spacing:-.03em}
 .sheet h3{margin:22px 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
 .sheet p{margin:0 0 10px;font-size:16px;line-height:1.5;color:rgba(243,233,216,.82)}
+.sheet p.note{margin-top:14px}
 .sheet .lede{font-size:17px;font-weight:500;color:var(--ink)}
 .sheet a{color:#f08a8f;font-weight:600}
 .sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
@@ -228,13 +229,15 @@ body.soccer #coach,body.station #coach,body.side #coach,body.soccer #coachArrow,
   .feat{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.feat div{padding:7px 10px}.feat b{font-size:13px}.feat b i{font-size:16px}.feat span{font-size:11.5px;line-height:1.35}
   .sheet .foot{position:sticky;bottom:-16px;margin:12px -22px -16px;padding:10px 22px 12px;background:#000;border-radius:0 0 12px 12px;box-shadow:0 -8px 12px -8px rgba(0,0,0,.15)}
   .sheet .lede{font-size:15px}.ctrls{font-size:13px;gap:6px 12px}
-  #title h1{font-size:clamp(44px,15vh,110px)}
+  #title h1{font-size:clamp(40px,13vh,100px)}
+  #title .eyebrow{font-size:12px}#title .tag{margin-top:8px;font-size:14px;line-height:1.4}#title .btn{margin-top:12px;padding:10px 20px;font-size:15px}
+  #title .storyLink{margin-top:4px;padding:2px 0;font-size:13px}#title .ctl{margin-top:6px;gap:2px 10px;font-size:11px}
 }
 
 /* hover tag next to the cursor: what a click on this thing will do */
 #hoverTag{transform:translate(16px,14px);padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink)}
 /* very short landscape (in-app browsers like X's, smaller iPhones): the first screen after turning the phone must fit */
-@media (max-height:340px) and (orientation:landscape){
+@media (max-height:360px) and (orientation:landscape){
   #title{padding-top:calc(50px + env(safe-area-inset-top,0px));padding-bottom:8px}
   #title::before{width:36%}#title::after{width:41%}
   #title img{height:74vh;max-width:28vw}
@@ -242,6 +245,9 @@ body.soccer #coach,body.station #coach,body.side #coach,body.soccer #coachArrow,
   #title .tag{margin-top:6px;font-size:14px}
   #title .btn{margin-top:10px;padding:10px 20px}
   #title .ctl{margin-top:8px;gap:4px 10px;font-size:11px}
+  #title .storyLink{margin-top:2px;font-size:12px}
+  #title h1{font-size:clamp(34px,12vh,80px)}#title .eyebrow{font-size:11px}#title .tag{margin-top:4px;font-size:12.5px;line-height:1.35}#title .btn{margin-top:8px;padding:8px 16px;font-size:14px}
+  #title .ctl{display:none}
 }
 
 /* the table: one card at a time. Seated = the players plus one button */
@@ -261,6 +267,9 @@ body.seated #help,body.seated #keys,body.seated #prompt,body.seated #tbtns,body.
 #title .ctas .btn{align-self:auto}
 #title .btn.ghost{border-color:rgba(226,181,82,.75);color:#f3e6c8}
 #title .btn.ghost:hover{border-color:var(--gold);color:#fff}
+#title a.btn{display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none}
+#title .storyLink{align-self:flex-start;margin-top:14px;padding:6px 0;border:0;background:none;color:var(--muted);font:500 14px var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#title .storyLink:hover,#title .storyLink:focus-visible{color:#fff}
 
 /* the stories (stories.js): full screen on a phone held upright, a 9:16 frame with arrows on anything wider */
 #stories{position:fixed;inset:0;z-index:120;background:transparent;color:#fff;font-family:var(--body);user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
@@ -284,6 +293,8 @@ body.seated #help,body.seated #keys,body.seated #prompt,body.seated #tbtns,body.
 .svHead button{pointer-events:auto}
 .svAv{width:34px;height:34px;flex:none;border-radius:50%;background:#222 center/cover no-repeat;border:1.5px solid rgba(255,255,255,.85)}
 .svAv.fit{background-size:72%;background-color:#0e2a3a}
+.svAv.card,.svSide .av.card{display:grid;place-items:center;background:#f4ead7;color:#1a1410;font:800 13px/1 var(--display)}
+.svAv.red,.svSide .av.red{color:#b3262e}.svSide .av.card{font-size:16px}
 .svName{font-weight:600}
 .svWhen{color:rgba(255,255,255,.72);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .svWhen:not(:empty)::before{content:'· '}
@@ -293,14 +304,23 @@ body.seated #help,body.seated #keys,body.seated #prompt,body.seated #tbtns,body.
 .svSound:focus-visible,.svX:focus-visible,.svXc:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:-4px;border-radius:50%}
 .svSound svg{width:22px;height:22px}.svSound .on{display:none}.svSound.on .on{display:inline}.svSound.on .off{display:none}
 .svTxt{position:absolute;z-index:2;left:22px;right:22px;bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;pointer-events:none}
-.svBig{font:800 clamp(48px,15vw,68px)/1 var(--display);letter-spacing:-.035em;color:var(--gold);margin-bottom:8px}
-.svKick{font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
-.svTitle{margin:0 0 10px;font:800 30px/1.08 var(--display);letter-spacing:-.02em;text-wrap:balance}
-.svBody{margin:0;font-size:15.5px;line-height:1.48;color:rgba(255,255,255,.86)}
+.svBig{font:800 76px/.9 var(--display);letter-spacing:-.035em;color:var(--gold);margin-bottom:12px;white-space:nowrap}
+.svKick{font:700 11.5px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.svTitle{margin:0 0 12px;max-width:20ch;font:800 25px/1.18 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.svBody{margin:0;max-width:34ch;font-size:16px;line-height:1.55;color:rgba(255,255,255,.82);text-wrap:pretty}
 .svBody b{color:#fff}
-.svFrame.text .svTxt{bottom:auto;top:30%}
-.svFrame.text .svTitle{font-size:36px}
+.svFrame.text .svTxt{top:50%;bottom:auto;transform:translateY(-50%)}
+.svFrame.text .svTitle{font-size:28px}
 .svFrame.text .svBig{font-size:clamp(60px,19vw,88px)}
+/* a photo slide: a darker fade under the text, and a number that never wraps */
+.svFrame.photo::after{content:"";position:absolute;inset:auto 0 0;z-index:1;height:72%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.72) 35%,rgba(0,0,0,.92) 75%);pointer-events:none}
+.svFrame.photo .svBig{font-size:clamp(38px,12.5vw,54px);white-space:nowrap;margin-bottom:8px}
+/* short screens (iPhone SE, mini): a sentence-long title still fits above the link */
+@media (max-height:700px){
+  .svTitle{font-size:21px;margin-bottom:8px}.svFrame.text .svTitle{font-size:24px}
+  .svBody{font-size:14.5px;line-height:1.5}.svKick{margin-bottom:7px}
+  .svTxt{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
 .svLink{position:absolute;z-index:3;left:22px;bottom:calc(30px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-weight:600;font-size:14px;text-decoration:none}
 .svLink:hover,.svLink:focus-visible{background:rgba(255,255,255,.26);outline:none}
 .svPaused{position:absolute;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);font-size:28px;opacity:0;transition:opacity .15s;pointer-events:none}
@@ -346,39 +366,67 @@ body.seated #help,body.seated #keys,body.seated #prompt,body.seated #tbtns,body.
   .svEnd{inset:78px 20px 16px}
 }
 @media (max-height:500px) and (orientation:landscape){
-  .svFrame{top:8px;bottom:8px;border-radius:10px}
-  .svArrow.l{left:calc(50% - (100vh - 16px) * 9 / 32 - 48px)}.svArrow.r{right:calc(50% - (100vh - 16px) * 9 / 32 - 48px)}
+  /* a phone on its side: 9:16 would leave a ~180 px column, too narrow for a sentence; 4:5 keeps every story readable */
+  .svFrame{top:8px;bottom:8px;border-radius:10px;aspect-ratio:4/5}
+  .svArrow.l{left:calc(50% - (100vh - 16px) * 2 / 5 - 48px)}.svArrow.r{right:calc(50% - (100vh - 16px) * 2 / 5 - 48px)}
   .svSide{display:none}
-  .svTitle{font-size:20px}.svBody{font-size:12.5px}.svBig{font-size:34px}.svKick{font-size:10px}
+  .svTitle{max-width:none;margin-bottom:6px;font-size:15px;line-height:1.2}.svBody{font-size:12px;line-height:1.4}.svBig,.svFrame.photo .svBig{font-size:30px;margin-bottom:4px}.svKick{font-size:9.5px;margin-bottom:5px}
   .svEnd{top:74px;left:14px;right:14px}.svEnd h2{font-size:22px;margin-bottom:4px}.svEnd .sub{font-size:13px;margin-bottom:10px}.svRoom .in{padding:10px 12px}.svRoom b{font-size:15px}.svCt a.gold small{display:none}.svCt{gap:7px;margin-top:10px}
   .svHead{flex-wrap:wrap;row-gap:0;font-size:13px}.svName{white-space:nowrap}.svAv{width:28px;height:28px}.svWhen{font-size:11px;order:4;flex-basis:100%;padding-left:37px;margin-top:-9px}.svWhen::before{content:none!important}
   .svTxt{left:14px;right:14px;bottom:62px}.svLink{left:14px;bottom:14px;min-height:34px;font-size:12px}
-  .svFrame.text .svTitle{font-size:24px}.svFrame.text .svBig{font-size:46px}
+  .svFrame.text .svTitle{font-size:17px}.svFrame.text .svBig{font-size:34px}.svFrame.text .svTxt{top:auto;bottom:62px;transform:none}.svFrame:has(.svLink[hidden]) .svTxt{bottom:16px}.svFrame.screen .svImg,.svFrame.clip:not(.full) .svVid{top:25%;height:34%}
   .svEnd{inset:56px 12px 10px}.svEnd h2{font-size:22px}.svRoom .im{display:none}.svCt>a,.svCt>button,.svLinks a{min-height:36px;font-size:13px}
+}
+/* the smallest phones on their side (iPhone SE, ~240 x 300 frame): a one-line header and smaller words */
+@media (max-height:360px) and (orientation:landscape){
+  .svWhen{display:none!important}.svHead{top:18px}
+  .svTitle,.svFrame.text .svTitle{font-size:13.5px;margin-bottom:4px}.svBody{font-size:11px;line-height:1.35}.svKick{font-size:8.5px;letter-spacing:.06em;margin-bottom:4px}
+  .svBig,.svFrame.photo .svBig,.svFrame.text .svBig{font-size:26px;margin-bottom:2px}
 }
 @media (prefers-reduced-motion:reduce){.svFrame.paused .svTxt{transition:none}}
 
 /* phone held upright: the welcome, the story circles and the way into the room */
 #home{position:fixed;inset:0;z-index:100;display:none;overflow:hidden auto;background:#0b0b0d;color:#fff;font-family:var(--body)}
 @media (pointer:coarse) and (orientation:portrait){#home{display:block}body:has(.sheet:not([hidden])) #home{display:none}}
-.hmMain{padding:calc(28px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
-.hmMain h1{margin:0;font:800 28px var(--display);letter-spacing:-.02em}
-.hmMain .sub{margin:4px 0 22px;color:rgba(255,255,255,.66);font-size:14.5px}
-.rings{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px}
-.ring{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;color:#fff;font:500 12px var(--body);cursor:pointer;min-width:0}
-.ring>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ring .o{width:min(76px,19vw);aspect-ratio:1;border-radius:50%;padding:3px;box-sizing:border-box;background:conic-gradient(from 200deg,#f2c14e,#e2683c,#c13584,#f2c14e)}
+.hmMain{min-height:100dvh;box-sizing:border-box;padding:calc(28px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
+.hmMain h1{margin:0;font:800 30px var(--display);letter-spacing:-.02em}
+.hmMain .sub{margin:4px 0 20px;color:rgba(255,255,255,.66);font-size:14.5px}
+/* the story strip: one row that scrolls sideways, every circle the same size */
+.rings{display:flex;gap:14px;margin:0 -18px;padding:2px 0 4px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:18px;scrollbar-width:none}
+.rings::-webkit-scrollbar{display:none}
+.ring{flex:0 0 auto;min-width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:#fff;font:500 11.5px var(--body);cursor:pointer;scroll-snap-align:start}
+.ring:first-child{margin-left:18px}.ring:last-child{margin-right:18px}
+.ring>span:last-child{white-space:nowrap}
+.ring .o{flex:none;width:72px;height:72px;border-radius:50%;padding:2.5px;box-sizing:border-box;background:conic-gradient(from 200deg,#f2c14e,#e2683c,#c13584,#f2c14e)}
 .ring .o i{display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:3px solid #0b0b0d;background:#222 center/cover no-repeat}
 .ring .o i.fit{background-size:70%;background-color:#0e2a3a}
+/* an app whose screenshot is unreadable this small shows its playing card instead */
+.ring .o i.card{display:grid;place-items:center;background:#f4ead7;color:#1a1410;font:800 22px/1 var(--display);letter-spacing:-.02em;font-style:normal}
+.ring .o i.card.red{color:#b3262e}
 .ring.seen .o{background:#3a3a3e}
 .ring:focus-visible{outline:none}.ring:focus-visible .o{outline:2px solid #fff;outline-offset:2px}
-.hmMain .play{margin-top:28px;min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#111;font:700 16px var(--display);cursor:pointer}
-.hmMain .room{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#17171a;border:1px solid #2a2a2e;color:#fff;text-align:left;font:inherit;cursor:pointer}
-.hmMain .room .t{width:54px;height:54px;flex:none;border-radius:10px;background:url(../assets/stories/room.jpg) 50% 40%/cover}
-.hmMain .room b{display:block;font:700 15px var(--display)}
-.hmMain .room small{color:rgba(255,255,255,.6);font-size:12.5px}
-.hmMain .room .ar{margin-left:auto;font-size:22px;opacity:.6}
-.hmMain .plainLink{margin-top:18px;align-self:center;color:rgba(255,255,255,.55);font-size:13px}
+/* Play all: a photo card that takes the free height */
+.cover{position:relative;flex:1 1 auto;min-height:200px;max-height:440px;margin-top:20px;padding:0;border:0;border-radius:18px;overflow:hidden;background:#222;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.cover .ph{position:absolute;inset:0;background:url(../assets/cards/s/arkero-1.jpg) center 28%/cover}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.9))}
+.cover .cv{position:absolute;z-index:1;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:12px}
+.cover .pl{width:46px;height:46px;flex:none;display:grid;place-items:center;box-sizing:border-box;padding-left:3px;border-radius:50%;background:var(--gold);color:#111;font-size:17px}
+.cover b{display:block;font:800 19px var(--display)}
+.cover small{color:rgba(255,255,255,.75);font-size:13px}
+.cover:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Work & projects and the 3D room: two matching rows */
+.hmMain .row{margin-top:10px;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#17171a;border:1px solid #2a2a2e;color:#fff;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.hmMain .cover+.row{margin-top:14px}
+.hmMain .row .ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:10px;background:#f4ead7;color:#1a1410;font:800 20px var(--display)}
+.hmMain .row .ic.t{background:url(../assets/stories/room.jpg) 50% 40%/cover}
+.hmMain .row b{display:block;font:700 15px var(--display)}
+.hmMain .row small{color:rgba(255,255,255,.6);font-size:12.5px}
+.hmMain .row .ar{margin-left:auto;font-size:22px;opacity:.5}
+.hmLinks{display:flex;justify-content:center;gap:22px;margin-top:18px;font-size:13px}
+.hmLinks a{color:rgba(255,255,255,.6);text-underline-offset:4px}
+@media (max-height:700px){.cover{min-height:150px}.hmMain h1{font-size:26px}}
+@media (max-height:600px){.hmMain{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}.hmMain .sub{margin-bottom:14px}.cover{min-height:130px;margin-top:14px}.hmMain .row{padding:9px 12px}.hmMain .row .ic{width:40px;height:40px}.hmLinks{margin-top:12px}}
+@media (max-width:360px){.hmMain .row small .rt{display:none}}
 .turn{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;background:rgba(8,6,5,.94)}
 .turn .ph{width:54px;height:90px;border:3px solid #fff;border-radius:12px;animation:hmTurn 1.8s ease-in-out infinite}
 @keyframes hmTurn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
@@ -389,12 +437,12 @@ body.seated #help,body.seated #keys,body.seated #prompt,body.seated #tbtns,body.
 /* the welcome: the dog, then "Welcome to / Eyal's world." rise in; a tap skips it */
 .intro{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;background:radial-gradient(120% 70% at 50% 30%,#2a1c10 0,#0b0806 70%);cursor:pointer;transition:opacity .35s}
 .intro.out{opacity:0}
-.intro .dog{width:150px;height:150px;border-radius:50%;background:url(../assets/dog.webp) center/cover;box-shadow:0 0 0 3px #0b0806,0 0 0 6px var(--gold);margin-bottom:28px;animation:hmPop .7s cubic-bezier(.2,1.4,.4,1) both}
-.intro .w{font:600 16px var(--body);color:rgba(255,255,255,.7);animation:hmUp .6s .35s both}
-.intro h2{margin:8px 0 14px;font:800 46px/1.02 var(--display);letter-spacing:-.03em;animation:hmUp .7s .55s both}
+.intro .dog{width:150px;height:150px;border-radius:50%;background:url(../assets/dog.webp) center/cover;box-shadow:0 0 0 3px #0b0806,0 0 0 6px var(--gold);margin-bottom:28px;animation:hmPop .45s cubic-bezier(.2,1.4,.4,1) both}
+.intro .w{font:600 16px var(--body);color:rgba(255,255,255,.7);animation:hmUp .4s .15s both}
+.intro h2{margin:8px 0 14px;font:800 46px/1.02 var(--display);letter-spacing:-.03em;animation:hmUp .45s .3s both}
 .intro h2 span{color:var(--gold)}
-.intro p{margin:0;color:rgba(255,255,255,.75);font-size:15px;animation:hmUp .6s .9s both}
-.intro small{position:absolute;bottom:calc(46px + env(safe-area-inset-bottom,0px));font-size:13px;color:rgba(255,255,255,.5);animation:hmUp .6s 1.3s both}
+.intro p{margin:0;color:rgba(255,255,255,.75);font-size:15px;animation:hmUp .4s .5s both}
+.intro small{position:absolute;bottom:calc(46px + env(safe-area-inset-bottom,0px));font-size:13px;color:rgba(255,255,255,.5);animation:hmUp .4s .6s both}
 @keyframes hmPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes hmUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.intro *,.turn .ph{animation:none!important}}

@@ -8,8 +8,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=14';
-import { openStories, closeStories, storiesOpen } from './stories.js?v=14';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=15';
+import { openStories, closeStories, storiesOpen } from './stories.js?v=15';
 import { Chess } from './chess-engine.js';
 
 /* the room's canvas textures (name tags, signs, book spines) are drawn once at load, so wait for the web fonts first (capped so a slow font never blocks the room) */
@@ -1316,7 +1316,7 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
     players.push({ ...p, group:c, label:lb, base:c.rotation.y, idx:i });
   });
   READY.forEach(f => f());
-  startBtn.disabled = false; startBtn.textContent = 'Deal me in';
+  startBtn.disabled = false; startBtn.textContent = 'Enter the card room';
 }).catch(e => { console.error(e); startBtn.textContent = 'The dog model did not load. Reload the page.'; });
 
 /* ---------------- input ---------------- */
@@ -1327,7 +1327,8 @@ addEventListener('keydown', e => {
   if (portraitGate.matches || storiesOpen()) return;   /* the phone's stories home, or the stories viewer, owns the keys */
   const k = e.key.toLowerCase();
   if (mode === 'sheet' || ((k === 'enter' || k === ' ') && e.target.closest && e.target.closest('#contactBar'))) return;
-  if (mode === 'title'){ if (!startBtn.disabled) start(); return; }
+  /* the title: any key deals you in, except Tab and keys meant for another focused button or link (Work & projects, the stories) */
+  if (mode === 'title'){ const f = document.activeElement; if (k === 'tab' || (f && f !== startBtn && f.closest && f.closest('a,button'))) return; if (!startBtn.disabled) start(); return; }
   if (mode === 'station'){ if (k === 'm') Music.toggle(); else if (station) station.key(k, e); if (k !== 'tab') e.preventDefault(); return; }
   if (mode === 'seated' && seatKey(k, e)) return;
   if (k === 'escape'){ if (mode === 'modal') closeCard(); else if (mode === 'seated') standUp(); else if (mode === 'soccer') soccerKey('back'); return; }
@@ -1625,8 +1626,8 @@ tour.addEventListener('click', e => { if (e.target === tour || e.target.closest(
 tour.addEventListener('keydown', e => e.stopPropagation());
 tour.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => tourStep(+b.closest('[data-step]').dataset.step + 1)));
 addEventListener('keydown', e => { if (modeBeforeSheet !== null && e.key === 'Escape') closeSheets(); }, true);
-function maybeTour(){ let seen = false; try { seen = localStorage.getItem('cr_toured') === '1'; } catch (_) {} if (!seen) openTour(); }
-function start(){ phoneLandscape(); document.getElementById('title').hidden = true; mode = 'walk'; Music.set(true); document.getElementById('tbtns').hidden = false; maybeTour(); coachStart(); }
+/* entering the room: walking at once, with the step-by-step guide on a first visit; the tour waits behind "?" and the music behind M */
+function start(){ phoneLandscape(); document.getElementById('title').hidden = true; mode = 'walk'; document.getElementById('tbtns').hidden = false; coachStart(); }
 
 /* ---------------- first-hand guide: a step-by-step coach with a 3D marker and an edge arrow ---------------- */
 const coachEl = document.getElementById('coach'), coachArrow = document.getElementById('coachArrow');
