@@ -398,3 +398,18 @@ body.seated #help,body.seated #keys,body.seated #prompt,body.seated #tbtns,body.
 @keyframes hmPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes hmUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.intro *,.turn .ph{animation:none!important}}
+
+/* Editorial landing: let visitors choose the work or the room without a tour. */
+#title h1{font-size:clamp(42px,6vw,88px);line-height:1;letter-spacing:-.045em}
+#title .tag{max-width:420px;font-size:clamp(15px,1.5vw,20px);line-height:1.5}
+#title .ctas{margin-top:22px;gap:18px}
+#title .ctas .btn{margin-top:0}
+#title .workLink{color:var(--ink);font-size:15px;font-weight:600;text-underline-offset:5px;padding:10px 0}
+#title .storyLink{align-self:flex-start;background:none;border:0;padding:8px 0;color:var(--muted);font:500 13px var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#title .ctl{opacity:.72}
+.hmMain .mobileWork{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:#f4f0e6;color:#1b1814;border-radius:6px;text-decoration:none;font:700 17px var(--display)}
+.hmMain .mobileNote{color:rgba(255,255,255,.65);font-size:14px;margin:28px 0 16px}
+.hmMain .mobileLinks{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;font-size:14px}
+.hmMain .mobileLinks a{color:var(--ink);text-underline-offset:4px}
+.hmMain .play{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;font-size:14px;min-height:44px}
+@media (max-height:500px) and (orientation:landscape){#title h1{font-size:clamp(32px,10vh,60px)}#title .ctas{margin-top:10px;gap:12px}#title .tag{font-size:13px}#title .workLink{font-size:13px}}
