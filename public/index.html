@@ -4,11 +4,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Eyal's Card Room</title>
+<title>Eyal Shechtman</title>
+<meta name="description" content="Founding engineer at Arkero. Work, projects and a 3D card room you can explore.">
+<meta property="og:title" content="Eyal Shechtman">
+<meta property="og:description" content="Founding engineer at Arkero. Work, projects and a 3D card room.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eyalshechtman.com/">
+<meta property="og:image" content="https://eyalshechtman.com/assets/stories/room.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=16">
+<link rel="stylesheet" href="src/styles.css?v=17">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
@@ -46,7 +52,7 @@
   <a class="cbBtn" href="https://x.com/eyal_shechtman" target="_blank" rel="noopener" aria-label="X (Twitter)" title="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg></a>
   <a class="cbBtn" href="https://github.com/EyalShechtman" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
   <button type="button" class="cbBtn" id="cbHelp" aria-label="How to play" title="How to play">?</button>
-  <a class="cbBtn" id="cbRec" href="plain.html"><span class="long">Static HTML for dummies</span><span class="short">Static HTML</span></a>
+  <a class="cbBtn" id="cbRec" href="plain.html"><span class="long">Work &amp; projects</span><span class="short">Work</span></a>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="tour" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle"><div class="paper">
@@ -54,8 +60,8 @@
   <div data-step="0">
     <p class="kick">Welcome to the card room</p>
     <h2 id="tourTitle">A portfolio you can walk around</h2>
-    <p class="lede">I'm Eyal, a founding engineer at Arkero and a student at the University of Washington. Everything I've built is in this room, and you play as my dog.</p>
-    <p>Wander the room, take a seat, and the people and things in it will tell you about my work. It's all hand-built in the browser with Three.js.</p>
+    <p class="lede">I'm Eyal, a founding engineer at Arkero. You play as my dog.</p>
+    <p>Walk around, sit at the poker table or click on things to explore.</p>
     <div class="foot"><a class="pbtn" href="plain.html" data-close>I'm hiring: just the highlights</a><button type="button" class="pbtn solid" data-next>Show me around →</button></div>
   </div>
   <div data-step="1" hidden>
@@ -77,18 +83,20 @@
     <h2>Deal yourself in</h2>
     <div class="ctrls kOnly"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Walk (hold <kbd>Shift</kbd> to run)</span><span>Mouse</span><span>Look around (click to lock it)</span><span><kbd>E</kbd></span><span>Sit down, talk, interact. Or just click things.</span><span><kbd>V</kbd> <kbd>M</kbd> <kbd>Esc</kbd></span><span>Dog's-eye view · music · get up</span></div>
     <div class="ctrls tOnly"><span>Left thumb</span><span>Walk. Push to the edge to run.</span><span>Right thumb</span><span>Drag to look. Tap anything to use it.</span><span>E button</span><span>Sit down or interact with what's nearby</span></div>
-    <p style="margin-top:14px">My email, LinkedIn and X stay pinned to the top of the screen the whole time, and <b>Static HTML for dummies</b> has everything on one plain page.</p>
+    <p style="margin-top:14px">My email, LinkedIn and X stay pinned to the top of the screen the whole time, and <b>Work &amp; projects</b> has everything on one plain page.</p>
     <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i></div><button type="button" class="pbtn gold" data-close>Deal me in</button></div>
   </div>
 </div></div>
 <div id="home" role="region" aria-label="Eyal's stories">
   <div class="hmMain">
     <h1>Eyal Shechtman</h1>
-    <p class="sub">Founding engineer at Arkero · Seattle. Tap a story, or play them all.</p>
+    <p class="sub">Founding engineer at Arkero · previously Chewy</p>
+    <a class="mobileWork" href="plain.html">Work &amp; projects <span aria-hidden="true">↗</span></a>
+    <p class="mobileNote">Or explore the stories and card room.</p>
     <div class="rings" id="hmRings"></div>
     <button type="button" class="play" id="hmPlay">▶ Play all stories</button>
     <button type="button" class="room" id="hmRoom"><span class="t" aria-hidden="true"></span><span class="w"><b>Enter the 3D room</b><small>Best on desktop · a card room you walk around</small></span><span class="ar" aria-hidden="true">›</span></button>
-    <a class="plainLink" href="plain.html">Everything on one plain page</a>
+    <div class="mobileLinks"><a href="mailto:eyal.shechtman@gmail.com">Email</a><a href="https://www.linkedin.com/in/eyal-shechtman">LinkedIn</a><a href="https://github.com/EyalShechtman">GitHub</a></div>
   </div>
   <div class="turn" id="hmTurn" hidden role="dialog" aria-labelledby="hmTurnT">
     <div class="ph" aria-hidden="true"></div>
@@ -97,7 +105,7 @@
     <button type="button" id="hmCopy">Copy the link for your laptop</button>
     <button type="button" id="hmNot" class="ghost">Not now</button>
   </div>
-  <div class="intro" id="hmIntro" role="button" aria-label="Skip the welcome">
+  <div class="intro" id="hmIntro" hidden role="button" aria-label="Skip the welcome">
     <div class="dog" aria-hidden="true"></div>
     <span class="w">Welcome to</span>
     <h2>Eyal’s<br><span>world.</span></h2>
@@ -112,21 +120,21 @@
 <div id="title">
   <img src="assets/dog.webp" alt="The dog: fedora, suspenders, cigarette">
   <div class="copy">
-    <span class="eyebrow">EYAL'S</span>
-    <h1>Card<br>Room</h1>
-    <p class="tag">A life, one hand at a time. You play as the dog.</p>
-    <div class="ctas"><button class="btn" id="startBtn" type="button" disabled>Loading the room…</button><button class="btn ghost" id="storiesBtn" type="button">▶ Watch the stories</button></div>
+    <h1>Eyal<br>Shechtman</h1>
+    <p class="tag">Founding engineer at Arkero. Previously at Chewy.</p>
+    <div class="ctas"><button class="btn" id="startBtn" type="button" disabled>Loading the room…</button><a class="workLink" href="plain.html">Work &amp; projects ↗</a></div>
+    <button class="storyLink" id="storiesBtn" type="button">Watch the stories</button>
     <div class="ctl kOnly"><span><kbd>WASD</kbd> move</span><span>drag to look</span><span>click to open</span><span><kbd>E</kbd> interact</span><span><kbd>V</kbd> dog's eyes</span></div>
     <div class="ctl tOnly"><span>Left thumb: walk (push far to run)</span><span>Right thumb: look</span><span>Tap things, or <kbd>E</kbd>, to interact</span></div>
   </div>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/phone.js?v=14"></script>
+<script type="module" src="src/phone.js?v=15"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=18'); };
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=19'); };
 const onTurn = () => { if (!upright.matches) room(); };
 if (upright.matches) upright.addEventListener('change', onTurn); else room();
 </script>
