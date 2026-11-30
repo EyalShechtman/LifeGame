@@ -4,7 +4,7 @@
    for the one before, hold to pause, swipe sideways for the next or previous profile, swipe down (or ×, Esc) to close.
    A photo stays IMG_SECS, a plain slide TEXT_SECS, a clip plays to its end. After the last profile comes the end slide:
    the 3D room and how to reach me. */
-import { PLAYERS, CHAPTERS } from './content.js?v=14';
+import { PLAYERS, CHAPTERS } from './content.js?v=15';
 
 const IMG_SECS = 5, TEXT_SECS = 7, HOLD_MS = 220;
 const N = PLAYERS.length, END = N;
