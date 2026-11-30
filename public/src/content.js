@@ -7,13 +7,13 @@ export const PLAYERS = [
   { id:'arkero', name:'Arkero', rank:'A', suit:'♠', short:'AI agents and a sponsorship CRM for pro football clubs. My day job.',
     when:'Feb 2026 – now', avatar:S + 'arkero-3.jpg', tint:'#1d3a2a',
     slides:[
-      { img:S + 'arkero-1.jpg', pos:'center 30%', kick:'Founding engineer → FDE', title:'Engineer #2 at Arkero.', body:'AI for pro football clubs. <b>5 clubs live, 2 MLS pilots.</b> I build the features, then go on the ground and change how the club works.', link:['https://arkero.ai', 'arkero.ai'] },
-      { kick:'The engineer months', title:'One plan for matchday.', body:'Matchday planning that pulls Google Docs, SharePoint and Excel into one plan, with recommendations. Then a data warehouse for San Diego’s season-ticket churn model, fed by ETLs from a dozen APIs.' },
-      { big:'400+', kick:'The software factory', title:'PRs merged through a factory I built.', body:'I built parts of our agent platform and the V0 software factory: wired to Linear, with CI running on my own Mac Mini.' },
-      { img:S + 'arkero-3.jpg', pos:'center 25%', kick:'Boots on the ground', title:'3 weeks in England.', body:'Southend and Bolton, one department at a time. Invoices and income journals now run through a Xero integration I built: <b>~20 hours a week saved</b>. Matchday menus and dietary emails run themselves.', link:['https://www.arkero.ai/case-studies/southend', 'Southend case study'] },
-      { kick:'Stadium ops at Southend', title:'Repairs, run by agents.', body:'Staff report repairs to a WhatsApp bot, and the work is tracked in an ERP I built for them. An agent emails contractors from the GM’s inbox for quotes, picks the best fit and routes approvals to the team.' },
-      { img:S + 'arkero-2.jpg', big:'80% → 95%', kick:'The commercial product', title:'An AI CRM I built from discovery to launch.', body:'It reads every meeting and email, updates itself, and writes follow-ups, decks and contracts. Southend’s sponsorship inventory sold went from 80% to 95%. Before, they didn’t even know what was left.' },
-      { kick:'It won clubs', title:'Cambridge United and Djurgården signed.', body:'Both because of the commercial product. I spent 2 weeks on the ground at Cambridge, and I’m the sole owner of every European club.', link:['https://www.linkedin.com/feed/update/urn:li:activity:7497756019599601664/', 'The Bolton post'] }
+      { img:S + 'arkero-1.jpg', pos:'center 30%', kick:'Founding engineer · Feb 2026 – now', title:'Second engineering hire at Arkero, building AI software for pro football clubs.', body:'A $6M seed-stage startup with <b>5 clubs live and 2 MLS pilots</b>. I build the features, then work on site with clubs to change how they run.', link:['https://arkero.ai', 'arkero.ai'] },
+      { kick:'Matchday planning and data', title:'Built matchday planning that merges Google Docs, SharePoint and Excel into one plan.', body:'It turns the merged plan into recommendations for the ops team. I also built the data warehouse behind San Diego’s season-ticket churn model, fed by ETLs from a dozen APIs.' },
+      { big:'300+', kick:'Software factory', title:'PRs merged through the software factory I built.', body:'I built the first version of our software factory, wired to Linear with CI running on my own Mac Mini, plus parts of Arkero’s agent platform.' },
+      { img:S + 'arkero-3.jpg', pos:'center 25%', kick:'On site in England', title:'Spent 3 weeks inside Southend and Bolton, rebuilding how each department works.', body:'Invoices and income journals now run through a Xero integration I built, saving <b>about 20 hours a week</b>. Matchday menus and dietary-requirement emails are automated.', link:['https://www.arkero.ai/case-studies/southend', 'Southend case study'] },
+      { kick:'Stadium operations at Southend', title:'Built Southend’s repair workflow: staff report on WhatsApp, agents handle the contractors.', body:'Repairs are tracked in an ERP I built for the club. An agent emails contractors from the GM’s inbox for quotes, picks the best fit and sends approvals to the team.' },
+      { img:S + 'arkero-2.jpg', big:'80% → 95%', kick:'Arkero Commercial', title:'Built an AI sponsorship CRM from discovery to launch.', body:'It reads every meeting and email, keeps itself up to date, and drafts follow-ups, decks and contracts. Southend went from selling 80% of its sponsorship inventory to 95%. Before, they couldn’t see what was left.' },
+      { kick:'Commercial wins', title:'Cambridge United and Djurgården signed because of the CRM.', body:'I spent 2 weeks on site at Cambridge and I’m the sole owner of every European club account.', link:['https://www.linkedin.com/feed/update/urn:li:activity:7497756019599601664/', 'The Bolton post'] }
     ],
     look:{fur:'#8b5a2b', hat:'#16161a', vest:'#15171d', shirt:'#f7f5f0', pants:'#15171d'} },
   { id:'chewy', name:'Chewy', rank:'K', suit:'♣', short:'Software engineer on the data platform. 3rd of 200 at the internal hackathon.',
@@ -34,7 +34,7 @@ export const PLAYERS = [
     ],
     look:{fur:'#d9b48a', hat:'#1d1a14', vest:'#6a4a1a', shirt:'#f7f2e8', pants:'#2a2218'} },
   { id:'pictur', name:'Pictur.ai', rank:'J', suit:'♦', short:'An AI image studio: 45+ tools, built solo.',
-    when:'Aug 2025', avatar:S + 'pictur-1.jpg', tint:'#3a1730',
+    when:'Aug 2025', avatar:S + 'pictur-1.jpg', cardAvatar:true, tint:'#3a1730',
     slides:[
       { img:S + 'pictur-1.jpg', screen:true, kick:'Built solo', title:'Pictur.ai.', body:'Built the week Nano Banana came out: 45+ AI image tools in one place, plus an iPhone app. <b>2,200+ images</b> made.' },
       { img:S + 'pictur-2.jpg', screen:true, big:'$1,000', kick:'My first real production app', title:'It made money.', body:'2,200+ images later, it made $1,000. <b>I spent most of it on API credits.</b>', link:['https://pictur.ai', 'pictur.ai'] }
@@ -56,7 +56,7 @@ export const PLAYERS = [
     ],
     look:{fur:'#c98b4f', hat:'#0c1f18', vest:'#0f3d2e', shirt:'#f5f0e6', pants:'#0f3d2e'} },
   { id:'vid', name:'VidUnderstand', rank:'8', suit:'♣', short:'Search hours of video for the moment you need.',
-    when:'Oct – Nov 2025', avatar:'assets/demos/vidunderstand.jpg', tint:'#2a1f3a',
+    when:'Oct – Nov 2025', avatar:'assets/demos/vidunderstand.jpg', cardAvatar:true, tint:'#2a1f3a',
     slides:[
       { video:{ src:'assets/demos/vidunderstand.mp4', poster:'assets/demos/vidunderstand.jpg' }, kick:'VidUnderstand', title:'Search video by what happened in it.', body:'Hours of footage, straight to the moment you need.', link:['https://youtu.be/LovM-rcPZ-I?t=116', 'Keep watching on YouTube'] },
       { img:S + 'vid-2.jpg', screen:true, kick:'Open source', title:'Rust and Gemini.', body:'A Rust backend does the heavy lifting, Gemini does the watching, and a Next.js front end ties it together.', link:['https://github.com/EyalShechtman/open-ai-video-understanding', 'Code on GitHub'] }
