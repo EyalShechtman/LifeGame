@@ -1,7 +1,7 @@
 /* phone held upright: a short welcome, then a row of story circles (one per profile), Play all, and the way into the
    3D room. Shown by CSS (pointer:coarse, portrait); the room (main.js) only loads once the phone is turned sideways. */
-import { PLAYERS } from './content.js?v=14';
-import { openStories, closeStories, storiesOpen, seen } from './stories.js?v=14';
+import { PLAYERS } from './content.js?v=15';
+import { openStories, closeStories, storiesOpen, seen } from './stories.js?v=15';
 
 const $ = id => document.getElementById(id);
 const home = $('home'), intro = $('hmIntro'), turn = $('hmTurn');
@@ -43,4 +43,4 @@ portrait.addEventListener('change', () => { if (!portrait.matches){ if (storiesO
 /* the desktop title screen's "Watch the stories": its end slide's room button deals you in once the room has loaded */
 $('storiesBtn').addEventListener('click', () => openStories({ from:'title', onRoom:() => { closeStories(); const go = $('startBtn'); if (!go.disabled) go.click(); else go.focus(); } }));
 rings();
-if (portrait.matches) setTimeout(skipIntro, 2400); else intro.hidden = true;
+intro.hidden = true;
