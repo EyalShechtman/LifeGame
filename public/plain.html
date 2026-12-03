@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#747474;--line:#e5e5e5;--paper:#fff}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:inherit;text-decoration:underline;text-underline-offset:3px}a:hover{color:#666}a:focus-visible,summary:focus-visible{outline:2px solid #555;outline-offset:4px}main{max-width:760px;margin:auto;padding:72px 28px 80px}header{margin-bottom:42px}h1{font-size:30px;line-height:1.2;letter-spacing:-1px;margin:0 0 18px;font-weight:650}h2{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:0 0 22px}h3{font-size:16px;font-weight:650;line-height:1.45;margin:0}h4{font-size:14px;font-weight:600;margin:20px 0 6px}p{margin:8px 0 12px}header p{max-width:650px}nav{display:flex;flex-wrap:wrap;gap:9px 20px;font-size:13px;margin-top:20px}nav a{color:var(--muted)}.contact a{color:var(--ink)}section{border-top:1px solid var(--line);padding:28px 0 10px;margin-bottom:20px}.entry{display:grid;grid-template-columns:105px minmax(0,1fr);column-gap:20px;padding:0 0 27px}.date{font-size:12px;color:var(--muted);line-height:1.5;padding-top:4px;font-variant-numeric:tabular-nums}.role{color:var(--muted);font-size:13px;margin:2px 0 9px}.entry p{margin:6px 0 10px}ul{padding-left:17px;margin:6px 0 12px}li{padding-left:3px;margin:5px 0}strong{font-weight:650}.small{font-size:13px;color:var(--muted)}.links{font-size:13px;margin:10px 0}.links a{margin-right:12px}details{margin:13px 0}summary{cursor:pointer;font-weight:600;font-size:14px;list-style-position:outside;margin-left:14px}details[open] summary{margin-bottom:9px}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px}footer{border-top:1px solid var(--line);padding-top:24px;color:var(--muted);font-size:13px}footer nav{margin-top:8px}@media(max-width:560px){main{padding:36px 21px 48px}.entry{grid-template-columns:1fr;gap:4px;padding-bottom:25px}.date{padding:0}h1{font-size:28px}nav{gap:8px 15px}}@media print{main{padding:0;max-width:none}nav,.skip{display:none}details{break-inside:avoid}.entry{break-inside:avoid}a{text-decoration:none}}
-</style>
+.resume-points{margin-top:10px}.resume-points>.point-group{margin-top:12px}.resume-points ul{margin-top:4px;list-style-type:circle}.resume-points details{margin:8px 0 10px}.resume-points summary{font-size:13px;color:var(--muted);font-weight:500}.resume-points li{line-height:1.55}#work .entry{display:block}#work .entry>.date{float:right;margin-left:14px;text-align:right}#work h3{font-size:16px}#work .role{margin-bottom:8px}#work .entry{display:flow-root} @media(max-width:560px){#work .entry>.date{float:none;text-align:left;margin:0 0 4px}}</style>
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -23,44 +23,46 @@
 <h2>01 / Work</h2>
 <article class="entry"><div class="date">Feb 2026 — now</div><div>
 <h3><a href="https://arkero.ai">Arkero</a></h3><div class="role">Founding Engineer / FDE · Seattle, WA</div>
-<p>Second engineering hire at a $6M seed-stage AI startup building software for professional sports organizations.</p>
-<h4>Engineering</h4>
+<ul class="resume-points">
+<li><strong>Second engineering hire</strong> at a $6M seed-stage SaaS building the operating system for sports organizations.</li>
+<li class="point-group"><strong>Engineering</strong>
 <ul>
-<li>Built and led an AI-powered CRM and sponsorship inventory management product that reached seven professional football clubs; three signed specifically because of the product.</li>
-<li>Built core agentic platform infrastructure powering <strong>1,500+ agent invocations daily</strong>: tool-using LLM agents, Postgres and vector-store query routing, RAG over team knowledge bases and a custom MCP server.</li>
-<li>Built the internal token exchange API layer for agents, now used across the team's agent calls; worked on agent identity, permissions and security guardrails.</li>
-<li>Architected the internal software factory, integrated with Linear and CI on a Mac Mini, with hundreds of pull requests merged through it.</li>
-<li>Architected the first in-house data warehouse and ETL pipelines on Trigger.dev across nine third-party integrations and customer Redshift/GCP systems.</li>
-<li>Developed a season-ticket renewal prediction model supporting San Diego FC and built fan segmentation workflows connected to customer marketing systems.</li>
-
+<li>Built an AI-powered CRM and inventory management system that reached <strong>7 professional football clubs</strong>, 3 of which signed specifically because of the product.</li>
+<li>Built core agentic platform infrastructure powering <strong>1,500+ agent invocations daily</strong>: tool-using LLM agents, Postgres/vector query routing, RAG and a custom MCP server.</li>
+<li>Architected Arkero's software factory and first in-house data warehouse; orchestrated ETL on Trigger.dev across <strong>9 third-party integrations</strong> and customer Redshift/GCP systems.</li>
+<li>Built the internal agent token exchange API; worked on agent identity, permissions and security guardrails.</li>
+<li>Developed a season-ticket renewal prediction model supporting San Diego FC and fan segmentation workflows connected to marketing systems.</li>
 </ul>
-<h4>Forward deployed engineering</h4>
+<details><summary>Additional engineering projects</summary>
 <ul>
-<li>Led European deployments at Bolton Wanderers, Southend United, Cambridge United and Djurgården; built tenant-specific features and handled technical onboarding, SSO and integrations.</li>
-<li>Drove products from <strong>zero to $50K MRR</strong> with live MLS deployments including San Diego FC and Seattle Sounders FC.</li>
-<li>Spent approximately three months living and working in the UK, embedded in customer organizations and working directly with CEOs, department heads and operational staff.</li>
-<li>Served as sole point of contact for European customers; monitored adoption in PostHog, gathered feedback and translated business needs into engineering work.</li>
-<li>Delivered post-verbal-agreement technical demos that helped seal <strong>$250K worth of deals</strong>.</li>
-<li>Independently advanced Maccabi Haifa from outreach to proposal stage.</li>
-<li>Consulted on marketing infrastructure, including Meta Pixel and tracking, and trained nontechnical staff to adopt AI in daily workflows.</li>
-</ul>
-<details><summary>More on Arkero Commercial</summary>
-<p>Co-conceived the product with the founder, wrote the initial product specification, audited customer spreadsheets and led the product from discovery to launch and on-site deployment.</p>
-<ul>
-<li>Replaced four spreadsheets at an English club with a unified CRM; delivered another club's first-ever commercial CRM.</li>
-<li>Designed sponsorship sales pipelines, inventory and partner deliverables tracking, private contract storage, commercial dashboards and an interactive stadium advertising map.</li>
-<li>Built human-in-the-loop agents that turn email, meetings and calendars into proposed CRM updates, with staff approval before changes are applied.</li>
-<li>Built prospecting workflows that generate outreach tasks, filter existing partners and match buyers to available sponsorship inventory.</li>
-<li>Moved writes from database functions into transactional TypeScript and reduced server round trips across commercial pages.</li>
-</ul>
-</details><details><summary>Other customer products</summary>
-<ul>
-<li>Built facilities maintenance automation: staff report repairs through WhatsApp, agents source contractor quotes and route approvals.</li>
-<li>Integrated Xero so finance staff can raise invoices through chat; automated parts of matchday catering and dietary communications.</li>
+<li>Co-conceived Arkero Commercial with the founder, wrote the PRD and led development from discovery to launch.</li>
+<li>Built sales pipelines, sponsorship inventory, partner deliverables, private contract storage and an interactive stadium advertising map.</li>
+<li>Built human-in-the-loop CRM agents that turn emails, meetings and calendars into proposed updates, plus sponsor prospecting workflows.</li>
+<li>Moved database writes into transactional TypeScript and reduced server round trips.</li>
+<li>Integrated Linear and CI on a Mac Mini into the software factory, through which hundreds of PRs have merged.</li>
+<li>Built WhatsApp-based facilities maintenance automation, contractor quote sourcing and approvals.</li>
+<li>Integrated Xero invoice creation through chat; automated matchday catering and dietary communications.</li>
 <li>Built matchday planning across Google Docs, SharePoint and Excel, plus recurring hospitality, ticketing and email-drafting workflows.</li>
+</ul>
+</details></li>
+<li class="point-group"><strong>FDE / Customer</strong>
+<ul>
+<li>Led onboarding and deployments at <strong>Bolton Wanderers, Southend United, Cambridge United and Djurgården</strong>; built tenant-specific features and handled SSO, integrations and account configuration.</li>
+<li>Drove products from <strong>0 to $50K MRR</strong> with live MLS deployments including San Diego FC and Seattle Sounders FC.</li>
+<li>Served as sole point of contact for European customers, connecting customer needs, product leadership and engineering; monitored adoption through PostHog.</li>
+<li>Spent approximately <strong>three months in the UK</strong>, embedded in customer organizations and working with CEOs, department heads and operational staff to drive adoption across departments.</li>
+<li>Delivered post-verbal-agreement demos that helped seal <strong>$250K worth of deals</strong>.</li>
+</ul>
+<details><summary>Additional customer work</summary>
+<ul>
+<li>Replaced four spreadsheets at an English club with a unified CRM and delivered another club's first-ever commercial CRM.</li>
+<li>Independently advanced Maccabi Haifa from outreach to proposal stage.</li>
+<li>Consulted on marketing infrastructure, including Meta Pixel and tracking; trained nontechnical staff to use AI in daily work.</li>
 <li>Set up self-serve customer office-hours booking and automated parts of account provisioning.</li>
 </ul>
-</details><p class="links"><a href="https://www.arkero.ai/case-studies/southend">Southend case study</a><a href="https://www.linkedin.com/feed/update/urn:li:activity:7497756019599601664/">Bolton partnership</a></p>
+</details></li>
+</ul>
+<p class="links"><a href="https://www.arkero.ai/case-studies/southend">Southend case study</a><a href="https://www.linkedin.com/feed/update/urn:li:activity:7497756019599601664/">Bolton partnership</a></p>
 </div></article>
 <article class="entry"><div class="date">Jun 2025 — Feb 2026</div><div>
 <h3>Chewy</h3><div class="role">Software Engineer I · Bellevue, WA</div>
