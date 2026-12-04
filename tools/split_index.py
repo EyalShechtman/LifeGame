@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Split the monolithic index.html into public/index.html + public/src/*.
+"""Split the monolithic index.html into public/room.html + public/src/*.
 
 Mechanical only: no logic changes, no renames. Re-run it whenever a monolithic
 index.html (e.g. from an older branch) needs to be brought into the split layout:
@@ -7,7 +7,7 @@ index.html (e.g. from an older branch) needs to be brought into the split layout
     python3 tools/split_index.py [path/to/monolithic/index.html]
 
 Default input is ./index.html at the repo root. Output (overwritten):
-    public/index.html        HTML + importmap, links the CSS and loads src/main.js
+    public/room.html         HTML + importmap, links the CSS and loads src/main.js
     public/src/styles.css    the inline <style> block
     public/src/main.js       the inline <script type="module"> minus the pieces below
     public/src/content.js    PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS (pure data)
@@ -115,7 +115,7 @@ def main() -> None:
     rewrite = lambda text: ASSET_RE.sub(r"assets/\1", text)
     (OUT / "src").mkdir(parents=True, exist_ok=True)
     files = {
-        OUT / "index.html": "\n".join(html),
+        OUT / "room.html": "\n".join(html),
         OUT / "src" / "styles.css": "\n".join(css) + "\n",
         OUT / "src" / "main.js": "\n".join(js) + "\n",
         **{OUT / "src" / f: "\n".join(b) + "\n" for f, b in modules.items()},

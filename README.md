@@ -6,7 +6,7 @@ Around the room: a bar with a bartender (Guinness or Super Bock on tap, a back b
 
 First-time visitors get a short welcome tour (the `#tour` sheet) and then a step-by-step guide with a marker in the room. The contact bar at the top opens the Recruiter view (the `#quick` sheet): everything on one page.
 
-Live at https://eyalshechtman.com (also https://lifegame-88o.pages.dev).
+Live at https://eyalshechtman.com (also https://lifegame-88o.pages.dev). The home page is the one-page resume (`public/index.html`); its black "Enter the 3D room" button opens the room at `/room` (`public/room.html`). Old `/plain` links redirect home (`public/_redirects`).
 
 ## Run it
 
@@ -16,7 +16,7 @@ It is a static site with no build step. Serve `public/` and open it:
 python3 -m http.server 8765 -d public
 ```
 
-Then go to http://localhost:8765.
+Then go to http://localhost:8765 for the resume and http://localhost:8765/room.html for the room (`python3 -m http.server` doesn't map `/room` to `room.html` the way Cloudflare Pages does).
 
 Controls: WASD to move, drag to look, click something nearby (or press E) to open it, Shift to run, V for the dog's eyes, M for music.
 
@@ -28,7 +28,9 @@ A push to `main` deploys `public/` to the Cloudflare Pages project `lifegame` (`
 
 ```
 public/                    everything the site serves (deployed as-is)
-  index.html               the HTML: title screen, HUD, sheets, importmap for three.js
+  index.html               the home page: the one-page resume (no build, a few lines of script for the side map)
+  room.html                the 3D room's HTML: title screen, HUD, sheets, importmap for three.js
+  _redirects               Cloudflare Pages redirects (/plain -> /)
   src/
     styles.css             all the CSS
     main.js                the game: renderer, room, characters, input, stations, loop
@@ -41,6 +43,7 @@ public/                    everything the site serves (deployed as-is)
     autumn-leaves.mp3      the background track; if it can't load, the room plays generated lounge jazz
     chess/                 EyalBot's model (bot.onnx) and its move list
     art/                   the Monet reproductions on the walls (public domain, from Wikimedia Commons)
+    fonts/                 Rock Salt (the name) and Newsreader (body) for the resume page, self-hosted
     soccer/                album photos and the TV crests (crest.jpg for Bellevue Athletic, highschool.png for the high school TV)
     essays/                the essays in the library (Markdown, listed in essays/index.json)
 tools/                     build-only Python scripts, not deployed (see tools/README.md)
@@ -52,7 +55,8 @@ Several agents edit this site at once. Edit the file that owns what you are chan
 
 - Project text, player looks, the chapter cards (flag, soccer, contact): `public/src/content.js`.
 - Styles for any HUD, sheet or menu: `public/src/styles.css`.
-- Markup (title screen, contact bar, Recruiter view, tour, menus): `public/index.html`.
+- The resume page (home): `public/index.html`.
+- Room markup (title screen, contact bar, tour, menus): `public/room.html`.
 - Chess rules or the fallback engine: `public/src/chess-engine.js`.
 - Everything else is in `public/src/main.js`, in sections marked by banners like `/* ---------------- the bar: ... ---------------- */`. The main ones: room and decor, poker table, the music corner (piano and guitar builds, then "the grand piano and the guitar, played right on the instruments"), characters, input, music, contact bar / recruiter view / tour, first-visit guide, interactions, soccer corner, stations (bar, library, chess), minimap, loop. Keep edits inside the section you own.
 - New files the site loads go in `public/assets/` and are referenced as `assets/...`.
