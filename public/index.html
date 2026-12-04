@@ -38,16 +38,18 @@ h3,#work h3{font-size:24px;line-height:1.25}
 .strip{display:flex;gap:8px;margin:4px 0 14px}
 .strip img{height:150px;flex:0 1 calc((100% - 16px)/3);min-width:0;object-fit:cover;border-radius:6px;background:#eee}
 .entry.has-media{grid-template-columns:105px minmax(0,1fr) 230px}
+.posts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px}
+.posts iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .media{margin:4px 0 0;position:relative;align-self:start}
 .media .tag:focus-visible{outline:2px solid #fff;outline-offset:1px;box-shadow:0 0 0 5px #111}
 .media img,.media video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:#111}
 .media.tall img,.media.tall video{aspect-ratio:4/5}
 .media .tag{position:absolute;left:8px;bottom:8px;background:#111;color:#fff;font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:6px 9px;border-radius:99px;text-decoration:none}
-@media(max-width:560px){.entry.has-media{grid-template-columns:1fr}.media{margin:8px 0 4px}.media img,.media video,.media.tall img,.media.tall video{aspect-ratio:16/9}.strip img{height:110px}}
+@media(max-width:560px){.entry.has-media{grid-template-columns:1fr}.media{margin:8px 0 4px}.media img,.media video,.media.tall img,.media.tall video{aspect-ratio:16/9}.strip img{height:110px}.posts{grid-template-columns:1fr}.posts iframe{height:480px}}
 @media(max-width:1099.98px){.map{display:none}.here{display:block;position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:5;font-weight:600;font-size:12px;line-height:1;color:var(--muted);background:rgba(255,255,255,.92);border:1px solid var(--line);padding:9px 12px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}.here.show{opacity:1}}
 @media(max-width:560px){.room{top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));padding:9px 13px;font-size:12px}.room .l{display:none}.room .s{display:inline}h1{font-size:28px;margin-top:22px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.map a,.here{transition:none}}
-@media print{.room,.map,.here,.strip,.media{display:none}.entry.has-media{grid-template-columns:105px minmax(0,1fr)}nav.contact,footer nav{display:flex}}
+@media print{.room,.map,.here,.strip,.media,.posts{display:none}.entry.has-media{grid-template-columns:105px minmax(0,1fr)}nav.contact,footer nav{display:flex}}
 </style>
 </head>
 <body>
@@ -65,7 +67,7 @@ h3,#work h3{font-size:24px;line-height:1.25}
 <section id="work" tabindex="-1">
 <h2 class="vh">Work</h2>
 <article class="entry"><div class="date">Feb 2026 — now</div><div>
-<h3><a href="https://arkero.ai">Arkero</a></h3><div class="role">Founding Engineer / FDE · Seattle, WA</div><div class="strip"><img src="assets/cards/s/arkero-3.jpg" alt="Eyal outside The Devonshire in England during his time with UK clients" loading="lazy"></div>
+<h3><a href="https://arkero.ai">Arkero</a></h3><div class="role">Founding Engineer / FDE · Seattle, WA</div><div class="posts"><iframe src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7497756019599601664" title="LinkedIn post: three weeks with clubs in the UK" loading="lazy"></iframe><iframe src="https://www.linkedin.com/embed/feed/update/urn:li:share:7515717263367340032" title="LinkedIn post: AI in football dinner in London" loading="lazy"></iframe></div>
 <ul class="resume-points">
 <li><strong>Second engineering hire</strong> at a $6M seed-stage SaaS building the operating system for sports organizations.</li>
 <li class="point-group"><strong>Engineering</strong>
@@ -102,7 +104,7 @@ h3,#work h3{font-size:24px;line-height:1.25}
 </ul>
 </details></li>
 </ul>
-<p class="links"><a href="https://www.arkero.ai/case-studies/southend">Southend case study</a><a href="https://www.linkedin.com/feed/update/urn:li:activity:7497756019599601664/">Bolton partnership</a></p>
+<p class="links"><a href="https://www.arkero.ai/case-studies/southend">Southend case study</a><a href="https://www.linkedin.com/feed/update/urn:li:activity:7497756019599601664/">Bolton partnership</a><a href="https://www.linkedin.com/feed/update/urn:li:share:7515717263367340032/">London AI dinner</a></p>
 </div></article>
 <article class="entry"><div class="date">Jun 2025 — Feb 2026</div><div>
 <h3>Chewy</h3><div class="role">Software Engineer I · Bellevue, WA</div><div class="strip"><img src="assets/cards/s/chewy-1.jpg" alt="Chewy hackathon team holding up their signs" loading="lazy"></div>
