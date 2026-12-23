@@ -716,7 +716,7 @@ K.green = kit(greenGlassM);
   for (const [x, z] of centres){
     const jar = [[0,0],[.13,0],[.16,.06],[.2,.2],[.19,.34],[.22,.38],[.2,.4],[0,.4]].map(([r, y]) => new THREE.Vector2(r, y));
     K.gilt.put(new THREE.LatheGeometry(jar, 20), x, 0, z);
-    for (let i = 0; i < per; i++){ const a = i / per * Math.PI * 2 + rnd(-.2, .2), tilt = rnd(.25, .9), s = x > 0 ? rnd(.42, .54) : rnd(.75, 1.15); m4.compose(new THREE.Vector3(x, .38, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(-tilt, a, 0, 'YXZ')), new THREE.Vector3(s, s * 1.1, s)); fronds.setMatrixAt(n++, m4); }
+    for (let i = 0; i < per; i++){ const a = i / per * Math.PI * 2 + rnd(-.2, .2), tilt = rnd(.25, .9), s = rnd(.42, .54); m4.compose(new THREE.Vector3(x, .38, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(-tilt, a, 0, 'YXZ')), new THREE.Vector3(s, s * 1.1, s)); fronds.setMatrixAt(n++, m4); }
     ENV_COLLIDERS.push({ x, z, r:.35 });
   }
   scene.add(fronds);
@@ -756,7 +756,7 @@ const soccerFrame = framedPicture((g, w, h) => {
   g.restore();
   g.fillStyle = '#f6ecd9'; g.textAlign = 'center'; g.font = '700 40px Inter, system-ui, sans-serif'; g.fillText('BELLEVUE', w/2, 245); g.fillStyle = '#e0b84a'; g.font = '700 26px Inter, system-ui, sans-serif'; g.fillText('ATHLETIC', w/2, 280);
   g.fillStyle = '#f6ecd9'; g.font = '800 90px "Plus Jakarta Sans", system-ui, sans-serif'; g.fillText('[#]', w/2, 410);
-}, 'BELLEVUE ATHLETIC FC', -RW / 2 + .05, -1.6, Math.PI / 2, 'soccer');
+}, 'PICTURES', -RW / 2 + .05, -1.6, Math.PI / 2, 'soccer');
 framedPicture((g, w, h) => {
   /* a page of sheet music: five staves of notes on old cream paper */
   g.fillStyle = '#efe4cc'; g.fillRect(0, 0, w, h);
@@ -1281,6 +1281,7 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
   startBtn.textContent = 'Join the table';
   if(location.hash === '#seattle') skylineBtn.click();
   if(location.hash === '#walk') start(false);
+  if(location.hash === '#soccer'){ start(false); greeting=0; dog.rotation.y=Math.PI; enterSoccer(); }
 }).catch(e => { console.error(e); startBtn.textContent = 'The dog model did not load. Reload the page.'; });
 
 /* ---------------- input ---------------- */
@@ -1296,7 +1297,9 @@ addEventListener('keydown', e => {
   if (mode === 'station'){ if (k === 'm') Music.toggle(); else if (station) station.key(k, e); if (k !== 'tab') e.preventDefault(); return; }
   if (mode === 'seated' && seatKey(k, e)) return;
   if (k === 'escape'){ if (mode === 'modal') closeCard(); else if (mode === 'seated') standUp(); else if (mode === 'soccer') soccerKey('back'); return; }
-  if (mode === 'soccer'){ if (k === 'arrowleft' || k === 'a') soccerKey('prev'); else if (k === 'arrowright' || k === 'd') soccerKey('next'); else if (k === 'enter' || k === 'e') soccerKey('watch'); else if (k === '1' || k === '2') soccerKey('watch' + (+k - 1)); else if (k === 'm') Music.toggle(); e.preventDefault(); return; }
+  if (mode === 'soccer'){
+    if (k === 'tab' || (['enter',' '].includes(k) && e.target.closest?.('button,a'))) return;
+    if (k === 'arrowleft' || k === 'a') soccerKey('prev'); else if (k === 'arrowright' || k === 'd') soccerKey('next'); else if (k === 'enter' || k === 'e') soccerKey('watch'); else if (k === '1' || k === '2') soccerKey('watch' + (+k - 1)); else if (k === 'm') Music.toggle(); e.preventDefault(); return; }
   if (mode === 'modal') return;
   if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){ keys[k] = true; e.preventDefault(); }
   if (k === 'v' && (mode === 'walk' || mode === 'seated')) togglePov();
@@ -1341,13 +1344,13 @@ function pickAt(x, y){
   const hit = _pickRay.intersectObjects(scene.children, true).find(h => !seeThrough(h.object) && h.object !== ember);
   const act = hit && hit.object.userData.act;
   if (!act) return null;
-  if (act === 'seattle') return act;
+  if (act === 'seattle' || act.startsWith('tv:')) return act;
   if (Math.hypot(hit.point.x - dog.position.x, hit.point.z - dog.position.z) > PICK_REACH) return null;
   return act;
 }
 /* hover: hand cursor plus a tag saying what a click does */
 const hoverTag = document.createElement('div'); hoverTag.id = 'hoverTag'; hoverTag.className = 'hud'; hoverTag.hidden = true; document.body.append(hoverTag);
-const actLabel = act => { const s = SPOTS.find(s => s.id === act); if (s) return s.label; if (act.startsWith('player:')){ const p = players[+act.split(':')[1]]; return p ? 'meet ' + p.name : ''; } if (act === 'guitar') return 'play the guitar'; return CHAPTERS[act] ? 'open ' + CHAPTERS[act].title : 'take a look'; };
+const actLabel = act => { if (act.startsWith('tv:')) return 'play ' + VIDEOS[+act.slice(3)].name + ' highlights'; const s = SPOTS.find(s => s.id === act); if (s) return s.label; if (act.startsWith('player:')){ const p = players[+act.split(':')[1]]; return p ? 'meet ' + p.name : ''; } if (act === 'guitar') return 'play the guitar'; return CHAPTERS[act] ? 'open ' + CHAPTERS[act].title : 'take a look'; };
 let hoverPending = null, seatHover = null;
 /* seated: a hand cursor over the players you can ask */
 function hoverSeat(e){ if (!seatHover) requestAnimationFrame(() => { const p = seatHover; seatHover = null; if (!p || mode !== 'seated') return; const a = pickAt(p.x, p.y); cvs.style.cursor = a && a.startsWith('player:') ? 'pointer' : ''; }); seatHover = { x:e.clientX, y:e.clientY }; }
@@ -1400,11 +1403,11 @@ function phoneLandscape(){
 }
 /* when a panel sits on the right edge (short landscape screens), slide the 3D view left so the subject stays in the open area */
 const shortLand = matchMedia('(max-height:500px) and (orientation:landscape)');
-const sidePanels = ['stUI', 'soccerUI'].map(id => document.getElementById(id));
+const sidePanels = [document.getElementById('stUI')];
 let viewShift = 0;
 function updateViewShift(dt){
   let w = 0;
-  /* phones only: the station and soccer panels sit on the right edge there */
+  /* phones only: the station panels sit on the right edge there */
   for (const el of sidePanels) if (!el.hidden && shortLand.matches){ w = el.offsetWidth + 10; break; }
   document.body.classList.toggle('side', w > 0 && shortLand.matches);
   const tgt = w / 2;
@@ -1682,6 +1685,7 @@ let nearSpot = null;
 function interact(){ if (mode === 'walk' && nearSpot) doAct(nearSpot.id); }
 function doAct(act){
   if (act === 'sit') return sitDown();
+  if (act.startsWith('tv:')) { enterSoccer(); return soccerKey('watch' + act.slice(3)); }
   if (act === 'soccer') return enterSoccer();
   if (STATIONS[act]) return enterStation(act);
   if (act.startsWith('player:')) return roomStories(+act.split(':')[1]);
@@ -1957,7 +1961,7 @@ const SOCCER_PHOTOS = [
 ];
 const VIDEOS = [
   { id:'PNwCJ091ctc', name:'High school', title:'HIGH SCHOOL', crest:'assets/soccer/highschool.png', fit:.68 },
-  { id:'uBo_WEquynA', name:'Bellevue Athletic', title:'BELLEVUE ATHLETIC FC', crest:'assets/soccer/crest.jpg', fit:1 }
+  { id:'uBo_WEquynA', external:true, name:'Bellevue Athletic', title:'BELLEVUE ATHLETIC FC', crest:'assets/soccer/crest.jpg', fit:1 }
 ];
 /* the album: two planes over the frame's picture crossfade from photo to photo */
 const albumTex = SOCCER_PHOTOS.map(() => null);
@@ -1979,8 +1983,7 @@ function showPhoto(i, instant){
   const tex = albumTex[album.i]; if (!tex) return;
   if (instant || !albumPlanes[album.front].visible){ const a = albumPlanes[album.front]; a.material.map = tex; a.material.opacity = 1; a.material.needsUpdate = true; a.visible = true; album.fade = 1; }
   else { album.front ^= 1; const a = albumPlanes[album.front]; a.material.map = tex; a.material.opacity = 0; a.material.needsUpdate = true; a.visible = true; a.position.z = .039; albumPlanes[album.front ^ 1].position.z = .038; album.fade = 0; }
-  document.getElementById('sCount').textContent = `${album.i + 1} / ${SOCCER_PHOTOS.length}`;
-  document.getElementById('sCap').textContent = SOCCER_PHOTOS[album.i].cap;
+  document.getElementById('soccerUI').setAttribute('aria-label', SOCCER_PHOTOS[album.i].cap);
 }
 /* two TVs, one above the other on the same wall: high school on top, Bellevue Athletic below */
 const TVW = 1.0, TVH = .5625;
@@ -1990,24 +1993,26 @@ const TVS = VIDEOS.map((v, k) => {
     const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, k ? '#0e1a12' : '#121626'); gr.addColorStop(1, '#050806'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.strokeStyle = 'rgba(214,180,120,.22)'; g.lineWidth = 2; for (let x = -h; x < w; x += 46){ g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); }
     const tx = crested ? w * .42 : w * .1;
-    g.fillStyle = '#d8b878'; g.textAlign = 'left'; g.font = '700 30px Inter, system-ui, sans-serif'; g.fillText('CHANNEL ' + (k + 1) + ' · HIGHLIGHTS', tx, h * .3);
+    g.fillStyle = '#d8b878'; g.textAlign = 'left'; g.font = '700 30px Inter, system-ui, sans-serif'; g.fillText('HIGHLIGHTS', tx, h * .3);
     g.fillStyle = '#f3e9d8'; let tfs = v.title.length > 14 ? 54 : 80; g.font = `800 ${tfs}px "Plus Jakarta Sans", system-ui, sans-serif`; while (g.measureText(v.title).width > w - tx - 40 && tfs > 30){ tfs -= 2; g.font = `800 ${tfs}px "Plus Jakarta Sans", system-ui, sans-serif`; } g.fillText(v.title, tx, h * .3 + (v.title.length > 14 ? 90 : 120));
-    const cx = tx + 44, cy = h * .78; g.beginPath(); g.arc(cx, cy, 40, 0, Math.PI * 2); g.fillStyle = 'rgba(216,184,120,.95)'; g.fill();
+    const cx = tx + 44, cy = h * .78; g.beginPath(); g.arc(cx, cy, 53, 0, Math.PI * 2); g.fillStyle = 'rgba(216,184,120,.95)'; g.fill();
     g.fillStyle = '#101010'; g.beginPath(); g.moveTo(cx - 12, cy - 19); g.lineTo(cx + 21, cy); g.lineTo(cx - 12, cy + 19); g.fill();
-    g.fillStyle = '#f3e9d8'; g.font = '700 30px Inter, system-ui, sans-serif'; g.fillText('PRESS PLAY', cx + 64, cy + 11);
+    g.fillStyle = '#f3e9d8'; g.font = v.external ? '700 38px Inter, system-ui, sans-serif' : '700 44px Inter, system-ui, sans-serif'; g.fillText(v.external ? 'Play on YouTube ↗' : 'Play', cx + 80, cy + 14);
   });
   const grp = new THREE.Group(); grp.position.set(T.x, T.y, T.z); grp.rotation.y = Math.PI / 2; scene.add(grp);
   grp.add(new THREE.Mesh(new RoundedBoxGeometry(TVW + .05, TVH + .05, .045, 3, .012), std({ color:'#0b0b0c', roughness:.25, metalness:.4 })));
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(TVW, TVH), new THREE.MeshBasicMaterial({ map:idleTex(false), toneMapped:false })); screen.position.z = .024; screen.userData.act = 'soccer'; grp.add(screen);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(TVW, TVH), new THREE.MeshBasicMaterial({ map:idleTex(false), toneMapped:false })); screen.position.z = .024; screen.userData.act = 'tv:' + k; grp.add(screen);
   /* each TV wears its team's crest on a white disc once the image loads */
   new THREE.TextureLoader().load(v.crest, t => {
     t.colorSpace = THREE.SRGBColorSpace;
     const disc = new THREE.Mesh(new THREE.CircleGeometry(.17, 48), new THREE.MeshBasicMaterial({ color:'#d9d9d9', toneMapped:false })); disc.position.set(-TVW * .3, 0, .0255);
     const crest = new THREE.Mesh(v.fit < 1 ? new THREE.PlaneGeometry(.34 * v.fit, .34 * v.fit) : new THREE.CircleGeometry(.17, 48), new THREE.MeshBasicMaterial({ map:t, toneMapped:false, color:new THREE.Color(.85, .85, .85) })); crest.position.set(-TVW * .3, 0, .026);
-    disc.userData.act = crest.userData.act = 'soccer'; grp.add(disc, crest);
+    disc.userData.act = crest.userData.act = 'tv:' + k; grp.add(disc, crest);
     screen.material.map = idleTex(true); screen.material.needsUpdate = true;
   });
-  grp.traverse(o => { if (o.isMesh) o.userData.act = 'soccer'; });
+  grp.traverse(o => { if (o.isMesh) o.userData.act = 'tv:' + k; });
+  T.button = document.querySelectorAll('.wallPlay')[k];
+  T.button.onclick = () => soccerKey('watch' + k);
   T.grp = grp; return T;
 });
 const tvGlow = new THREE.PointLight('#9fc0ff', 0, 2.2, 2); scene.add(tvGlow);
@@ -2015,50 +2020,46 @@ COLLIDERS_LATE.push({ x:TVS[0].x + .2, z:TVS[0].z, r:.12 });
 /* soccer mode: the camera walks up to the wall; the album keeps turning; Watch puts the video on the TV */
 const soccerCam = { p:new THREE.Vector3(), l:new THREE.Vector3() };
 const sUI = document.getElementById('soccerUI'), tvWrap = document.getElementById('tvWrap'), tvFrame = document.getElementById('tvFrame');
-let soccerView = 'album', musicWas = false;
+let musicWas = false;
 function setSoccerView(v){
-  soccerView = v;
+  for (const T of TVS) T.button.hidden = true;
   if (v === 'tv'){ const T = TVS[Math.max(0, playing)], d = Math.max(1.3, 1.15 * (4 / 3) / (innerWidth / innerHeight)); soccerCam.p.set(T.x + d, T.y - .05, T.z); soccerCam.l.set(T.x, T.y - .1, T.z); }
-  else { const back = Math.max(3.2, 2.6 * (4 / 3) / (innerWidth / innerHeight)); soccerCam.p.set(-RW / 2 + back, 1.78, -2.4); soccerCam.l.set(-RW / 2, 1.7, -2.4); }
+  else { const back = Math.max(2.28, 3.25 / camera.aspect); soccerCam.p.set(-RW / 2 + back, 1.78, -2.4); soccerCam.l.set(-RW / 2, 1.7, -2.4); }
 }
 function enterSoccer(){
   if (document.pointerLockElement) document.exitPointerLock();
   mode = 'soccer'; mark('soccer'); document.body.classList.add('soccer'); setSoccerView('album'); showPhoto(album.i, true);
-  sUI.hidden = false; document.getElementById('prompt').hidden = true; document.getElementById('sNext').focus();
+  sUI.hidden = false; document.getElementById('prompt').hidden = true; document.getElementById('sBack').focus({preventScroll:true});
 }
 function stopVideo(){
   if (!tvWrap.hidden){ tvWrap.hidden = true; tvFrame.src = 'about:blank'; tvGlow.intensity = 0; if (musicWas) Music.set(true); }
-  playing = -1; watchLabels();
+  playing = -1;
 }
 let playing = -1;
 const NO_EMBED = /claudeusercontent\.com$|claude\.ai$/.test(location.hostname);
-function watchLabels(){ VIDEOS.forEach((v, k) => { document.getElementById('sWatch' + k).textContent = (playing === k ? '■ Stop ' : '▶ ') + v.name + ' highlights' + (NO_EMBED ? ' ↗' : ''); }); }
-watchLabels();
 function soccerKey(a){
   if (a === 'prev') showPhoto(album.i - 1);
   else if (a === 'next') showPhoto(album.i + 1);
   else if (a === 'watch' || a === 'watch0' || a === 'watch1'){
     const k = a === 'watch' ? (playing >= 0 ? playing : 0) : +a.slice(-1);
-    /* Claude's artifact viewer blocks embedded players, so there the video opens on YouTube instead */
-    if (NO_EMBED){ window.open('https://youtu.be/' + VIDEOS[k].id, '_blank', 'noopener'); if (Music.on) Music.set(false); return; }
+    // The club reel is available on its YouTube page but cannot play in an iframe.
+    if (NO_EMBED || VIDEOS[k].external){
+      if (playing >= 0){ stopVideo(); setSoccerView('album'); }
+      window.open('https://www.youtube.com/watch?v=' + VIDEOS[k].id, '_blank', 'noopener');
+      return;
+    }
     if (playing === k){ stopVideo(); setSoccerView('album'); return; }
     if (tvWrap.hidden){ musicWas = Music.on; if (musicWas) Music.set(false); }
     playing = k; setSoccerView('tv'); tvWrap.style.opacity = 0;
     tvFrame.src = `https://www.youtube-nocookie.com/embed/${VIDEOS[k].id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
     document.getElementById('tvOpen').href = 'https://youtu.be/' + VIDEOS[k].id;
-    tvWrap.hidden = false; tvGlow.position.set(TVS[k].x + .3, TVS[k].y, TVS[k].z); tvGlow.intensity = .8; watchLabels();
+    tvWrap.hidden = false; tvGlow.position.set(TVS[k].x + .3, TVS[k].y, TVS[k].z); tvGlow.intensity = .8; document.getElementById('sBack').focus({preventScroll:true});
   }
-  else if (a === 'story') openCard(CHAPTERS.soccer, 'soccer');
   else if (a === 'back'){
     if (!tvWrap.hidden){ stopVideo(); setSoccerView('album'); return; }
     sUI.hidden = true; mode = 'walk'; document.body.classList.remove('soccer'); for (const k in keys) keys[k] = false;
   }
 }
-document.getElementById('sPrev').onclick = () => soccerKey('prev');
-document.getElementById('sNext').onclick = () => soccerKey('next');
-document.getElementById('sWatch0').onclick = () => soccerKey('watch0');
-document.getElementById('sWatch1').onclick = () => soccerKey('watch1');
-document.getElementById('sStory').onclick = () => soccerKey('story');
 document.getElementById('sBack').onclick = () => soccerKey('back');
 const _c = new THREE.Vector3();
 function soccerTick(dt){
@@ -2066,14 +2067,29 @@ function soccerTick(dt){
   album.t += dt;
   if (album.t > (mode === 'soccer' ? 6 : album.hold) && albumTex.some(Boolean)) showPhoto(album.i + 1);
   if (album.fade < 1){ album.fade = Math.min(1, album.fade + dt * 1.2); albumPlanes[album.front].material.opacity = album.fade; if (album.fade === 1) albumPlanes[album.front ^ 1].visible = false; }
-  /* the video sits exactly over the TV's screen once the camera has arrived */
-  if (!tvWrap.hidden){
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]){
-      const T = TVS[Math.max(0, playing)]; _c.set(sx * T.w / 2, sy * T.h / 2, .025); T.grp.localToWorld(_c); _c.project(camera);
-      const px = (_c.x + 1) / 2 * innerWidth, py = (1 - _c.y) / 2 * innerHeight; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+}
+// Project the same screen corners for each interactive button and its video.
+function placeOnTV(T, element){
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const sx of [-1,1]) for (const sy of [-1,1]){
+    _c.set(sx*T.w/2, sy*T.h/2, .025);
+    T.grp.localToWorld(_c).project(camera);
+    const x = (_c.x+1)*innerWidth/2, y = (1-_c.y)*innerHeight/2;
+    left=Math.min(left,x); right=Math.max(right,x);
+    top=Math.min(top,y); bottom=Math.max(bottom,y);
+  }
+  Object.assign(element.style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'});
+}
+function updateWall(dt){
+  if (mode !== 'soccer') return;
+  if (playing < 0){
+    if (camera.position.distanceTo(soccerCam.p) > .45) return;
+    for (const T of TVS){
+      placeOnTV(T,T.button);
+      T.button.hidden=false;
     }
-    Object.assign(tvWrap.style, { left:x0 + 'px', top:y0 + 'px', width:(x1 - x0) + 'px', height:(y1 - y0) + 'px' });
+  } else {
+    placeOnTV(TVS[playing],tvWrap);
     const settled = camera.position.distanceTo(soccerCam.p) < .05;
     tvWrap.style.opacity = Math.min(1, (+tvWrap.style.opacity || 0) + (settled ? dt * 3 : 0));
   }
@@ -3299,6 +3315,7 @@ function frame(now){
     camera.position.y += Math.sin(2*stepAngle)*dogChar.w.walk*(pov?.012:.006);
   }
   camera.lookAt(camLook);
+  if (mode === 'soccer'){ camera.updateMatrixWorld(); updateWall(dt); }
 
   /* smoke from the cigarette */
   puffT += dt;
@@ -3321,5 +3338,6 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => onRes
 addEventListener('resize', onResize);
 function onResize(){
   camera.aspect = innerWidth / innerHeight; if (camera.view && camera.view.enabled) camera.setViewOffset(innerWidth, innerHeight, viewShift, 0, innerWidth, innerHeight); camera.updateProjectionMatrix();
+  if (mode === 'soccer') setSoccerView(playing < 0 ? 'album' : 'tv');
   renderer.setSize(innerWidth, innerHeight); if (composer) composer.setSize(innerWidth, innerHeight);
 }

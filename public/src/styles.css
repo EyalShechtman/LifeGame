@@ -16,14 +16,6 @@ kbd{display:inline-block;min-width:20px;padding:1px 7px;border-radius:5px;backgr
 #chips{right:calc(22px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));text-align:right}
 #chips b{display:block;font:800 48px/1 var(--display);color:var(--green);letter-spacing:-.04em;text-shadow:0 2px 14px rgba(0,0,0,.65);font-variant-numeric:tabular-nums}
 #chips span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-shadow:0 1px 6px rgba(0,0,0,.7)}
-#soccerUI{left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(680px,calc(100vw - 32px));box-sizing:border-box;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;pointer-events:auto;display:flex;flex-direction:column;gap:12px}
-#soccerUI .row{display:flex;align-items:center;gap:12px}
-#soccerUI .cap{flex:1;display:flex;flex-direction:column;gap:2px;text-align:center;min-height:44px;justify-content:center}
-#soccerUI .cap small{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--gold)}
-#soccerUI .cap span{font-size:16px;font-weight:500;line-height:1.35}
-#soccerUI .arrow{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--gold);font:600 22px var(--body);cursor:pointer;flex:none}
-#soccerUI .acts{justify-content:center;flex-wrap:wrap}
-#soccerUI .btn.ghost{background:transparent;color:var(--ink);border:2px solid rgba(255,255,255,.35)}
 body.soccer #keys,body.soccer #map,body.soccer #help,body.soccer #prompt,body.station #keys,body.station #map,body.station #help,body.station #prompt{display:none!important}
 #jam{position:fixed;z-index:6;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));box-sizing:border-box;padding:7px 8px 7px 16px;background:var(--panel);border:1px solid var(--line);border-radius:999px;user-select:none;-webkit-user-select:none}
 #jam[hidden]{display:none}
@@ -99,14 +91,12 @@ body.jam canvas{touch-action:none}
   #tbtns{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
   #tbtns button{width:56px;height:56px}
   #prompt{bottom:calc(22px + env(safe-area-inset-bottom,0px));font-size:15px;padding:8px 14px}
-  #stUI,#soccerUI{left:auto;right:calc(10px + env(safe-area-inset-right,0px));top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100vh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:min(360px,44vw);padding:12px 14px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
-  #stUI[hidden],#soccerUI[hidden]{display:none!important}
+  #stUI{left:auto;right:calc(10px + env(safe-area-inset-right,0px));top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100vh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:min(360px,44vw);padding:12px 14px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
+  #stUI[hidden]{display:none!important}
   #jam{bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:8px;padding:4px 5px 4px 12px}#jamWho{display:none}#jamHint{font-size:11px}#jam .pBtns button{padding:4px 9px;font-size:11px}
   body.side #chips,body.side #musicBtn,body.side #map,body.side #help,body.side #tbtns,body.side #touch{display:none!important}
   .acts{gap:8px}
   .btn{min-height:40px;padding:8px 14px;font-size:13px}
-  #soccerUI .row{gap:8px}#soccerUI .cap span{font-size:13px}#soccerUI .arrow{width:40px;height:40px}
-  #soccerUI .acts{flex-direction:column;align-items:stretch}
   #card{padding:22px 26px 18px 46px;border-width:4px;max-height:calc(100vh - 20px)}
   #modal{padding:10px}
   #card h2{font-size:34px;margin:4px 0 8px}#card p{font-size:15px}#card .idx{font-size:20px;left:10px;top:8px}
@@ -200,7 +190,7 @@ body.soccer #coach,body.station #coach,body.side #coach,body.soccer #coachArrow,
   .cbBtn{height:30px;min-width:30px;padding:0 7px}.cbBtn svg{width:14px;height:14px}
   #cbRec{padding:0 10px;font-size:11px}
   #help{max-width:min(240px,30vw)}
-  #stUI,#soccerUI{top:calc(52px + env(safe-area-inset-top,0px));transform:none;max-height:calc(100vh - 62px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  #stUI{top:calc(52px + env(safe-area-inset-top,0px));transform:none;max-height:calc(100vh - 62px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
   #chips{top:calc(10px + env(safe-area-inset-top,0px))}
 
   #reader,#modal{padding-top:calc(48px + env(safe-area-inset-top,0px));box-sizing:border-box}
@@ -440,8 +430,14 @@ body:has(#title:not([hidden])) :is(.hud,#contactBar,#musicBtn,#touch){display:no
   #stories .source{margin-top:6px}
   #stories small{font-size:13px}
 }
-#closeSeattle{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:51;background:#101215cf;border:1px solid #fff4;color:#fff;padding:12px 18px;font:500 15px var(--body);border-radius:7px;cursor:pointer}
+#sBack,#closeSeattle{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:51;background:#101215cf;border:1px solid #fff4;color:#fff;padding:12px 18px;font:500 15px var(--body);border-radius:7px;cursor:pointer}
 body.skyline :is(.hud,#contactBar,#touch,#tbtns,#musicBtn,#chips,#toast){display:none!important}
 @media(pointer:coarse) and (min-height:501px){#map{left:auto;right:24px;top:146px;width:92px;height:92px}}
 #title .alternatives{gap:8px 19px}
 #title .alternatives button:disabled{opacity:.6;cursor:wait}
+
+body.soccer :is(#contactBar,#musicBtn,#chips,#toast,#hoverTag){display:none!important}
+#soccerUI{inset:0;pointer-events:none}
+#soccerUI button{pointer-events:auto}
+.wallPlay{position:fixed;background:transparent;border:0;padding:0;cursor:pointer;border-radius:3px}
+.wallPlay:hover,.wallPlay:focus-visible{outline:2px solid var(--gold);box-shadow:0 0 20px #efc47844}
