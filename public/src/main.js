@@ -8,8 +8,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=15';
-import { openStories, closeStories, storiesOpen } from './stories.js?v=15';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=21';
+import { openStories, closeStories, storiesOpen } from './stories.js?v=21';
 import { Chess } from './chess-engine.js';
 
 /* the room's canvas textures (name tags, signs, book spines) are drawn once at load, so wait for the web fonts first (capped so a slow font never blocks the room) */
@@ -35,7 +35,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.8;
+renderer.toneMappingExposure = .87;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -49,7 +49,7 @@ let composer = null;
 if (!LITE){
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.3, 0.5, 0.92));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), .16, .38, 1.18));
   composer.addPass(new OutputPass());
 }
 
@@ -131,7 +131,7 @@ const floorTex = canvasTex(1024, 1024, (g, w, h) => {
     g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x0, 0, 1.5, h);
   }
 }, [4, 4]);
-add(new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), std({ map:floorTex, roughness:.32, metalness:0, envMapIntensity:.45 })), 0, 0, 0, false).rotation.x = -Math.PI / 2;
+add(new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), std({ map:floorTex, bumpMap:LITE ? null : floorTex, bumpScale:.009, roughness:.42, metalness:0, envMapIntensity:.45 })), 0, 0, 0, false).rotation.x = -Math.PI / 2;
 
 /* walls: claret silk damask above walnut raised-panel wainscoting */
 const damaskTex = canvasTex(256, 320, (g, w, h) => {
@@ -168,7 +168,7 @@ function wall(w, at){
   const pan = wainTex.clone(); pan.needsUpdate = true; pan.wrapS = pan.wrapT = THREE.RepeatWrapping; pan.repeat.set(Math.round(w / .58), 1);
   const g = new THREE.Group();
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, RH), std({ map:paper, roughness:.62, metalness:.05, envMapIntensity:.4 })); p.position.y = RH / 2; p.receiveShadow = true; g.add(p);
-  const wn = new THREE.Mesh(new THREE.BoxGeometry(w, WAIN_H, .04), [0,0,0,0, std({ map:pan, roughness:.38, envMapIntensity:.55 }), 0].map(m => m || woodDkM)); wn.position.set(0, WAIN_H / 2, .02); wn.receiveShadow = true; g.add(wn);
+  const wn = new THREE.Mesh(new THREE.BoxGeometry(w, WAIN_H, .04), [0,0,0,0, std({ map:pan, bumpMap:LITE ? null : pan, bumpScale:.006, roughness:.43, envMapIntensity:.55 }), 0].map(m => m || woodDkM)); wn.position.set(0, WAIN_H / 2, .02); wn.receiveShadow = true; g.add(wn);
   g.applyMatrix4(at); scene.add(g);
   /* mouldings, in wall space */
   K.wood.at = at; K.gilt.at = at;
@@ -248,24 +248,60 @@ const feltMarks = canvasTex(1024, 640, (g, w, h) => {
 const table = new THREE.Group(); scene.add(table);
 function oval(rx, rz, y, hgt, mat, seg = 96){ const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, hgt, seg), mat); m.scale.set(rx, 1, rz); m.position.y = y; m.castShadow = true; m.receiveShadow = true; table.add(m); return m; }
 oval(TRX + .02, TRZ + .02, TABLE_Y - .07, .1, std({ color:'#3b1f10', roughness:.35, metalness:.1 }));
-oval(TRX - .04, TRZ - .04, TABLE_Y - .002, .03, std({ map:feltTex, roughness:1, envMapIntensity:.1 }));
+oval(TRX - .04, TRZ - .04, TABLE_Y - .002, .03, std({ map:feltTex, bumpMap:LITE ? null : feltTex, bumpScale:.0025, roughness:.94, envMapIntensity:.1 }));
 const marks = new THREE.Mesh(new THREE.PlaneGeometry(2 * (TRX - .1), 2 * (TRZ - .1)), new THREE.MeshStandardMaterial({ map:feltMarks, transparent:true, roughness:1, depthWrite:false }));
 marks.rotation.x = -Math.PI / 2; marks.position.y = TABLE_Y + .015; table.add(marks);
-const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .07, 18, 128), std({ color:'#24130b', roughness:.3, metalness:.05, envMapIntensity:.6 }));
+// Fine pores break up the reflection along the padded rail.
+const grain = canvasTex(512, 128, (g,w,h) => {
+  const data = g.createImageData(w,h);
+  for (let i=0; i<data.data.length; i+=4){
+    data.data[i]=data.data[i+1]=data.data[i+2]=90+Math.random()*88;
+    data.data[i+3]=255;
+  }
+  g.putImageData(data,0,0);
+}, [10,1]);
+grain.colorSpace = THREE.NoColorSpace;
+const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .07, 18, 128), std({ color:'#361c13', bumpMap:LITE ? null : grain, bumpScale:.0016, roughness:.43, metalness:.05, envMapIntensity:.6 }));
 rim.rotation.x = Math.PI / 2; rim.scale.set(TRX, TRZ, 1); rim.position.y = TABLE_Y + .01; rim.castShadow = true; table.add(rim);
+const trim = new THREE.Mesh(new THREE.TorusGeometry(1,.006,8,128), gildM);
+trim.rotation.x = Math.PI/2;
+trim.scale.set(TRX+.029,TRZ+.018,1);
+trim.position.y = TABLE_Y-.043;
+table.add(trim);
 const ped = new THREE.Mesh(new THREE.CylinderGeometry(.14, .22, TABLE_Y - .12, 24), std({ color:'#2a1609', roughness:.4 })); ped.position.y = (TABLE_Y - .12) / 2; ped.castShadow = true; table.add(ped);
 const base = new THREE.Mesh(new THREE.CylinderGeometry(.5, .55, .05, 32), std({ color:'#1d0f06', roughness:.4 })); base.scale.z = .7; base.position.y = .025; table.add(base);
 
 /* chips + cards */
 const chipCols = ['#b8323c', '#16110d', '#2f5d8a', '#e9e1cf'];
-const chipEdge = canvasTex(256, 32, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.0)'; for (let x = 0; x < w; x += 32){ g.fillStyle = '#ffffff'; g.fillRect(x, 0, 12, h); g.fillStyle = 'rgba(0,0,0,0)'; } });
+// One shared mesh for all the stacks. Edge inlays continue onto each face.
+const chipMaterials = chipCols.map(color => std({color, roughness:.54}));
+const chipInsert = std({color:'#f5e5bb',roughness:.56});
+const stackHeights = [6,9,8,5];
+const totalChips = stackHeights.reduce((sum,n) => sum+n,0);
+const stack = new THREE.InstancedMesh(new THREE.CylinderGeometry(.03,.03,.009,40), std({roughness:.5}), totalChips);
+const inserts = new THREE.InstancedMesh(new THREE.BoxGeometry(.009,.0092,.012), chipInsert, totalChips*8);
+const stamp = new THREE.Object3D();
+let chipCount = 0;
 [[-.18, .2], [0, .26], [.2, .18], [.05, -.05]].forEach(([x, z], s) => {
-  const n = 4 + Math.floor(rnd(0, 6));
+  const n = stackHeights[s];
   for (let i = 0; i < n; i++){
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .009, 28), std({ color:chipCols[(s + i) % 4], roughness:.45 }));
-    c.position.set(x + rnd(-.003,.003), TABLE_Y + .02 + i * .0095, z + rnd(-.003,.003)); c.castShadow = true; table.add(c);
+    const cx=x+rnd(-.001,.001), cz=z+rnd(-.001,.001), y=TABLE_Y+.019+i*.0093;
+    stamp.position.set(cx,y,cz); stamp.rotation.y=0; stamp.updateMatrix();
+    stack.setMatrixAt(chipCount,stamp.matrix);
+    stack.setColorAt(chipCount,chipMaterials[s].color);
+    const spin = rnd(0,Math.PI);
+    for (let j=0;j<8;j++){
+      const a=spin+j*Math.PI/4;
+      stamp.rotation.y=a;
+      stamp.position.set(cx+.024*Math.sin(a),y,cz+.024*Math.cos(a));
+      stamp.updateMatrix();
+      inserts.setMatrixAt(chipCount*8+j,stamp.matrix);
+    }
+    chipCount++;
   }
 });
+stack.castShadow=true;
+table.add(stack,inserts);
 function cardFace(label, sub, red){
   return canvasTex(256, 360, (g, w, h) => {
     g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h);
@@ -284,16 +320,16 @@ board.forEach((t, i) => {
 });
 
 /* lamp over the table */
-const lampY = 1.95;
+const lampY = 2.65;
 /* the shade, cord, bulb and light cone are gone: just the light on the felt */
-const spot = new THREE.SpotLight('#ffd2a0', 52, 7, .8, .55, 1.4);
-spot.position.set(0, lampY - .05, 0); spot.target.position.set(0, 0, 0);
-spot.castShadow = true; spot.shadow.mapSize.setScalar(LITE ? 1024 : 2048); spot.shadow.bias = -.0004; spot.shadow.radius = 4; spot.shadow.camera.near = .2; spot.shadow.camera.far = 6;
+const spot = new THREE.SpotLight('#ffdfb8', 22, 6, .82, .6, 1.85);
+spot.position.set(-.27, lampY - .05, .2); spot.target.position.set(0, 0, 0);
+spot.castShadow = true; spot.shadow.mapSize.setScalar(LITE ? 1024 : 2048); spot.shadow.normalBias = .002; spot.shadow.bias = -.00015; spot.shadow.radius = 4; spot.shadow.camera.near = .2; spot.shadow.camera.far = 6;
 scene.add(spot, spot.target);
 
 
-scene.add(new THREE.HemisphereLight('#7a5a68', '#1c0f0a', .72));
-const fill = new THREE.PointLight('#ff9a6a', 9, 10, 1.6); fill.position.set(0, 2.6, 3.6); scene.add(fill);
+scene.add(new THREE.HemisphereLight('#adc8eb', '#63382b', .54));
+const fill = new THREE.PointLight('#ffbf91', 5, 10, 1.6); fill.position.set(0, 2.6, 3.6); scene.add(fill);
 
 /* ---------------- back wall: flag, neon, sconces, wanted poster ---------------- */
 /* (now: the flag in a gilt shadow box, brass candle sconces, the house portrait of the dog, a draped window) */
@@ -498,7 +534,7 @@ function seattleView(){
   const WX = 3.1, WY = 1.95, WW = 1.15, WH = 1.85;
   add(new THREE.Mesh(new THREE.PlaneGeometry(WW, WH), seattleView()), WX, WY, -RD / 2 + .015, false, false);
   /* golden light from the window: a soft warm spill across the floor */
-  const sunIn = new THREE.SpotLight('#ffb070', 9, 8, .7, .8, 1.3); sunIn.position.set(WX, WY + .4, -RD / 2 + .3); sunIn.target.position.set(WX - .9, 0, -RD / 2 + 3.2); scene.add(sunIn, sunIn.target);
+  const sunIn = new THREE.SpotLight('#a2caff', 20, 9, .83, .68, 1.4); sunIn.position.set(WX, WY + .4, -RD / 2 + .3); sunIn.target.position.set(WX - .9, 0, -RD / 2 + 3.2); scene.add(sunIn, sunIn.target);
   floorGlow(WX - .5, -RD / 2 + 1.6, 1.6, 2.2);
   K.wood.at = K.gilt.at = K.velvet.at = WALLS.back;
   ornateFrame(K.wood, WW + .16, WH + .16, WX, WY, .04, .08, .07);
@@ -1043,10 +1079,10 @@ seatRing.rotation.x = -Math.PI / 2; seatRing.position.set(SEAT.x, .01, SEAT.z + 
 
 /* ---------------- interactables ---------------- */
 const SPOTS = [
-  { id:'projects', pos:new THREE.Vector3(0, 0, -RD / 2 + .9), r:1.3, label:'look behind the flag' },
-  { id:'soccer', pos:new THREE.Vector3(-RW / 2 + .9, 0, -1.6), r:1.3, label:'relive the soccer years' },
-  { id:'piano', pos:new THREE.Vector3(PN.seat.x - .55, 0, PN.z), r:.8, label:'sit at the piano in the Music Corner', dot:'#8be08b' },
-  { id:'sit', pos:SEAT.clone().add(new THREE.Vector3(0, 0, .5)), r:.85, label:'take a seat and get dealt in' }
+  { id:'projects', pos:new THREE.Vector3(0, 0, -RD / 2 + .9), r:1.3, label:'see all projects' },
+  { id:'soccer', pos:new THREE.Vector3(-RW / 2 + .9, 0, -1.6), r:1.3, label:'see soccer photos' },
+  { id:'piano', pos:new THREE.Vector3(PN.seat.x - .55, 0, PN.z), r:.8, label:'play the piano', dot:'#8be08b' },
+  { id:'sit', pos:SEAT.clone().add(new THREE.Vector3(0, 0, .5)), r:.85, label:'join the table' }
 ];
 const COLLIDERS = []; COLLIDERS.push(...ENV_COLLIDERS);
 const COLLIDERS_LATE = COLLIDERS;
@@ -1058,11 +1094,22 @@ chairBox(SEAT.x, SEAT.z, 0);
 /* ---------------- blob shadow + labels ---------------- */
 const blobTex = canvasTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
 function blob(size){ const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map:blobTex, transparent:true, depthWrite:false })); m.rotation.x = -Math.PI / 2; m.position.y = .006; return m; }
+const nameTags = [];
+// Broad occlusion where the furniture blocks indirect light.
+function contact(x,z,w,d,y=.007){
+  const patch=blob(1);
+  patch.scale.set(w,d,1);
+  patch.position.set(x,y,z);
+  scene.add(patch);
+}
+contact(0,0,3.1,2.05);
+contact(-4.38,2.1,1.8,4);
+contact(SEAT.x,SEAT.z,.95,.85);
 function label(text){
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, depthWrite:false, transparent:true, toneMapped:false, fog:false }));
-  s.scale.set(.8, .2, 1);
+  s.scale.set(.72, .18, 1); nameTags.push(s);
   s.userData.draw = (hot) => { g.clearRect(0, 0, 512, 128); g.font = '700 44px Inter, system-ui, sans-serif'; const tw = g.measureText(text).width + 40; g.fillStyle = '#000'; g.beginPath(); g.roundRect(256 - tw/2, 20, tw, 70, 10); g.fill(); g.strokeStyle = hot ? '#fff' : 'rgba(255,255,255,.35)'; g.lineWidth = 5; g.stroke(); g.fillStyle = hot ? '#ffd75a' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 57); g.fillStyle = hot ? '#ffd75a' : 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(240, 92); g.lineTo(272, 92); g.lineTo(256, 112); g.fill(); tex.needsUpdate = true; };
   s.userData.draw(false);
   return s;
@@ -1139,6 +1186,7 @@ function dressJacket(mat, hex, pantsHex){
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012, .011, .012) * clamp(L / .4, .6, 2.5), smoothstep(2.4, 2.6, vJacket)); }`);
   };
 }
+const collarFold = new THREE.TorusGeometry(.092,.017,10,32);
 function makeCharacter(look, cast, tint){
   const model = SkeletonUtils.clone(baseScene);
   model.scale.setScalar(charScale); model.position.copy(charOffset);
@@ -1151,6 +1199,15 @@ function makeCharacter(look, cast, tint){
   hm.castShadow = cast; hm.receiveShadow = true; hm.frustumCulled = false; meshes.push(hm);
   hm.position.copy(headShift); hm.scale.setScalar(HEAD_SCALE); body.add(hm); body.updateMatrixWorld(true);
   let hb = null; model.traverse(o => { if (o.isBone && /head$/i.test(o.name)) hb = o; }); hb.attach(hm);
+  // A rolled collar bridges the gap between the separately rigged head and jacket.
+  const collar = new THREE.Mesh(sph, std({color:look?.vest || '#3a3526',roughness:.86}));
+  collar.position.set(0,.653,0);
+  collar.scale.set(.104,.066,.097);
+  hm.add(collar);
+  const fold = new THREE.Mesh(collarFold, collar.material);
+  fold.position.set(0,.647,0);
+  fold.rotation.x = Math.PI/2;
+  hm.add(fold);
   model.traverse(o => { if (o.isBone && /(left|right)hand$/i.test(o.name)){ const right = /right/i.test(o.name); const pw = makePaw(right, tint ? look : null, cast); pw.scale.setScalar(1 / o.getWorldScale(new THREE.Vector3()).x); o.add(pw); pw.traverse(m => { if (m.isMesh) meshes.push(m); }); } });
   const g = new THREE.Group(); g.add(body); g.add(blob(.9));
   const mixer = new THREE.AnimationMixer(model), acts = {}, w = {};
@@ -1214,7 +1271,7 @@ function tickChar(c, dt){
   }
 }
 
-const dog = new THREE.Group(); dog.position.set(0, 0, 3.2); dog.rotation.y = Math.PI; scene.add(dog);
+const dog = new THREE.Group(); dog.position.set(0, 0, 2.78); dog.rotation.y = Math.PI; scene.add(dog);
 let dogChar = null, emberMark = null;
 const players = []; let dealer = null;
 const ember = new THREE.Mesh(new THREE.SphereGeometry(.012, 10, 8), new THREE.MeshBasicMaterial({ color:new THREE.Color(6, 1.8, .4), toneMapped:false }));
@@ -1233,7 +1290,7 @@ const loader = new GLTFLoader();
 const startBtn = document.getElementById('startBtn');
 const LOAD_TOTAL = 2079537 + 2280465; let loadGot = 0;
 const loadGlb = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); const rd = r.body.getReader(), parts = [];
-  const pump = () => rd.read().then(({ done, value }) => { if (done) return new Blob(parts).text(); parts.push(value); loadGot += value.length; startBtn.textContent = "Loading the room… " + Math.min(99, Math.round(loadGot / LOAD_TOTAL * 100)) + '%'; return pump(); });
+  const pump = () => rd.read().then(({ done, value }) => { if (done) return new Blob(parts).text(); parts.push(value); loadGot += value.length; startBtn.style.setProperty('--progress', Math.min(98, loadGot / LOAD_TOTAL * 100) + '%'); return pump(); });
   return pump(); })
 .then(b64 => { const bin = atob(b64.replace(/\s+/g, '')); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); return new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej)); });
 Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.glb.b64.txt')])
@@ -1277,17 +1334,17 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
     g.setAttribute('jacket', new THREE.BufferAttribute(jk, 1)); }
   /* line the new head up with the old one: same crown, same centre */
   let hsrc = null; headGltf.scene.traverse(o => { if (o.isMesh) hsrc = o; });
-  headGeo = hsrc.geometry; headGeo.computeVertexNormals(); headMat = hsrc.material; headMat.map.colorSpace = THREE.SRGBColorSpace; headMat.map.anisotropy = 8; headMat.roughness = .78; headMat.metalness = 0; headMat.envMapIntensity = .35;
+  headGeo = toCreasedNormals(hsrc.geometry, Math.PI / 2.3); headMat = hsrc.material; headMat.map.colorSpace = THREE.SRGBColorSpace; headMat.map.anisotropy = 8; headMat.color.setScalar(.78); headMat.roughness = .86; headMat.metalness = 0; headMat.envMapIntensity = .35;
   headGeo.computeBoundingBox(); const nb = headGeo.boundingBox;
   headShift.set((headBox.min.x + headBox.max.x) / 2 - (nb.min.x + nb.max.x) / 2 * HEAD_SCALE, headBox.max.y - nb.max.y * HEAD_SCALE, (headBox.min.z + headBox.max.z) / 2 - (nb.min.z + nb.max.z) / 2 * HEAD_SCALE);
   const d = makeCharacter(DOG_LOOK, true); dogChar = d.userData.char; dog.add(d);
   emberMark = new THREE.Object3D(); emberMark.position.copy(EMBER_AT); dogChar.head.add(emberMark);
-  /* 8 places round the table: the dog at the near end, the dealer straight across, six players between */
+  /* The dog, the dealer and seven guests. */
   const SLOTS = 9, DEALER_SLOT = 3, slotAngle = k => Math.PI / 2 + (k + 1) * (2 * Math.PI / SLOTS);
   const seatAt = k => {
     const a = slotAngle(k), x = Math.cos(a) * (TRX + .38), z = Math.sin(a) * (TRZ + .38);
     const ch = chair.clone(); ch.traverse(o => { if (o.isMesh) o.userData.act = null; });
-    ch.position.set(x, 0, z); ch.rotation.y = Math.atan2(-x, -z) + Math.PI; scene.add(ch); chairBox(x, z, ch.rotation.y);
+    ch.position.set(x, 0, z); ch.rotation.y = Math.atan2(-x, -z) + Math.PI; scene.add(ch); chairBox(x, z, ch.rotation.y); contact(x,z,.95,.85);
     return { x, z };
   };
   { const { x, z } = seatAt(DEALER_SLOT);
@@ -1305,30 +1362,31 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
   PLAYERS.forEach((p, i) => {
     const a = slotAngle(PLAYER_SLOTS[i] ?? 0);
     const x = Math.cos(a) * (TRX + .38), z = Math.sin(a) * (TRZ + .38);
-    const c = makeCharacter(p.look, false, true), pc = c.userData.char;
+    const c = makeCharacter(p.look, !LITE, true), pc = c.userData.char;
     c.position.set(x, 0, z); c.rotation.y = Math.atan2(-x, -z); scene.add(c);
     pose(pc, { sitidle:1 }); pc.w.idle = 0; pc.w.sitidle = 1; pc.acts.sitidle.time = Math.random() * clips.sitidle.duration;
     pc.acts.sitidle.timeScale = .85 + Math.random() * .3;
     const ch = chair.clone(); ch.traverse(o => { if (o.isMesh) o.userData.act = null; });
-    ch.position.set(x, 0, z); ch.rotation.y = c.rotation.y + Math.PI; scene.add(ch); chairBox(x, z, ch.rotation.y);
+    ch.position.set(x, 0, z); ch.rotation.y = c.rotation.y + Math.PI; scene.add(ch); chairBox(x, z, ch.rotation.y); contact(x,z,.95,.85);
     const lb = label(p.name); lb.position.set(x, 1.2 + (i % 2) * .16, z); scene.add(lb); // staggered so neighbours' labels don't overlap
     pc.meshes.forEach(m => m.userData.act = 'player:' + i);
     players.push({ ...p, group:c, label:lb, base:c.rotation.y, idx:i });
   });
   READY.forEach(f => f());
-  startBtn.disabled = false; startBtn.textContent = 'Enter the card room';
+  startBtn.disabled = document.getElementById('wander').disabled = false;
+  startBtn.textContent = 'Join the table';
 }).catch(e => { console.error(e); startBtn.textContent = 'The dog model did not load. Reload the page.'; });
 
 /* ---------------- input ---------------- */
 const keys = {};
-let yaw = 0, pitch = .08, pov = false, mode = 'title'; // title | walk | seated | modal
+let yaw = 0, pitch = .19, pov = false, mode = 'title'; // title | walk | seated | modal
 let dragging = false, stickVec = { x:0, y:0 };
 addEventListener('keydown', e => {
   if (portraitGate.matches || storiesOpen()) return;   /* the phone's stories home, or the stories viewer, owns the keys */
   const k = e.key.toLowerCase();
   if (mode === 'sheet' || ((k === 'enter' || k === ' ') && e.target.closest && e.target.closest('#contactBar'))) return;
-  /* the title: any key deals you in, except Tab and keys meant for another focused button or link (Work & projects, the stories) */
-  if (mode === 'title'){ const f = document.activeElement; if (k === 'tab' || (f && f !== startBtn && f.closest && f.closest('a,button'))) return; if (!startBtn.disabled) start(); return; }
+  /* Preserve native keyboard activation on links and secondary actions. */
+  if (mode === 'title'){ const f = document.activeElement; if (k === 'tab' || (f && f !== startBtn && f.closest && f.closest('a,button'))) return; if (k === 'enter' || k === ' ') start(); else if (['w','a','s','d'].includes(k)) start(false); return; }
   if (mode === 'station'){ if (k === 'm') Music.toggle(); else if (station) station.key(k, e); if (k !== 'tab') e.preventDefault(); return; }
   if (mode === 'seated' && seatKey(k, e)) return;
   if (k === 'escape'){ if (mode === 'modal') closeCard(); else if (mode === 'seated') standUp(); else if (mode === 'soccer') soccerKey('back'); return; }
@@ -1626,8 +1684,16 @@ tour.addEventListener('click', e => { if (e.target === tour || e.target.closest(
 tour.addEventListener('keydown', e => e.stopPropagation());
 tour.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => tourStep(+b.closest('[data-step]').dataset.step + 1)));
 addEventListener('keydown', e => { if (modeBeforeSheet !== null && e.key === 'Escape') closeSheets(); }, true);
-/* entering the room: walking at once, with the step-by-step guide on a first visit; the tour waits behind "?" and the music behind M */
-function start(){ phoneLandscape(); document.getElementById('title').hidden = true; mode = 'walk'; document.getElementById('tbtns').hidden = false; coachStart(); }
+/* The direct route follows the same walk and sit animation as choosing the chair. */
+document.getElementById('wander').addEventListener('click', () => start(false));
+function start(takeSeat = true){
+  if (mode !== 'title' || startBtn.disabled) return;
+  phoneLandscape(); document.getElementById('title').hidden = true; mode = 'walk'; document.getElementById('tbtns').hidden = false;
+  camPos.set(.66,1.24,4.1); camLook.set(0,.7,.35);
+  coachStart();
+  if (takeSeat) sitDown();
+  requestAnimationFrame(frame);
+}
 
 /* ---------------- first-hand guide: a step-by-step coach with a 3D marker and an edge arrow ---------------- */
 const coachEl = document.getElementById('coach'), coachArrow = document.getElementById('coachArrow');
@@ -1635,13 +1701,10 @@ const EXPLORE = ['chess', 'library', 'bar', 'soccer'];
 const spotPos = id => { const s = SPOTS.find(o => o.id === id); return s && s.pos; };
 const nearestUnfound = () => { let best = null, bd = 1e9; for (const id of EXPLORE){ const p = spotPos(id); if (!p || found.has(id)) continue; const d = Math.hypot(p.x - dog.position.x, p.z - dog.position.z); if (d < bd){ bd = d; best = p; } } return best; };
 const COACH = [
-  { title:'Walk around', text:() => COARSE ? 'Put your left thumb down on the left half of the screen and drag to walk. Push far to run.' : 'Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk. Hold <kbd>Shift</kbd> to run.', done:c => c.moved > 1.6 || c.seen.size > 0 },
-  { title:'Look around', text:() => COARSE ? 'Drag with your right thumb to turn the camera.' : 'Move the mouse to turn. Click the room once to lock the mouse; <kbd>Esc</kbd> lets it go.', done:c => c.turned > 1.3 || c.seen.size > 0 },
-  { title:'Take the empty chair', text:() => 'Follow the gold marker to the poker table. Stand on the glowing ring and ' + (COARSE ? 'tap <kbd>E</kbd>.' : 'press <kbd>E</kbd>.'), target:() => SEAT, done:c => c.seen.has('sat') || mode === 'sitting' || mode === 'seated' },
-  { title:'Ask a player', text:() => 'Every player is a project I built. ' + (COARSE ? 'Tap one to see their stories.' : 'Click one to see their stories, or press <kbd>→</kbd>.'), done:c => [...c.seen].some(f => f.startsWith('p-')) },
-  { title:'Explore the room', text:() => (mode === 'seated' ? (COARSE ? 'Tap Stand up when you’re done. ' : 'Press <kbd>Esc</kbd> or Stand up when you’re done. ') : '') + 'Then follow the marker: the chess table, the library, the bar and the soccer wall each earn a chip.', target:nearestUnfound, done:c => EXPLORE.some(id => c.seen.has(id)) }
+  { title:'Walk around', text:() => COARSE ? 'Drag left to walk and right to look. Tap the empty chair to sit.' : 'Walk with WASD and drag to look. Click the empty chair to join the game.', target:() => SEAT, done:c => c.seen.size > 0 },
+  { title:'Explore the room', text:() => 'Follow the marker to the nearest activity, or walk up to anything that interests you.', target:nearestUnfound, done:c => EXPLORE.some(id => c.seen.has(id)) }
 ];
-const coach = { seen:new Set(), step:-1, moved:0, turned:0, lastX:0, lastZ:0, lastYaw:0, shown:-1 };
+const coach = { seen:new Set(), step:-1, shown:-1 };
 const beacon = new THREE.Group();
 { const m = new THREE.MeshBasicMaterial({ color:new THREE.Color(2.6, 1.9, .55), toneMapped:false });
   const cone = new THREE.Mesh(new THREE.ConeGeometry(.11, .22, 4), m); cone.rotation.x = Math.PI; beacon.add(cone);
@@ -1652,36 +1715,31 @@ function coachStart(force){
   let saved = null; try { saved = localStorage.getItem('cr_coach'); } catch (_) {}
   if (!force && saved === 'done') return;
   coach.step = force ? 0 : Math.max(0, Math.min(COACH.length - 1, +saved || 0));
-  coach.moved = coach.turned = 0; coach.seen.clear(); coach.lastX = dog.position.x; coach.lastZ = dog.position.z; coach.lastYaw = yaw; coach.shown = -1;
+  coach.seen.clear(); coach.shown = -1;
   document.body.classList.add('coaching');
 }
 function coachEnd(skipped){
   coach.step = -1; coachEl.hidden = true; coachArrow.hidden = true; beacon.visible = false;
   document.body.classList.remove('coaching'); coachSave('done');
-  if (!skipped) toast('You know the ropes. Find all ' + TOTAL + ' chips.');
+  if (!skipped) toast('You can keep exploring. There are ' + TOTAL + ' chips.');
 }
 document.getElementById('coachSkip').addEventListener('click', () => coachEnd(true));
 function replayHelp(){ coachStart(true); openTour(); }
 document.getElementById('cbHelp').addEventListener('click', replayHelp);
-function coachTick(dt){
+function coachTick(){
   if (coach.step < 0) return;
-  const live = mode === 'walk' || mode === 'seated' || mode === 'sitting' || mode === 'standing' || mode === 'modal';
-  if (mode === 'walk'){
-    coach.moved += Math.hypot(dog.position.x - coach.lastX, dog.position.z - coach.lastZ);
-    let d = yaw - coach.lastYaw; coach.turned += Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
-  }
-  coach.lastX = dog.position.x; coach.lastZ = dog.position.z; coach.lastYaw = yaw;
+  const live = mode === 'walk';
   while (coach.step >= 0 && COACH[coach.step].done(coach)){
     coach.step++;
     if (coach.step >= COACH.length) return coachEnd(false);
     coachSave(coach.step);
   }
   const S = COACH[coach.step];
-  coachEl.hidden = !live || mode === 'modal';
+  coachEl.hidden = !live;
   const txt = S.text();
   if (coach.shown !== coach.step || coachEl.dataset.txt !== txt){
     const first = coach.shown !== coach.step; coach.shown = coach.step; coachEl.dataset.txt = txt;
-    document.getElementById('coachStep').textContent = 'FIRST HAND · ' + (coach.step + 1) + ' OF ' + COACH.length;
+    document.getElementById('coachStep').textContent = 'GUIDE · ' + (coach.step + 1) + ' OF ' + COACH.length;
     document.getElementById('coachTitle').textContent = S.title;
     document.getElementById('coachText').innerHTML = txt;
     document.getElementById('coachFill').style.width = (coach.step / COACH.length * 100) + '%';
@@ -1689,8 +1747,8 @@ function coachTick(dt){
   }
   /* the marker floats over the target; when it is off-screen an arrow on the edge points the way */
   const tgt = mode === 'walk' && S.target ? S.target() : null;
-  beacon.visible = !!tgt; coachArrow.hidden = true;
-  if (!tgt) return;
+  beacon.visible = live && !!tgt; coachArrow.hidden = true;
+  if (!live || !tgt) return;
   const t = clock.elapsedTime;
   beacon.position.set(tgt.x, 1.05 + Math.sin(t * 3) * .07, tgt.z); beacon.rotation.y = t * 1.6;
   const dx = tgt.x - dog.position.x, dz = tgt.z - dog.position.z;
@@ -1703,7 +1761,7 @@ function coachTick(dt){
   coachArrow.style.transform = `translate(${right ? W - 44 : 44}px,${H * .64}px) rotate(${right ? 0 : Math.PI}rad)`;
   coachArrow.hidden = false;
 }
-startBtn.addEventListener('click', start);
+startBtn.addEventListener('click', () => start());
 
 /* ---------------- interactions ---------------- */
 let nearSpot = null;
@@ -1739,13 +1797,32 @@ function openCard(c, id){
 function closeCard(){ modal.hidden = true; mode = modal.dataset.prev === 'seated' ? 'seated' : modal.dataset.prev === 'soccer' ? 'soccer' : 'walk'; for (const k in keys) keys[k] = false; }
 document.getElementById('cardClose').addEventListener('click', closeCard);
 
-/* seated: the players plus one button. A player, or "Deal me the highlights", opens the stories (stories.js) */
+/* The table offers a short route and individual projects. */
 const $id = id => document.getElementById(id);
+const tableTalk = $id('tableTalk');
+const topics = {
+  arkero:'Operations and sponsorships at football clubs',
+  chewy:'Data engineering and order routing',
+  hackathons:'BeamBell, Dress2Impress and OpenStylist',
+  pictur:'Photo editing for web and iPhone',
+  panenka:'A daily football quiz',
+  esec:'A student group at the University of Washington',
+  vid:'Searching video by scene'
+};
+let guestIndex = 0;
+function selectGuest(i){
+  guestIndex = (i + players.length) % players.length;
+  speaker = players[guestIndex];
+  $id('guest').textContent = speaker.rank + speaker.suit + '   ' + speaker.name;
+  $id('question').textContent = topics[speaker.id] || speaker.short;
+}
+$id('prevGuest').onclick = () => selectGuest(guestIndex-1);
+$id('nextGuest').onclick = () => selectGuest(guestIndex+1);
 const dealCta = $id('dealCta'), seatBack = $id('seatBack');
 const handLog = $id('handLog');
 let speaker = null;
 function sitDown(){
-  if (Math.hypot(dog.position.x - SEAT.x, dog.position.z - SEAT.z) > 2.4){ $id('help').textContent = 'Walk up to the empty chair first.'; return; }
+  if (Math.hypot(dog.position.x - SEAT.x, dog.position.z - SEAT.z) > 2.4){ toast('Walk up to the empty chair first.'); return; }
   if (document.pointerLockElement) document.exitPointerLock();
   mode = 'sitting'; mark('sat');
   seatRing.visible = false; for (const k in keys) keys[k] = false;
@@ -1753,25 +1830,27 @@ function sitDown(){
   const side = dog.position.x < SEAT.x ? -1 : 1, front = SEAT.clone().add(new THREE.Vector3(0, 0, -SIT_FWD));
   const path = dog.position.z > SEAT.z - .1 ? [new THREE.Vector3(SEAT.x + side * .46, 0, SEAT.z + .05), new THREE.Vector3(SEAT.x + side * .3, 0, front.z), front] : [front];
   anim = { kind:'sit', phase:'walk', path, t:0 };
-  $id('help').textContent = 'Pulling up a chair…';
+  toast('Pulling up a chair…');
 }
-function finishSit(){ mode = 'seated'; document.body.classList.add('seated'); handStart(); seatLobby(); }
+function finishSit(){ mode = 'seated'; document.body.classList.add('seated'); handStart(); handLog.hidden = false; seatLobby(); }
 function seatLobby(){
-  dealCta.hidden = false; seatBack.hidden = false;
+  tableTalk.hidden = false; seatBack.hidden = false;
   $id('seatBackLbl').textContent = 'Stand up';
-  speaker = null; players.forEach(p => p.label.userData.draw(false));
+  selectGuest(guestIndex);
 }
 /* the stories over the room: the room pauses behind them (mode 'modal'); each profile shown earns its player's chip,
    the end slide earns the contact chip, and the player whose story is up looks at the dog */
-function roomStories(i){
+$id('shortTour').addEventListener('click', () => roomStories(0,true));
+function roomStories(i, guided = false){
   if (mode !== 'seated' && mode !== 'walk') return;
   if (document.pointerLockElement) document.exitPointerLock();
   for (const k in keys) keys[k] = false;
   const prev = mode; modal.dataset.prev = prev; mode = 'modal';
-  dealCta.hidden = seatBack.hidden = true;
+  tableTalk.hidden = seatBack.hidden = true;
   let musicWas = null;
-  openStories({ start:i, from:'room',
-    onProfile:k => { const p = players[k]; if (!p) return; mark('p-' + p.id); if (prev === 'seated'){ speaker = p; players.forEach(q => q.label.userData.draw(q === p)); } },
+  openStories({ start:i, from:'room', guided, returnAfterProfile:prev === 'seated',
+    onRoom:() => { closeStories(); if (prev === 'seated') standUp(); },
+    onProfile:k => { const p = players[k]; if (!p) return; mark('p-' + p.id); if (prev === 'seated'){ guestIndex = (k+1) % players.length; } },
     onEnd:() => mark('contact'),
     onSound:on => { if (on && Music.on){ musicWas = true; Music.set(false); } else if (!on && musicWas){ musicWas = null; Music.set(true); } },
     onClose:() => { if (musicWas){ Music.set(true); musicWas = null; } mode = prev; for (const k in keys) keys[k] = false; if (prev === 'seated') seatLobby(); }
@@ -1780,16 +1859,16 @@ function roomStories(i){
 /* keys while seated; true when the key was used */
 function seatKey(k, e){
   if (k === 'escape'){ standUp(); return true; }
-  if (k === 'arrowleft' || k === 'arrowright'){ roomStories(k === 'arrowleft' ? PLAYERS.length - 1 : 0); e.preventDefault(); return true; }
+  if (k === 'enter' && !e.target.closest?.('button,a')){ roomStories(guestIndex); return true; }
+  if (k === 'arrowleft' || k === 'arrowright'){ selectGuest(guestIndex + (k === 'arrowleft' ? -1 : 1)); e.preventDefault(); return true; }
   return ['arrowup', 'arrowdown', 'w', 'a', 's', 'd'].includes(k);
 }
-dealCta.addEventListener('click', () => roomStories(0));
+dealCta.addEventListener('click', () => roomStories(guestIndex));
 seatBack.addEventListener('click', e => { e.currentTarget.blur(); standUp(); });
 for (const el of [dealCta, seatBack]) el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
 function standUp(){
   if (mode !== 'seated') return;
-  handStop(); dealCta.hidden = true; seatBack.hidden = true; document.body.classList.remove('seated'); speaker = null;
-  players.forEach(p => p.label.userData.draw(false));
+  handStop(); handLog.hidden = true; tableTalk.hidden = true; seatBack.hidden = true; document.body.classList.remove('seated'); speaker = null;
   mode = 'standing'; once(dogChar, 'standup', STAND_SPEED); anim = { kind:'stand', phase:'up', t:0 };
 }
 
@@ -1807,7 +1886,7 @@ function faceMat(c){
   faceCache.set(k, m); return m;
 }
 const cardGeo = new THREE.BoxGeometry(.075, .105, .0018), edgeM = std({ color:'#efe6d2' }), backM = std({ map:cardBack, roughness:.6 });
-const chipGeo = new THREE.CylinderGeometry(.022, .022, .007, 20), chipMs = chipCols.map(c => std({ color:c, roughness:.45 }));
+const chipGeo = new THREE.CylinderGeometry(.022, .022, .007, 20), chipMs = chipMaterials;
 const FACE_UP = -Math.PI / 2, FACE_DOWN = Math.PI / 2, CARD_Y = TABLE_Y + .02;
 const H = { on:false, gen:null, wait:0, tw:[], things:[], seats:[], board:[], pot:[], deck:[] };
 function tw(obj, to, { dur = .4, lift = .04, rx = null, done = null } = {}){
@@ -1927,7 +2006,7 @@ function followPath(path, dt){
 }
 function finishStand(){
   mode = 'walk'; seatRing.visible = true; yaw = 0; pitch = .08;
-  document.getElementById('help').textContent = 'Find out who Eyal is. Take the empty chair at the table, get a drink at the bar, pull a book from the library, or sit down for a game of chess.';
+
 }
 let anim = null;
 const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
@@ -1947,11 +2026,11 @@ function runAnim(dt){
 /* ---------------- soccer corner: the photo album and the highlights TV ---------------- */
 const SOCCER_PHOTOS = [
   { src:'assets/soccer/dribble.jpg', cap:'On the ball for Bellevue Athletic FC' },
-  { src:'assets/soccer/card.jpg', cap:'Thumbs up for the ref. He went to the pocket anyway.' },
-  { src:'assets/soccer/trophy.jpg', cap:'Trophy night. Bellevue 3, Guest 0.' },
+  { src:'assets/soccer/card.jpg', cap:'A yellow card during a Bellevue Athletic match' },
+  { src:'assets/soccer/trophy.jpg', cap:'After a 3–0 win for Bellevue' },
   { src:'assets/soccer/away.jpg', cap:'Number 12, away whites' },
-  { src:'assets/soccer/ecnl.jpg', cap:'ECNL: racing down the line' },
-  { src:'assets/soccer/tackle.jpg', cap:'Going to ground for it' },
+  { src:'assets/soccer/ecnl.jpg', cap:'Playing for Crossfire in the ECNL' },
+  { src:'assets/soccer/tackle.jpg', cap:'A sliding tackle' },
   { src:'assets/soccer/fifa.jpg', cap:'FIFA 20: #1,033 in the world, January (41 wins)' }
 ];
 const VIDEOS = [
@@ -2129,19 +2208,19 @@ const BAR = { stool:new THREE.Vector3(-3.56, 0, 2.1), face:-Math.PI / 2, lift:.2
 const BARTENDER_LOOK = { fur:'#6b4a2e', hat:'#101010', vest:'#ece6d8', shirt:'#fbfaf6', pants:'#121214' };
 const BEERS = {
   guinness:{ name:'Guinness', liquid:'#160b06', settle:'#7a5236', head:'#efe2c4', headH:.013,
-    pour:'One Guinness, poured properly: three quarters, let it settle, then top it off. This was Eyal’s favourite pint in England.',
+    pour:'One Guinness. I’ll let it settle before I top it up.',
     sips:[
       'That’s the one. Roasted barley, a creamy head from the nitrogen, and lighter than it looks.',
-      'People think stout is heavy. A pint of Guinness has fewer calories than most people guess.',
-      'Eyal says nothing he drank in England beat a good pint of Guinness. Take your time with it.',
+      'You can see the foam settling around the edge of the glass.',
+      'Eyal used to order this in England.',
       'Last sip. You can tell a good pour: the foam leaves rings down the glass, one for every sip.'
     ] },
   superbock:{ name:'Super Bock', liquid:'#d8961c', settle:'#f0c25a', head:'#fffaf0', headH:.008,
-    pour:'Super Bock, ice cold. Portugal’s lager, brewed in Porto since 1927. Eyal’s beer every time he was in Portugal.',
+    pour:'One Super Bock. It’s a Portuguese lager.',
     sips:[
-      'Crisp, cold, easy. It tastes like a warm evening by the water.',
+      'Super Bock is a pale lager.',
       'Order a beer on tap in Porto and you ask for a “fino”. In Lisbon it’s an “imperial”. Same beer, different city.',
-      'It’s the one Eyal kept ordering in Portugal. Best with grilled sardines and a sunset.',
+      'This was Eyal’s usual order in Portugal.',
       'Last sip. Saúde.'
     ] }
 };
@@ -2189,7 +2268,7 @@ function barMenu(){
 function barPour(id){
   if (bar.anim) return;
   if (bar.beer && bar.level > .05 && bar.beer !== BEERS[id]){ barSay('Finish that ' + bar.beer.name + ' first. I’ll have the next one ready.'); return; }
-  if (bar.beer && bar.level > .05){ barSay('You’ve still got half a pint there. Take a sip.'); return; }
+  if (bar.beer && bar.level > .05){ barSay('You still have a drink on the bar.'); return; }
   bar.beer = BEERS[id]; bar.level = 0; bar.line = 0;
   barGlass.g.visible = true; barGlass.g.position.copy(BAR.tap); barGlass.g.rotation.set(0, 0, 0); barGlass.set(0, bar.beer, 0);
   bar.anim = { kind:'pour', t:0 }; stActs.innerHTML = '';
@@ -2241,7 +2320,7 @@ STATIONS.bar = {
   enter(){
     const front = BAR.stool.clone().add(new THREE.Vector3(Math.sin(BAR.face) * SIT_FWD, 0, Math.cos(BAR.face) * SIT_FWD));
     sitAt([new THREE.Vector3(-3.15, 0, 2.6), new THREE.Vector3(-3.72, 0, 2.5), front], BAR.face, BAR.lift, () => {
-      barSay(bar.beer && bar.level > .05 ? 'Welcome back. Your ' + bar.beer.name + ' is right where you left it.' : 'Evening. You’re in Eyal’s seat. He’d order a Guinness, his favourite pint from England. Or a Super Bock, his beer in Portugal. What’ll it be?');
+      barSay(bar.beer && bar.level > .05 ? 'Welcome back. Your ' + bar.beer.name + ' is right where you left it.' : 'We have Guinness and Super Bock on tap. What would you like?');
       barMenu();
     });
   },
@@ -2257,35 +2336,32 @@ SPOTS.push({ id:'bar', pos:new THREE.Vector3(-3.1, 0, 2.1), r:.75, label:'take a
 const BOOKS = [
   { title:'The Story So Far', sub:'Volume I', color:'#5b1620', builtin:true, body:`# The Story So Far
 
-Eyal Shechtman builds things, mostly with other people, mostly fast.
+I grew up playing soccer around Bellevue. Today I work with the people who run football clubs.
 
 ## Seattle
-He studies Informatics and Economics at the University of Washington, in Seattle, and graduates in December 2026. Before that it was the Eastside: Bellevue and the clubs around it, where a lot of the weekends went to soccer.
+At the University of Washington I studied Informatics and Economics. At the Information School, I helped build a browser extension that gives readers context for news headlines.
 
 ## Work
-He is a founding engineer at **Arkero**, a $6M seed-stage startup building AI software for professional football clubs. He was the second engineering hire, and co-led its sponsorship CRM from the first customer interviews to 5 live clubs and 2 MLS pilots in three months. He builds the agents behind it and runs demos and deployments with clubs in Europe.
+At **Chewy**, I worked on the data behind order fulfillment. I also led a team of three at an internal hackathon. We placed third and two teams adopted our Airflow tool for 11 reporting workflows.
 
-Before Arkero he was a software engineer at **Chewy**, in Bellevue, where he built an agentic Airflow framework (3rd of 200 in an internal hackathon) and made order imports 30% faster. Before that, he was an undergraduate researcher at the UW Information School, building a browser extension that adds context to news headlines. That work was submitted to CHI 2025.
+I joined **Arkero** as the second engineering hire. I’ve built tools for matchday planning, stadium repairs and sponsorship sales. I spent time at Southend, Bolton and Cambridge United and now manage our European club accounts.
 
-## On the side
-He founded and runs **TAMID at UW**, a student group for business and tech with 80+ members, and hosted Zero-to-One, UW's first Startupathon, with 200+ participants.
+## Outside work
+I started the UW chapter of TAMID, which became ESEC. We hosted about 20 talks with founders and executives. More than 250 people came to our two-day event, Zero to One.
 
-The players at the card table are the rest of the story: his job, his old job, his hackathon weekends and the things he built. Sit down and they will deal you in.
-
-## The rest of the room
-The pitch in the corner is soccer: Bellevue Athletic FC and his high school team. The bar is his two favourite beers. The chess table is a bot that learned to play like him, from every game he has played on chess.com.` },
+I also trained EyalBot on 6,606 of my chess games. You can play against it at the chess table.` },
   { title:'Hackathon Nights', sub:'Volume II', color:'#1f3a5f', builtin:true, body:`# Hackathon Nights
 
 Some of the best things on this shelf were built in a weekend.
 
 ## Google DeepMind × YC
-**BeamBell.** A fleet of AI phone agents that call around and gather competitive information. 1st place out of about 350.
+**BeamBell** took first place. We built phone agents that gather competitive research and earned an interview with Y Combinator.
 
 ## OpenAI GPT-5 hackathon, San Francisco
-**Dress2Impress.** Snap into an avatar with your webcam, shop real items against the clock, try them on and walk a generated runway. A GPT stylist plays against you and a multimodal judge picks the winner. 4th out of about 800, built in 24 hours.
+**Dress2Impress.** Snap into an avatar with your webcam, shop real items against the clock, try them on and walk a generated runway. A GPT stylist plays against you and a multimodal judge picks the winner. We built it in 24 hours and placed fourth.
 
 ## Meta hackathon
-**OpenStylist.** An open-source AI stylist: describe a vibe, get a moodboard, real products and a virtual try-on. 7th out of 300+, and the launch post drew about 150k views on Reddit and 75 GitHub stars.
+**OpenStylist.** An open-source AI stylist: describe a vibe, get a moodboard, real products and a virtual try-on. We placed seventh and shared the project on Reddit.
 
 ## Chewy internal hackathon
 An agentic Apache Airflow framework, built with ML and BI engineers. 3rd out of 200.
@@ -2296,7 +2372,7 @@ An agentic Apache Airflow framework, built with ML and BI engineers. 3rd out of 
 ## AWS Hack Day
 A multi-agent investing pipeline that reads sentiment, pulls market data and paper-trades.
 
-He calls himself a four-time hackathon winner. The weekends add up.` },
+I wrote about how we chose ideas and divided the work in **Hack the Hackathon**.` },
   { title:'Essays', sub:'Coming soon', color:'#2d4a2a', builtin:true, body:`# Essays
 
 This shelf is where Eyal’s essays go.
@@ -2617,8 +2693,8 @@ function chSay(text){ stSay('EYALBOT', text, chMoveNo()); }
 function chMoveNo(){ return chess.over ? 'GAME OVER' : `MOVE ${chess.s.full} · YOU PLAY ${chess.you ? 'BLACK' : 'WHITE'}`; }
 function chOverText(){
   const o = chess.over, youMated = o === 'mate' && chess.s.side === chess.you;
-  if (o === 'mate') return youMated ? 'Checkmate. Good game. Eyal would have enjoyed that one. Another?' : 'Checkmate. You beat me. Don’t tell Eyal. Another game?';
-  if (o === 'stalemate') return 'Stalemate. Nobody wins, nobody loses. Another?';
+  if (o === 'mate') return youMated ? 'Checkmate. EyalBot wins.' : 'Checkmate. You win.';
+  if (o === 'stalemate') return 'Draw by stalemate.';
   if (o === 'fifty') return 'Fifty moves without a capture or a pawn move. That’s a draw.';
   return 'Not enough pieces left to mate. It’s a draw.';
 }
@@ -2641,16 +2717,15 @@ function chUndo(){
   let n = chess.s.side === chess.you ? 2 : 1; if (chess.past.length < n) n = chess.past.length;
   chess.s = chess.past[chess.past.length - n]; chess.past.length -= n; chess.log.length -= n; chess.over = null; chess.sel = -1;
   if (chess.s.side !== chess.you){ chLayout(); chMenu(); setTimeout(chBotMove, 600); return; }
-  chLayout(); chMenu(); chSay('Fine. Take it back. Eyal never does, but I’m nicer than him.');
+  chLayout(); chMenu(); chSay('Move undone.');
 }
-function chResign(){ if (chess.over) return; chess.over = 'resign'; chSay('You resign? Respect. Shake paws and set them up again?'); stSub.textContent = 'GAME OVER'; chMenu(); }
-const CH_LINES = ['Your move.', 'Hm. I didn’t expect that.', 'Eyal plays that line too.', 'That’s what Eyal would play.', 'Your move. Take your time.', 'Interesting.', 'Careful with that knight.', 'I like this position.'];
+function chResign(){ if (chess.over) return; chess.over = 'resign'; chSay('You resigned. Choose a side to start another game.'); stSub.textContent = 'GAME OVER'; chMenu(); }
 function chAfterBot(san, m){
   chMenu();
   if (chess.over) return chSay(`I play ${san}. ` + chOverText());
   if (Chess.inCheck(chess.s)) return chSay(`${san}. Check.`);
-  if (m.cap && (m.cap & 7) === Chess.Q) return chSay(`${san}. I’ll take that queen, thank you.`);
-  chSay(`I play ${san}. ` + (Math.random() < .45 ? CH_LINES[Math.floor(Math.random() * CH_LINES.length)] : 'Your move.'));
+  if (m.cap && (m.cap & 7) === Chess.Q) return chSay(`${san}. Queen captured.`);
+  chSay(`I play ${san}. ` + 'Your move.');
 }
 async function chBotMove(){
   if (chess.over || chess.s.side === chess.you || chess.thinking) return;
@@ -2681,8 +2756,8 @@ function chClick(sq){
     if (m){
       const san = chPlay(m); chMenu();
       if (chess.over){ chSay(`${san}. ` + chOverText()); return; }
-      if (m.cap && (m.cap & 7) === Chess.Q) chSay('Ouch. Eyal hangs his queen sometimes too. Let me think…');
-      else chSay(Chess.inCheck(chess.s) ? 'Check. Hm. Let me think…' : 'Let me think…');
+      if (m.cap && (m.cap & 7) === Chess.Q) chSay('Queen captured. Thinking…');
+      else chSay(Chess.inCheck(chess.s) ? 'Check. Thinking…' : 'Let me think…');
       setTimeout(chBotMove, 650); return;
     }
   }
@@ -2718,9 +2793,9 @@ STATIONS.chess = {
     const C = CH.seat, front = C.clone().add(new THREE.Vector3(0, 0, -SIT_FWD)), side = dog.position.x < C.x ? -1 : 1;
     sitAt([new THREE.Vector3(C.x + side * .46, 0, C.z + .05), new THREE.Vector3(C.x + side * .3, 0, front.z), front], Math.PI, 0, () => {
       chess.seated = true; chMenu();
-      if (!chess.met){ chess.met = true; chSay('I’m EyalBot. I learned chess from 6,606 of Eyal’s own chess.com games, and I pick the move he would play: same openings, same habits, same blunders. I don’t calculate ahead, just like him in blitz. You have White.'); }
-      else if (chess.over || !chess.log.length) chSay('Back for another? Pick a side.');
-      else { chSay('Where were we? ' + (chess.s.side === chess.you ? 'Your move.' : 'My move.')); if (chess.s.side !== chess.you) setTimeout(chBotMove, 700); }
+      if (!chess.met){ chess.met = true; chSay('EyalBot learned from 6,606 of Eyal’s games. You have White. Select a piece and then its destination.'); }
+      else if (chess.over || !chess.log.length) chSay('Choose White or Black.');
+      else { chSay(chess.s.side === chess.you ? 'Your move.' : 'My move.'); if (chess.s.side !== chess.you) setTimeout(chBotMove, 700); }
     });
   },
   leave(done){
@@ -3134,9 +3209,10 @@ portraitGate.addEventListener('change', () => {
   if (portraitGate.matches){ musicBeforeHome = Music.on; if (musicBeforeHome) Music.set(false); }
   else if (musicBeforeHome){ musicBeforeHome = false; Music.set(true); }
 });
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let lastFrame = 0;
 function frame(now){
-  if ((LITE && now - lastFrame < 31) || (mode !== 'title' && (portraitGate.matches || !readerEl.hidden || mode === 'modal'))){ requestAnimationFrame(frame); return; }
+  if ((LITE && now - lastFrame < 31) || portraitGate.matches || !readerEl.hidden || mode === 'modal'){ requestAnimationFrame(frame); return; }
   lastFrame = now;
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
 
@@ -3145,7 +3221,9 @@ function frame(now){
   for (let i = 0; i < pa.count; i++){ const x = flagBase[i * 3], y = flagBase[i * 3 + 1]; const k = (x + .85) / 1.7; pa.setZ(i, Math.sin(x * 4 - t * 2.2 + y * 1.5) * .035 * (.3 + k) ); }
   pa.needsUpdate = true; flagGeo.computeVertexNormals();
   neonMat.color.setScalar(Math.random() < .006 ? .6 : 2.2);
-  seatRing.material.opacity = .45 + Math.sin(t * 3) * .3;
+  seatRing.visible = mode === 'walk';
+  seatRing.material.opacity = .28 + Math.sin(t * 2) * .08;
+  for (const tag of nameTags) tag.visible = mode === 'walk' && dog.position.distanceToSquared(tag.position) < 5;
 
   /* movement */
   if (mode === 'walk' && dogChar){
@@ -3182,9 +3260,9 @@ function frame(now){
 
   /* players idle + speaker */
   players.forEach((p, i) => {
-    const talking = p === speaker;
+    const talking = p === speaker && atTable;
     p.group.userData.char.body.rotation.z = talking ? Math.sin(t * 2.5) * .03 : 0;
-    aimHead(p.group.userData.char, talking ? dogHead() : speaker ? headOf(speaker.group.userData.char) : null, dt, p.group);
+    aimHead(p.group.userData.char, talking ? camPos : speaker ? headOf(speaker.group.userData.char) : null, dt, p.group);
   });
   if (dealer) aimHead(dealer.char, speaker ? headOf(speaker.group.userData.char) : null, dt, dealer.group);
   if (dogChar) dogChar.lookAt = (speaker && atTable) ? headOf(speaker.group.userData.char) : null;
@@ -3192,27 +3270,32 @@ function frame(now){
   soccerTick(dt);
   handTick(dt);
   stationTick(dt);
-  coachTick(dt);
+  coachTick();
   if (dogChar){ dog.updateMatrixWorld(true); emberMark.getWorldPosition(ember.position); ember.visible = dog.visible; }
 
   /* camera */
-  const k = Math.min(1, dt * 6);
+  const k = 1 - Math.exp(-dt * 6);
   if (mode === 'station' && station){
     camPos.lerp(station.cam.p, Math.min(1, dt * 2.5)); camLook.lerp(station.cam.l, Math.min(1, dt * 2.5));
   } else if (mode === 'soccer' || (mode === 'modal' && modal.dataset.prev === 'soccer')){
     camPos.lerp(soccerCam.p, Math.min(1, dt * 3)); camLook.lerp(soccerCam.l, Math.min(1, dt * 3));
   } else if (atTable || mode === 'sitting'){
-    const eye = (pov && atTable) ? new THREE.Vector3(SEAT.x, .62, SEAT.z - .1) : new THREE.Vector3(SEAT.x + .34, 1.22, SEAT.z + .78);
-    camPos.lerp(eye, Math.min(1, dt * (pov ? 6 : 2.5)));
+    const eye = (pov && atTable) ? new THREE.Vector3(SEAT.x, .68, SEAT.z - .1) : new THREE.Vector3(SEAT.x + .23, 1.22, SEAT.z + .65);
+    // Slide along the inside of the rail so even the two neighbours face the lens.
+    if (speaker && !pov && !reducedMotion.matches){
+      const opposite = speaker.group.position.clone().setY(0).normalize().multiplyScalar(-.83);
+      eye.set(opposite.x, .97, opposite.z);
+    }
+    camPos.lerp(eye, 1 - Math.exp(-dt * (pov ? 6 : 3.6)));
     const mid = new THREE.Vector3(0, TABLE_Y + .1, 0);
-    const look = speaker ? (pov ? speaker.group.position.clone().setY(.56) : speaker.group.position.clone().setY(.5).lerp(mid, .4)) : mid;
-    camLook.lerp(look, Math.min(1, dt * 3));
+    const look = speaker ? (pov ? speaker.group.position.clone().setY(.56) : speaker.group.position.clone().setY(.69).lerp(mid, reducedMotion.matches ? 1 : .31)) : mid;
+    camLook.lerp(look, 1 - Math.exp(-dt * 3.6));
   } else if (pov){
     const head = dog.position.clone().setY(.76).add(new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(.16));
     camPos.lerp(head, Math.min(1, dt * 12));
     camLook.copy(camPos).add(new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)));
   } else {
-    const dist = 2.1, right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const dist = 2.35, right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
     const want = dog.position.clone().add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch) * dist, .72 + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist)).addScaledVector(right, .38);
     want.x = THREE.MathUtils.clamp(want.x, -RW / 2 + .2, RW / 2 - .2); want.z = THREE.MathUtils.clamp(want.z, -RD / 2 + .2, RD / 2 - .2); want.y = THREE.MathUtils.clamp(want.y, .25, RH - .2);
     camPos.lerp(want, k);
@@ -3232,10 +3315,9 @@ function frame(now){
 
   updateViewShift(dt);
   if (composer) composer.render(); else renderer.render(scene, camera);
-  if (mode !== 'title') drawMap();
+  if (mode === 'walk') drawMap();
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
 
 /* iOS can report the old size on the first resize after a rotation, so measure again once it settles */
 for (const ev of ['orientationchange', 'pageshow']) addEventListener(ev, () => setTimeout(onResize, 350));

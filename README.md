@@ -4,7 +4,7 @@ A 3D card room in the browser (Three.js). You walk in as the dog, take the empty
 
 Around the room: a bar with a bartender (Guinness or Super Bock on tap, a back bar of real bottles), a window onto Seattle at golden hour, Monet on the walls, a library of essays next to the fireplace, a chess table where EyalBot plays you, the soccer wall and TV, and the Music Corner with a grand piano and a guitar you can play.
 
-First-time visitors get a short welcome tour (the `#tour` sheet) and then a step-by-step guide with a marker in the room. The contact bar at the top opens the Recruiter view (the `#quick` sheet): everything on one page.
+Choose **Join the table** to join the hand or **Walk around** to explore. At the table, choose **View three highlights** for Arkero, BeamBell and Panenka, or use the arrows to choose an individual project. Each story pairs a caption with a photo, screenshot or video. Esc closes the story, then Esc again stands up. The question mark opens the tour. On a phone, watch the stories upright or turn sideways to enter the room.
 
 Live at https://eyalshechtman.com (also https://lifegame-88o.pages.dev). The home page is the one-page resume (`public/index.html`); its black "Enter the 3D room" button opens the room at `/room` (`public/room.html`). Old `/plain` links redirect home (`public/_redirects`).
 
@@ -39,7 +39,8 @@ public/                    everything the site serves (deployed as-is)
   assets/
     dog_rigged.glb.b64.txt the rigged, animated body (base64 GLB)
     dog_head.glb.b64.txt   the high-detail head (base64 GLB)
-    dog.webp               title-screen picture
+    after-hours.webp       opening portrait and phone story cover
+    dog.webp               original dog illustration
     autumn-leaves.mp3      the background track; if it can't load, the room plays generated lounge jazz
     chess/                 EyalBot's model (bot.onnx) and its move list
     art/                   the Monet reproductions on the walls (public domain, from Wikimedia Commons)

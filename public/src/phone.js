@@ -1,10 +1,10 @@
-/* phone held upright: a short welcome on the first visit, then a row of story circles (one per profile), Play all,
+/* phone held upright: a row of story circles (one per profile), Play all,
    Work & projects and the way into the 3D room. Shown by CSS (pointer:coarse, portrait); the room (main.js) only loads once the phone is turned sideways. */
-import { PLAYERS } from './content.js?v=15';
-import { openStories, closeStories, storiesOpen, seen } from './stories.js?v=15';
+import { PLAYERS } from './content.js?v=21';
+import { openStories, closeStories, storiesOpen, seen } from './stories.js?v=21';
 
 const $ = id => document.getElementById(id);
-const home = $('home'), intro = $('hmIntro'), turn = $('hmTurn');
+const home = $('home'), turn = $('hmTurn');
 const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)');
 
 function rings(){
@@ -20,8 +20,7 @@ function rings(){
     $('hmRings').append(b);
   });
 }
-function play(i){ hideTurn(); openStories({ start:i, from:'phone', onClose:rings, onRoom:() => { closeStories(); showTurn(); } }); }
-function skipIntro(){ if (intro.hidden) return; intro.classList.add('out'); setTimeout(() => { intro.hidden = true; }, 350); }
+function play(i, guided = false){ hideTurn(); openStories({ guided, start:i, from:'phone', onClose:rings, onRoom:() => { closeStories(); showTurn(); } }); }
 /* the room needs the phone on its side: Android can go full screen and turn itself; iPhone needs a hand */
 function showTurn(){
   turn.hidden = false;
@@ -36,15 +35,11 @@ $('hmCopy').addEventListener('click', () => {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(() => done('Link copied'), () => done(link)); else done(link);
 });
 $('hmNot').addEventListener('click', hideTurn);
-$('hmPlay').addEventListener('click', () => play(0));
+$('hmPlay').addEventListener('click', () => play(0,true));
+$('hmAll').addEventListener('click', () => play(0));
 $('hmRoom').addEventListener('click', showTurn);
-intro.addEventListener('click', skipIntro);
 /* leaving portrait: the room takes over, so the stories close; coming back shows the circles again */
 portrait.addEventListener('change', () => { if (!portrait.matches){ if (storiesOpen()) closeStories(); hideTurn(); } });
 /* the desktop title screen's "Or watch the stories": its end slide's room button deals you in once the room has loaded */
 $('storiesBtn').addEventListener('click', () => openStories({ from:'title', onRoom:() => { closeStories(); const go = $('startBtn'); if (!go.disabled) go.click(); else go.focus(); } }));
 rings();
-$('hmPlayN').textContent = `${PLAYERS.length} profiles · about 3 minutes`;
-/* the welcome plays once, on the first visit upright */
-let welcomed = false; try { welcomed = localStorage.getItem('cr_welcomed') === '1'; } catch (_) {}
-if (portrait.matches && !welcomed){ try { localStorage.setItem('cr_welcomed', '1'); } catch (_) {} setTimeout(skipIntro, 1500); } else intro.hidden = true;

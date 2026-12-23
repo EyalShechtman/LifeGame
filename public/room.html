@@ -1,27 +1,28 @@
+<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0507">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Eyal Shechtman</title>
+<title>The Card Room · Eyal Shechtman</title>
+<link rel="preload" as="image" href="assets/after-hours.webp" fetchpriority="high">
 <meta name="description" content="Founding engineer at Arkero. Work, projects and a 3D card room you can explore.">
 <meta property="og:title" content="Eyal Shechtman">
 <meta property="og:description" content="Founding engineer at Arkero. Work, projects and a 3D card room.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://eyalshechtman.com/room">
-<meta property="og:image" content="https://eyalshechtman.com/assets/stories/room.jpg">
+<meta property="og:image" content="https://eyalshechtman.com/assets/after-hours.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=17">
+<link rel="stylesheet" href="src/styles.css?v=21">
 
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
-<div id="help" class="hud">Find out who Eyal is. Take the empty chair at the table, get a drink at the bar, pull a book from the library, play the piano or the guitar, or sit down for a game of chess.</div>
 <div id="coach" class="hud" hidden role="status" aria-live="polite"><div class="cTop"><small id="coachStep"></small><button type="button" id="coachSkip">Skip guide</button></div><b id="coachTitle"></b><span id="coachText"></span><div class="cBar"><i id="coachFill"></i></div></div>
 <div id="coachArrow" class="hud" hidden aria-hidden="true">➜</div>
-<div id="chips" class="hud"><b id="chipNum">00/12</b><span>CHIPS FOUND</span><i id="viewLbl">VIEW · CHASE CAM</i></div>
+<div id="chips" class="hud"><b id="chipNum">00/16</b><span>CHIPS FOUND</span><i id="viewLbl">VIEW · CHASE CAM</i></div>
 <button type="button" id="musicBtn" aria-pressed="false" aria-label="Play music" title="Music (M)"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg></button>
 <div id="tvWrap" hidden><iframe id="tvFrame" title="Soccer highlights video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><a id="tvOpen" href="https://youtu.be/uBo_WEquynA" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
 <div id="soccerUI" class="hud" hidden role="region" aria-label="Soccer album">
@@ -37,7 +38,12 @@
 
 <small id="handLog" hidden aria-live="off"></small>
 <button type="button" id="seatBack" hidden><kbd>Esc</kbd><span id="seatBackLbl">Stand up</span></button>
-<button type="button" id="dealCta" hidden>▶ Deal me the highlights</button>
+<div id="tableTalk" hidden>
+  <button type="button" id="shortTour">View three highlights →</button>
+  <button type="button" id="prevGuest" aria-label="Previous player">‹</button>
+  <button type="button" id="dealCta"><strong aria-live="polite" id="guest"></strong><span id="question"></span></button>
+  <button type="button" id="nextGuest" aria-label="Next player">›</button>
+</div>
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
   <div class="idx" id="cardIdx"><span>A</span><span>♦</span></div>
   <p class="kick" id="cardKick"></p><h2 id="cardTitle"></h2><p id="cardBody"></p><div class="grid" id="cardGrid"></div>
@@ -59,20 +65,20 @@
   <button type="button" class="x" data-close aria-label="Skip the tour">×</button>
   <div data-step="0">
     <p class="kick">Welcome to the card room</p>
-    <h2 id="tourTitle">A portfolio you can walk around</h2>
-    <p class="lede">I'm Eyal, a founding engineer at Arkero, previously Chewy. Everything I've built is in this room, and you play as my dog.</p>
-    <p>Wander the room, take a seat, and the people and things in it will tell you about my work. It's all hand-built in the browser with Three.js.</p>
-    <div class="foot"><a class="pbtn" href="/" data-close>I'm hiring: just the highlights</a><button type="button" class="pbtn solid" data-next>Show me around →</button></div>
+    <h2 id="tourTitle">Exploring the room</h2>
+    <p class="lede">I’m Eyal. I build software for football clubs at Arkero. In here, you play as my dog.</p>
+    <p>At the table, choose three highlights or a specific project. When you stand up, the gold marker points to an activity.</p>
+    <div class="foot"><a class="pbtn" href="/" data-close>Read my résumé</a><button type="button" class="pbtn solid" data-next>Show me around →</button></div>
   </div>
   <div data-step="1" hidden>
     <p class="kick">What's in the room</p>
     <h2>Six places to stop</h2>
     <div class="feat">
-      <div><b><i>♠</i>The poker table</b><span>Take the empty chair and a real hand plays around you. Every player is a project I built: tap one to see their stories.</span></div>
-      <div><b><i>♥</i>Chess with EyalBot</b><span>A neural net trained on 6,606 of my real chess.com games. It runs in your browser and plays like me, blunders included.</span></div>
+      <div><b><i>♠</i>The poker table</b><span>Take the empty chair and a real hand plays around you. Use the arrows to choose a player. Select the project name to open it.</span></div>
+      <div><b><i>♥</i>Chess with EyalBot</b><span>Play against a model trained on 6,606 of my Chess.com games.</span></div>
       <div><b><i>♦</i>The library</b><span>Pull a book off the shelf to read my essays, page by page.</span></div>
       <div><b><i>♣</i>The soccer wall</b><span>Photos and highlight videos from club soccer in the ECNL and my high school team.</span></div>
-      <div><b><i>♠</i>The bar</b><span>Order my pint. The bartender knows what I'd have.</span></div>
+      <div><b><i>♠</i>The bar</b><span>Choose a Guinness or a Super Bock.</span></div>
       <div><b><i>♦</i>The Music Corner</b><span>Sit at the grand piano and play the keys, or pick up the guitar and strum some chords.</span></div>
       <div><b><i>♥</i>16 chips</b><span>Each place you discover earns a chip. See if you can find them all.</span></div>
     </div>
@@ -80,60 +86,59 @@
   </div>
   <div data-step="2" hidden>
     <p class="kick">How to play</p>
-    <h2>Deal yourself in</h2>
-    <div class="ctrls kOnly"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Walk (hold <kbd>Shift</kbd> to run)</span><span>Mouse</span><span>Look around (click to lock it)</span><span><kbd>E</kbd></span><span>Sit down, talk, interact. Or just click things.</span><span><kbd>V</kbd> <kbd>M</kbd> <kbd>Esc</kbd></span><span>Dog's-eye view · music · get up</span></div>
+    <h2>Controls</h2>
+    <div class="ctrls kOnly"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Walk (hold <kbd>Shift</kbd> to run)</span><span>Mouse</span><span>Drag to look around</span><span><kbd>E</kbd></span><span>Sit down, talk, interact. Or just click things.</span><span><kbd>V</kbd> <kbd>M</kbd> <kbd>Esc</kbd></span><span>Dog's-eye view · music · get up</span></div>
     <div class="ctrls tOnly"><span>Left thumb</span><span>Walk. Push to the edge to run.</span><span>Right thumb</span><span>Drag to look. Tap anything to use it.</span><span>E button</span><span>Sit down or interact with what's nearby</span></div>
-    <p class="note">My email, LinkedIn and X stay pinned to the top of the screen the whole time, and <b>Work &amp; projects</b> has everything on one plain page.</p>
-    <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i></div><button type="button" class="pbtn gold" data-close>Start walking</button></div>
+    <p class="note">At the table, use the arrows to choose a project. Select its name to open the story.</p>
+    <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i></div><button type="button" class="pbtn gold" data-close>Back to the room</button></div>
   </div>
 </div></div>
 <div id="home" role="region" aria-label="Eyal's stories">
   <div class="hmMain">
-    <header><h1>Eyal Shechtman</h1><p class="sub">Founding engineer at Arkero · previously Chewy</p></header>
+    <header><h1>The Card Room</h1><p class="sub">Eyal Shechtman · Seattle</p></header>
     <div class="rings" id="hmRings"></div>
-    <button type="button" class="cover" id="hmPlay"><span class="ph" aria-hidden="true"></span><span class="cv"><span class="pl" aria-hidden="true">▶</span><span><b>Play all stories</b><small id="hmPlayN">7 profiles · about 3 minutes</small></span></span></button>
-    <a class="row" id="hmWork" href="/"><span class="ic" aria-hidden="true">≡</span><span class="w"><b>Work &amp; projects</b><small>Everything on one page<span class="rt"> · 1 min read</span></small></span><span class="ar" aria-hidden="true">›</span></a>
+    <button type="button" class="cover" id="hmPlay"><span class="ph" aria-hidden="true"></span><span class="cv"><span class="pl" aria-hidden="true">▶</span><span><b>View three highlights</b><small id="hmPlayN">Arkero, BeamBell and Panenka</small></span></span></button>
+    <button type="button" class="row" id="hmAll"><span class="ic" aria-hidden="true">♠</span><span class="w"><b>All seven stories</b><small>Work, projects and community</small></span><span class="ar" aria-hidden="true">›</span></button>
+    <a class="row" id="hmWork" href="/"><span class="ic" aria-hidden="true">≡</span><span class="w"><b>Work &amp; projects</b><small>Résumé and links</small></span><span class="ar" aria-hidden="true">›</span></a>
     <button type="button" class="row" id="hmRoom"><span class="ic t" aria-hidden="true"></span><span class="w"><b>Enter the 3D room</b><small>Best on desktop</small></span><span class="ar" aria-hidden="true">›</span></button>
     <nav class="hmLinks" aria-label="Contact"><a href="mailto:eyal.shechtman@gmail.com">Email</a><a href="https://www.linkedin.com/in/eyal-shechtman">LinkedIn</a><a href="https://github.com/EyalShechtman">GitHub</a></nav>
   </div>
   <div class="turn" id="hmTurn" hidden role="dialog" aria-labelledby="hmTurnT">
     <div class="ph" aria-hidden="true"></div>
     <h2 id="hmTurnT">Turn your phone sideways</h2>
-    <p>The 3D room opens in landscape. It’s best on a laptop: you walk around with the keyboard.</p>
+    <p>Use your left thumb to walk and your right thumb to look around.</p>
     <button type="button" id="hmCopy">Copy the link for your laptop</button>
     <button type="button" id="hmNot" class="ghost">Not now</button>
   </div>
-  <div class="intro" id="hmIntro" role="button" aria-label="Skip the welcome">
-    <div class="dog" aria-hidden="true"></div>
-    <span class="w">Welcome to</span>
-    <h2>Eyal’s<br><span>world.</span></h2>
-    <p>Founding engineer at Arkero · Seattle</p>
-    <small>Tap to start</small>
-  </div>
+
 </div>
-<div id="stories" hidden role="dialog" aria-label="Eyal's stories"></div>
+<dialog id="stories" hidden aria-label="Portfolio stories"></dialog>
 <div id="touch"><div id="stick"><div id="knob"></div></div></div>
 <div id="tbtns" hidden><button type="button" id="tV" aria-label="Dog's eye view">V</button><button type="button" id="tE" class="e" aria-label="Interact">E</button></div>
 
 <div id="title">
-  <img src="assets/dog.webp" alt="The dog: fedora, suspenders, cigarette">
   <div class="copy">
-    <span class="eyebrow">FOUNDING ENGINEER AT ARKERO</span>
-    <h1>Eyal<br>Shechtman</h1>
-    <p class="tag">Previously Chewy. Everything I’ve built is in a card room you can walk around. You play as my dog.</p>
-    <div class="ctas"><button class="btn" id="startBtn" type="button" disabled>Loading the room…</button><a class="btn ghost" id="workBtn" href="/">Work &amp; projects</a></div>
-    <button class="storyLink" id="storiesBtn" type="button">▶ Or watch the stories · 3 min</button>
-    <div class="ctl kOnly"><span><kbd>WASD</kbd> move</span><span>drag to look</span><span>click to open</span><span><kbd>E</kbd> interact</span><span><kbd>V</kbd> dog's eyes</span></div>
-    <div class="ctl tOnly"><span>Left thumb: walk (push far to run)</span><span>Right thumb: look</span><span>Tap things, or <kbd>E</kbd>, to interact</span></div>
+    <span class="eyebrow">Eyal Shechtman · Seattle</span>
+    <h1>The Card<br>Room</h1>
+    <p class="tag">I build software for football clubs at Arkero. Join the table to see my work or walk around as my dog.</p>
+    <div class="ctas">
+      <button class="btn" id="startBtn" type="button" disabled>Loading room…</button>
+      <button class="btn ghost" id="wander" type="button" disabled>Walk around</button>
+    </div>
+    <div class="alternatives"><button class="storyLink" id="storiesBtn" type="button">View all stories</button><a href="/">Work &amp; projects</a></div>
+    <noscript>Enable JavaScript to enter the room.</noscript>
   </div>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/phone.js?v=15"></script>
+<script type="module" src="src/phone.js?v=21"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=19'); };
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=21').catch(error => {
+  console.error(error);
+  document.getElementById('startBtn').textContent = 'Room unavailable. Reload to retry.';
+}); };
 const onTurn = () => { if (!upright.matches) room(); };
 if (upright.matches) upright.addEventListener('change', onTurn); else room();
 </script>
