@@ -30,9 +30,14 @@ mark; document.getElementById('chipNum').textContent = '00/' + TOTAL;
 const stage = document.getElementById('stage');
 /* phones and tablets get a lighter renderer: native-ish resolution, no bloom pass, simpler shadows, 30 fps.
    That is most of the GPU work, so the phone stays cool. Desktop keeps the full look. */
-const COARSE = matchMedia('(pointer:coarse)').matches, LITE = COARSE;
+const COARSE = matchMedia('(pointer:coarse)').matches;
+const LITE = COARSE || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+function renderRatio(){
+  const budget = LITE ? 1050000 : 2100000;
+  return Math.min(window.devicePixelRatio, LITE ? 1.25 : 1.5, Math.sqrt(budget/Math.max(1,innerWidth*innerHeight)));
+}
 const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:LITE ? 'default' : 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, LITE ? 1.25 : 2));
+renderer.setPixelRatio(renderRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
@@ -1041,7 +1046,7 @@ const PAW = { len:.08, w:.066, t:.044, wrist:.03 }; // in character units (the c
 const recolorCache = new Map();
 function recolor(tex, look, key){
   const id = key + JSON.stringify(look); if (recolorCache.has(id)) return recolorCache.get(id);
-  const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
+  const N = LITE || key === 'body' ? 512 : 768, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
   g.drawImage(tex.image, 0, 0, N, N); const im = g.getImageData(0, 0, N, N), d = im.data;
   const C = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16) / 255);
   const suit = C(look.vest), shirt = C(look.shirt), fur = C(look.fur), hat = C(look.hat);
@@ -1192,12 +1197,33 @@ function spawnPuff(at){ const p = puffs[puffI++ % puffs.length]; p.s.position.co
 
 const loader = new GLTFLoader();
 const startBtn = document.getElementById('startBtn');
-const LOAD_TOTAL = 2079537 + 2280465; let loadGot = 0;
-const loadGlb = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); const rd = r.body.getReader(), parts = [];
-  const pump = () => rd.read().then(({ done, value }) => { if (done) return new Blob(parts).text(); parts.push(value); loadGot += value.length; startBtn.style.setProperty('--progress', Math.min(98, loadGot / LOAD_TOTAL * 100) + '%'); return pump(); });
-  return pump(); })
-.then(b64 => { const bin = atob(b64.replace(/\s+/g, '')); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); return new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej)); });
-Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.glb.b64.txt')])
+// The two GLBs are gzip streams with WebP textures. Decode before GLTFLoader
+// without building base64 strings or copying the decoded model byte by byte.
+let loadGot = 0, loadTotal = 0;
+async function loadGlb(url){
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(response.status);
+  loadTotal += Number(response.headers.get('content-length')) || 0;
+  const reader = response.body.getReader();
+  const chunks = [];
+  while (true){
+    const {done,value} = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loadGot += value.byteLength;
+    if (loadTotal) startBtn.style.setProperty('--progress', Math.min(98,100*loadGot/loadTotal)+'%');
+  }
+  const packed = new Blob(chunks);
+  let buffer;
+  if ('DecompressionStream' in window){
+    buffer = await new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  } else {
+    const {gunzipSync} = await import('three/addons/libs/fflate.module.js');
+    buffer = gunzipSync(new Uint8Array(await packed.arrayBuffer())).buffer;
+  }
+  return loader.parseAsync(buffer,'');
+}
+Promise.all([loadGlb('assets/dog_rigged.glbz'),loadGlb('assets/dog_head.glbz')])
 .then(([gltf, headGltf]) => {
   baseScene = gltf.scene;
   gltf.animations.forEach(a => clips[a.name] = a);
@@ -1540,7 +1566,7 @@ const Synth = (() => {
 })();
 /* the song: plays the track on loop; falls back to the generated jazz if it can't load */
 const Music = (() => {
-  const song = new Audio('assets/autumn-leaves.mp3'); song.loop = true; song.preload = 'auto'; song.volume = 0;
+  const song = new Audio('assets/autumn-leaves.mp3'); song.loop = true; song.preload = 'none'; song.volume = 0;
   let on = false, broken = false, fade = null;
   song.addEventListener('error', () => { broken = true; if (on) Synth.set(true); });
   const ramp = to => { clearInterval(fade); fade = setInterval(() => { const v = song.volume + Math.sign(to - song.volume) * .03; song.volume = Math.min(1, Math.max(0, Math.abs(to - v) < .03 ? to : v)); if (song.volume === to){ clearInterval(fade); if (!to) song.pause(); } }, 40); };
@@ -1960,19 +1986,33 @@ const SOCCER_PHOTOS = [
   { src:'assets/soccer/fifa.jpg', cap:'FIFA 20: #1,033 in the world, January (41 wins)' }
 ];
 const VIDEOS = [
-  { id:'PNwCJ091ctc', name:'High school', title:'HIGH SCHOOL', crest:'assets/soccer/highschool.png', fit:.68 },
+  { id:'PNwCJ091ctc', name:'High school', title:'HIGH SCHOOL', crest:'assets/soccer/highschool.webp', fit:.68 },
   { id:'uBo_WEquynA', external:true, name:'Bellevue Athletic', title:'BELLEVUE ATHLETIC FC', crest:'assets/soccer/crest.jpg', fit:1 }
 ];
 /* the album: two planes over the frame's picture crossfade from photo to photo */
 const albumTex = SOCCER_PHOTOS.map(() => null);
 const albumCanvas = img => {
-  const W = 1024, H = 887, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const W = LITE ? 512 : 768, H = Math.round(W*.866), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   const cover = Math.max(W / img.width, H / img.height), contain = Math.min(W / img.width, H / img.height);
   g.filter = 'blur(22px) brightness(.55)'; g.drawImage(img, (W - img.width * cover) / 2, (H - img.height * cover) / 2, img.width * cover, img.height * cover); g.filter = 'none';
   g.drawImage(img, (W - img.width * contain) / 2, (H - img.height * contain) / 2, img.width * contain, img.height * contain);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
-SOCCER_PHOTOS.forEach((ph, i) => { const im = new Image(); im.onload = () => { albumTex[i] = albumCanvas(im); if (i === album.i) showPhoto(i, true); }; im.src = ph.src; });
+// Keep the current photo and its successor ready without fetching the album at entry.
+const photoLoading = new Set();
+function loadPhoto(i){
+  if (albumTex[i] || photoLoading.has(i)) return;
+  photoLoading.add(i);
+  const im = new Image();
+  im.onload = () => {
+    photoLoading.delete(i);
+    albumTex[i] = albumCanvas(im);
+    if (i === album.i) showPhoto(i,true);
+  };
+  im.onerror = () => photoLoading.delete(i);
+  im.src = SOCCER_PHOTOS[i].src;
+}
+loadPhoto(0);
 const albumPlanes = [0, 1].map(k => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.05, .91), new THREE.MeshStandardMaterial({ roughness:.55, transparent:true, opacity:k ? 0 : 1, envMapIntensity:.2 }));
   m.position.z = .038 + k * .001; m.userData.act = 'soccer'; m.visible = false; soccerFrame.add(m); return m;
@@ -1980,7 +2020,7 @@ const albumPlanes = [0, 1].map(k => {
 const album = { i:0, t:0, fade:1, front:0, hold:4.5 };
 function showPhoto(i, instant){
   album.i = (i + SOCCER_PHOTOS.length) % SOCCER_PHOTOS.length; album.t = 0;
-  const tex = albumTex[album.i]; if (!tex) return;
+  const tex = albumTex[album.i]; if (!tex){ loadPhoto(album.i); return; }
   if (instant || !albumPlanes[album.front].visible){ const a = albumPlanes[album.front]; a.material.map = tex; a.material.opacity = 1; a.material.needsUpdate = true; a.visible = true; album.fade = 1; }
   else { album.front ^= 1; const a = albumPlanes[album.front]; a.material.map = tex; a.material.opacity = 0; a.material.needsUpdate = true; a.visible = true; a.position.z = .039; albumPlanes[album.front ^ 1].position.z = .038; album.fade = 0; }
   document.getElementById('soccerUI').setAttribute('aria-label', SOCCER_PHOTOS[album.i].cap);
@@ -2064,6 +2104,9 @@ document.getElementById('sBack').onclick = () => soccerKey('back');
 const _c = new THREE.Vector3();
 function soccerTick(dt){
   /* album turns on its own, slower while someone is looking at it */
+  if (mode !== 'soccer' && (mode !== 'walk' || dog.position.x > -1.4)) return;
+  if (playing >= 0) return;
+  loadPhoto((album.i+1)%albumTex.length);
   album.t += dt;
   if (album.t > (mode === 'soccer' ? 6 : album.hold) && albumTex.some(Boolean)) showPhoto(album.i + 1);
   if (album.fade < 1){ album.fade = Math.min(1, album.fade + dt * 1.2); albumPlanes[album.front].material.opacity = album.fade; if (album.fade === 1) albumPlanes[album.front ^ 1].visible = false; }
@@ -3179,7 +3222,10 @@ portraitGate.addEventListener('change', () => {
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let lastFrame = 0;
 function frame(now){
-  if ((LITE && now - lastFrame < 31) || portraitGate.matches || !readerEl.hidden || mode === 'modal'){ requestAnimationFrame(frame); return; }
+  // Once a reel fills the screen, the iframe is independently composited.
+  const watching = mode === 'soccer' && playing >= 0 && tvWrap.style.opacity === '1';
+  const frameInterval = watching ? 120 : LITE ? 31 : 15;
+  if (now-lastFrame < frameInterval || document.hidden || portraitGate.matches || !readerEl.hidden || mode === 'modal'){ requestAnimationFrame(frame); return; }
   lastFrame = now;
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
 
@@ -3255,7 +3301,7 @@ function frame(now){
     tickChar(c, dt);
     perform(c,dt,t,reducedMotion.matches);
   }
-  if (dogChar && !reducedMotion.matches){
+  if (dogChar && dog.visible && !reducedMotion.matches){
     const stride = dogChar.w.walk;
     tailClock += dt * (4.2 + 4.6*stride);
     dogChar.performTail(tailClock,stride,turnLean);
@@ -3339,5 +3385,11 @@ addEventListener('resize', onResize);
 function onResize(){
   camera.aspect = innerWidth / innerHeight; if (camera.view && camera.view.enabled) camera.setViewOffset(innerWidth, innerHeight, viewShift, 0, innerWidth, innerHeight); camera.updateProjectionMatrix();
   if (mode === 'soccer') setSoccerView(playing < 0 ? 'album' : 'tv');
-  renderer.setSize(innerWidth, innerHeight); if (composer) composer.setSize(innerWidth, innerHeight);
+  const ratio = renderRatio();
+  if (ratio !== renderer.getPixelRatio()){
+    renderer.setPixelRatio(ratio);
+    composer?.setPixelRatio(ratio);
+  }
+  renderer.setSize(innerWidth, innerHeight);
+  composer?.setSize(innerWidth,innerHeight);
 }

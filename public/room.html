@@ -137,7 +137,7 @@
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=25').catch(error => {
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=26').catch(error => {
   console.error(error);
   document.getElementById('startBtn').textContent = 'Room unavailable. Reload to retry.';
 }); };

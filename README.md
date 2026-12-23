@@ -37,15 +37,15 @@ public/                    everything the site serves (deployed as-is)
     content.js             the players (projects), their looks, and the chapter cards
     chess-engine.js        chess rules and the fallback engine (no DOM, no three.js)
   assets/
-    dog_rigged.glb.b64.txt the rigged, animated body (base64 GLB)
-    dog_head.glb.b64.txt   the high-detail head (base64 GLB)
+    dog_rigged.glbz        compressed animated body with WebP texture
+    dog_head.glbz          compressed high-detail head with WebP texture
     after-hours.webp       opening portrait and phone story cover
     dog.webp               original dog illustration
     autumn-leaves.mp3      the background track; if it can't load, the room plays generated lounge jazz
     chess/                 EyalBot's model (bot.onnx) and its move list
     art/                   the Monet reproductions on the walls (public domain, from Wikimedia Commons)
     fonts/                 Rock Salt (the name) and Newsreader (body) for the resume page, self-hosted
-    soccer/                album photos and the TV crests (crest.jpg for Bellevue Athletic, highschool.png for the high school TV)
+    soccer/                album photos and the TV crests (crest.jpg for Bellevue Athletic, highschool.webp for the high school TV)
     essays/                the essays in the library (Markdown, listed in essays/index.json)
 tools/                     build-only Python scripts, not deployed (see tools/README.md)
 ```
