@@ -1,4 +1,4 @@
-import { openFlag } from './flag.js?v=2';
+import { openFlag } from './flag.js?v=4';
 import { parquet, wallpaper, fireBed, clockFace } from './interior.js';
 import { fitFace, rigTail, rigArms, restoreArms, cue, perform } from './performance.js?v=4';
 import { skyline } from './skyline.js?v=2';
@@ -12,8 +12,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=23';
-import { openStories, closeStories, storiesOpen } from './stories.js?v=23';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=25';
+import { openStories, closeStories, storiesOpen } from './stories.js?v=25';
 import { Chess } from './chess-engine.js';
 
 /* the room's canvas textures (name tags, signs, book spines) are drawn once at load, so wait for the web fonts first (capped so a slow font never blocks the room) */

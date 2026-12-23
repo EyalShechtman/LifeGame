@@ -2,17 +2,17 @@
 const S = 'assets/cards/s/';
 export const PLAYERS = [
   { id:'arkero', name:'Arkero', rank:'A', suit:'♠', short:'AI agents and a sponsorship CRM for pro football clubs.',
-    when:'Feb 2026 – now', avatar:S + 'arkero-3.jpg',
+    when:'Jan 2026 – now', avatar:S + 'arkero-3.jpg',
     slides:[
-      { img:S + 'arkero-1.jpg', kick:"Founding engineer · Since February 2026", title:"Software for football clubs", details:"I built the warehouse behind San Diego’s season-ticket churn model, pulling data from a dozen APIs. I also connected Linear to our development workflow. More than 300 pull requests went through it.", body:"I joined Arkero as the second engineering hire. I worked with club staff to bring matchday plans from Google Docs, SharePoint and Excel into one place.", alt:"Eyal standing in the stands overlooking the pitch", link:['https://arkero.ai', 'Visit Arkero'] },
+      { img:S + 'arkero-1.jpg', kick:"Founding engineer · Since January 2026", title:"Software for football clubs", details:"I built the warehouse behind San Diego’s season-ticket churn model, pulling data from a dozen APIs. I also connected Linear to our development workflow. More than 300 pull requests went through it.", body:"I joined Arkero as the second engineering hire. I worked with club staff to bring matchday plans from Google Docs, SharePoint and Excel into one place.", alt:"Eyal standing in the stands overlooking the pitch", link:['https://arkero.ai', 'Visit Arkero'] },
       { img:S + 'arkero-3.jpg', kick:"Southend and Bolton", title:"Three weeks on site in England", body:"My Xero integration saved staff about 20 hours a week on invoices and journal entries. At Southend, staff can also report stadium repairs through WhatsApp.", alt:"Eyal outside the Devonshire in England", link:['https://www.arkero.ai/case-studies/southend', 'Southend case study'] },
       { img:S + 'arkero-2.jpg', kick:"Southend", title:"Tracking sponsorship sales", details:"The CRM drafts follow-up emails, presentations and contracts. Cambridge United signed up, and I spent two weeks working on site with the club.", body:"I helped build a CRM that tracks open sponsorships using meetings and emails. Southend went from selling 80% of its inventory to 95%.", alt:"A view of a football match from the stands" },
     ],
     look:{fur:'#8b5a2b', hat:'#16161a', vest:'#15171d', shirt:'#f7f5f0', pants:'#15171d'} },
   { id:'chewy', name:'Chewy', rank:'K', suit:'♣', short:'Software engineer on the data platform. 3rd of 200 at the internal hackathon.',
-    when:'Jun 2025 – Feb 2026', avatar:S + 'chewy-1.jpg',
+    when:'Apr 2025 – Dec 2025', avatar:S + 'chewy-1.jpg',
     slides:[
-      { img:S + 'chewy-1.jpg', kick:"June 2025 – February 2026", title:"Order routing at Chewy", details:"The dashboard used SNS, SQS and Lambda across AWS accounts. I also led a team of three at Chewy’s hackathon. We placed third, and two teams adopted our Airflow tool for 11 reporting workflows.", body:"I moved an order routing dashboard from spreadsheets to AWS. It showed why each of 40,000 daily orders went to a particular warehouse. I also made order imports 30% faster.", alt:"Chewy hackathon team holding award signs" },
+      { img:S + 'chewy-1.jpg', kick:"April 2025 – December 2025", title:"Order routing at Chewy", details:"The dashboard used SNS, SQS and Lambda across AWS accounts. I also led a team of three at Chewy’s hackathon. We placed third, and two teams adopted our Airflow tool for 11 reporting workflows.", body:"I moved an order routing dashboard from spreadsheets to AWS. It showed why each of 40,000 daily orders went to a particular warehouse. I also made order imports 30% faster.", alt:"Chewy hackathon team holding award signs" },
     ],
     look:{fur:'#c9a27a', hat:'#19263a', vest:'#2d4360', shirt:'#f5f6fa', pants:'#13234a'} },
   { id:'hackathons', name:'Hackathons', rank:'Q', suit:'♥', short:'1st at Google DeepMind × YC, 4th at OpenAI’s GPT-5 hackathon, a win at Vercept, OpenStylist at Meta.',

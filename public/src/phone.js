@@ -1,7 +1,7 @@
 /* phone held upright: a row of story circles (one per profile), Play all,
    Work & projects and the way into the 3D room. Shown by CSS (pointer:coarse, portrait); the room (main.js) only loads once the phone is turned sideways. */
-import { PLAYERS } from './content.js?v=23';
-import { openStories, closeStories, storiesOpen, seen } from './stories.js?v=23';
+import { PLAYERS } from './content.js?v=25';
+import { openStories, closeStories, storiesOpen, seen } from './stories.js?v=25';
 
 const $ = id => document.getElementById(id);
 const home = $('home'), turn = $('hmTurn');

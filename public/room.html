@@ -136,31 +136,14 @@
   </div>
 </div>
 
-<dialog id="flagStory" aria-labelledby="flagHeading">
-  <header><span>♦ &nbsp; The Card Room</span><button class="dismiss" type="button" aria-label="Close">✕</button></header>
-  <h2 id="flagHeading">Projects for the Mossad</h2>
-  <form hidden autocomplete="off">
-    <div class="puzzle">
-      <svg viewBox="0 0 70 92" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 88H45 M12 88V5H49V16 M12 24L31 5"/>
-        <circle cx="49" cy="25" r="9"/><path class="torso" d="M49 34V60M34 48L49 38L64 48"/><path class="legs" d="M36 78L49 60L62 78"/>
-      </svg>
-      <div><div class="slots" aria-live="polite"></div><small class="misses"></small></div>
-    </div>
-    <p>Guess a letter or enter the password. Three misses lock the game for one minute. A wrong password counts as a miss.</p>
-    <div class="letters" role="group" aria-label="Guess a letter"></div>
-    <div class="entry"><input type="password" placeholder="Password" aria-label="Password" maxlength="40" autocapitalize="off" spellcheck="false" autocomplete="off"><button type="submit">Unlock</button></div>
-  </form>
-  <p role="status"></p>
-  <article hidden></article>
-</dialog>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/flag.js?v=2"></script>
-<script type="module" src="src/phone.js?v=23"></script>
+<script type="module" src="src/flag.js?v=4"></script>
+<script type="module" src="src/phone.js?v=25"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=29').catch(error => {
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=32').catch(error => {
   console.error(error);
   document.getElementById('startBtn').textContent = 'Room unavailable. Reload to retry.';
 }); };

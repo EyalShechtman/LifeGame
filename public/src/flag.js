@@ -1,3 +1,21 @@
+document.body.insertAdjacentHTML('beforeend', `<dialog id="flagStory" aria-labelledby="flagHeading">
+  <header><span>♦ &nbsp; The Card Room</span><button class="dismiss" type="button" aria-label="Close">✕</button></header>
+  <h2 id="flagHeading">Projects for the Mossad</h2>
+  <form hidden autocomplete="off">
+    <div class="puzzle">
+      <svg viewBox="0 0 70 92" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 88H45 M12 88V5H49V16 M12 24L31 5"/>
+        <circle cx="49" cy="25" r="9"/><path class="torso" d="M49 34V60M34 48L49 38L64 48"/><path class="legs" d="M36 78L49 60L62 78"/>
+      </svg>
+      <div><div class="slots" aria-live="polite"></div><small class="misses"></small></div>
+    </div>
+    <p>Guess a letter or enter the password. Three misses lock the game for one minute. A wrong password counts as a miss.</p>
+    <div class="letters" role="group" aria-label="Guess a letter"></div>
+    <div class="entry"><input type="password" placeholder="Password" aria-label="Password" maxlength="40" autocapitalize="off" spellcheck="false" autocomplete="off"><button type="submit">Unlock</button></div>
+  </form>
+  <p role="status"></p>
+  <article hidden></article>
+</dialog>`);
 // The guesses are part of a client-side puzzle. The encrypted story is
 // decrypted only on a complete answer, then removed when the dialog closes.
 const dialog = document.getElementById('flagStory');
@@ -78,71 +96,6 @@ function miss(){
   } else message.textContent=state.misses===2?'One miss left.':'Two misses left.';
   save();
 }
-// The two chambers voted on different sets of bills. Keep their scales separate.
-function scoreChart(chambers){
-  const figure=node('figure','');
-  const tabs=node('div','');
-  tabs.className='chambers';
-  const plot=node('div','');
-  plot.setAttribute('aria-live','polite');
-  const names=['House','Senate'];
-  function draw(index){
-    Array.from(tabs.children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
-    plot.replaceChildren();
-    const limit=index===0 ? 28 : 3;
-    const step=index===0 ? .5 : .1;
-    const bins=chambers[index].map(scores=>{
-      const counts=Array(Math.round(limit/step)+1).fill(0);
-      for(const score of scores) counts[Math.round(score/step)]++;
-      return counts;
-    });
-    const peak=Math.max(...bins.flat());
-    chambers[index].forEach((scores,party)=>{
-      const middle=Math.floor(scores.length/2);
-      const median=(scores[middle]+scores[Math.floor((scores.length-1)/2)])/2;
-      const row=node('div','');
-      row.className=party?'republican':'democrat';
-      const label=node('div','');
-      label.className='scoreLabel';
-      label.append(node('span',(party?'Republicans':'Democrats')+' · '+scores.length),node('strong','Median '+median.toFixed(1)));
-      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 420 76');
-      svg.setAttribute('aria-hidden','true');
-      const width=420/bins[party].length;
-      bins[party].forEach((count,i)=>{
-        if(!count) return;
-        const bar=document.createElementNS(svg.namespaceURI,'rect');
-        const height=72*count/peak;
-        bar.setAttribute('x',i*width+1);
-        bar.setAttribute('width',width-2);
-        bar.setAttribute('y',76-height);
-        bar.setAttribute('height',height);
-        bar.dataset.count=count;
-        const title=document.createElementNS(svg.namespaceURI,'title');
-        title.textContent=count+' at approximately '+(i*step).toFixed(1);
-        bar.append(title);
-        svg.append(bar);
-      });
-      row.append(label,svg);
-      plot.append(row);
-    });
-    const axis=node('div','');
-    axis.className='scoreAxis';
-    for(const value of (index===0?[0,7,14,21,28]:[0,1,2,3])) axis.append(node('span',value));
-    plot.append(axis);
-  }
-  names.forEach((name,i)=>{
-    const button=node('button',name);
-    button.type='button';
-    button.onclick=()=>draw(i);
-    tabs.append(button);
-  });
-  figure.append(node('figcaption','Weighted vote scores · September 2024'),tabs,plot,
-    node('p','Taller bars mean more lawmakers scored near that value. Higher scores indicate more support for Israel under my scoring system. Compare within each chamber.'));
-  draw(0);
-  return figure;
-}
-
 async function unlock(answer,run){
   const keyMaterial=await crypto.subtle.importKey('raw',encoder.encode(answer),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(data.salt),iterations:data.iterations,hash:'SHA-256'},keyMaterial,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -158,7 +111,23 @@ async function unlock(answer,run){
   for(const [heading,copy,url,results] of JSON.parse(new TextDecoder().decode(plain))){
     const section=node('section','');
     section.append(node('h3',heading),node('p',copy));
-    if(results) section.append(scoreChart(results));
+    if(results){
+      const launch=node('button','Explore the votes  →');
+      launch.style.cssText='display:block;width:100%;background:#e6c786;color:#101d2b;margin:14px 0 6px';
+      launch.onclick=async()=>{
+        launch.disabled=true;
+        launch.textContent='Opening records…';
+        try{
+          const {explore}=await import('./evaluator.js?v=2');
+          await explore(key,()=>session===run,copy);
+          launch.textContent='Explore the votes  →';
+        }catch{
+          launch.textContent='Couldn’t open records. Retry';
+        }finally{launch.disabled=false;}
+      };
+      section.append(node('p','154 representatives voted against the November funding bill and for the April bill. See who changed votes and compare the two proposals.'),launch);
+      if(document.body.hasAttribute('data-research')) launch.click();
+    }
     if(url){
       const link=node('a','View the project on GitHub ↗');
       link.href=url;link.target='_blank';link.rel='noopener';
@@ -218,7 +187,7 @@ export async function openFlag(done){
   message.textContent='Loading…';
   try{
     if(!crypto.subtle) throw Error();
-    data ??= await fetch('assets/flag.json?v=2').then(r=>r.json());
+    data ??= await fetch('assets/flag.json?v=4').then(r=>r.json());
     if(session!==run) return;
     board=data.slots.map(x=>x?'_':' ');
     for(const letter of state.guesses){
@@ -233,6 +202,8 @@ export async function openFlag(done){
     if(session===run) message.textContent='Couldn’t load the puzzle. Check your connection and reopen it over HTTPS.';
   }
 }
-document.getElementById('hmFlag').onclick=()=>openFlag();
+const trigger=document.getElementById('hmFlag');
+trigger.onclick=()=>openFlag();
+if(document.body.hasAttribute('data-research')) openFlag();
 
 if(location.hash==='#flag' && matchMedia('(pointer:coarse) and (orientation:portrait)').matches) openFlag();
