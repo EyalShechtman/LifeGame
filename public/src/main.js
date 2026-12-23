@@ -1,3 +1,5 @@
+import { fitFace, rigTail, rigArms, restoreArms, cue, perform } from './performance.js?v=2';
+import { skyline } from './skyline.js?v=1';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -8,8 +10,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=21';
-import { openStories, closeStories, storiesOpen } from './stories.js?v=21';
+import { PLAYERS, DEALER_LOOK, DOG_LOOK, CHAPTERS } from './content.js?v=23';
+import { openStories, closeStories, storiesOpen } from './stories.js?v=23';
 import { Chess } from './chess-engine.js';
 
 /* the room's canvas textures (name tags, signs, book spines) are drawn once at load, so wait for the web fonts first (capped so a slow font never blocks the room) */
@@ -48,6 +50,8 @@ const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerH
 let composer = null;
 if (!LITE){
   composer = new EffectComposer(renderer);
+  if (renderer.capabilities.isWebGL2 && renderer.getPixelRatio() < 1.5)
+    composer.renderTarget1.samples = composer.renderTarget2.samples = Math.min(2,renderer.capabilities.maxSamples);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), .16, .38, 1.18));
   composer.addPass(new OutputPass());
@@ -207,36 +211,14 @@ for (let i = 1; i < 5; i++){
 }
 
 /* rug under the table: an original medallion carpet, indigo and madder with a fringe */
-const rugTex = canvasTex(1024, 768, (g, w, h) => {
-  g.fillStyle = '#e8d9b4'; g.fillRect(0, 0, w, h);                                    // fringe
-  const band = (m, col) => { g.fillStyle = col; g.fillRect(m, m, w - 2 * m, h - 2 * m); };
-  band(22, '#5c1a1a'); band(40, '#c99a3e'); band(46, '#1b2440'); band(96, '#c99a3e'); band(102, '#6e1d22');
-  /* border motifs */
-  g.fillStyle = '#d9b46a';
-  for (let x = 70; x < w - 50; x += 46){ for (const y of [71, h - 71]){ g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 12, y); g.lineTo(x, y + 14); g.lineTo(x - 12, y); g.closePath(); g.fill(); } }
-  for (let y = 116; y < h - 90; y += 46){ for (const x of [71, w - 71]){ g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 12, y); g.lineTo(x, y + 14); g.lineTo(x - 12, y); g.closePath(); g.fill(); } }
-  /* field scatter */
-  g.fillStyle = 'rgba(214,170,100,.35)';
-  for (let y = 150; y < h - 140; y += 56) for (let x = 150 + (y / 56 % 2) * 28; x < w - 140; x += 56){ g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); }
-  /* corner spandrels */
-  g.fillStyle = '#1b2440';
-  for (const [sx, sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){ g.save(); g.translate(sx > 0 ? 102 : w - 102, sy > 0 ? 102 : h - 102); g.scale(sx, sy); g.beginPath(); g.moveTo(0, 0); g.lineTo(190, 0); g.quadraticCurveTo(90, 40, 0, 150); g.closePath(); g.fill(); g.restore(); }
-  /* medallion */
-  g.save(); g.translate(w / 2, h / 2);
-  const lobe = (r, col, n) => { g.fillStyle = col; g.beginPath(); for (let k = 0; k <= n * 8; k++){ const a = k / (n * 8) * Math.PI * 2, rr = r * (1 + .12 * Math.cos(a * n)); g.lineTo(Math.cos(a) * rr * 1.35, Math.sin(a) * rr); } g.fill(); };
-  lobe(190, '#c99a3e', 8); lobe(178, '#1b2440', 8); lobe(120, '#c99a3e', 6); lobe(110, '#6e1d22', 6); lobe(56, '#d9b46a', 4); lobe(44, '#1b2440', 4);
-  g.fillStyle = '#d9b46a'; for (const s of [-1, 1]){ g.beginPath(); g.moveTo(s * 250, 0); g.lineTo(s * 320, -26); g.lineTo(s * 380, 0); g.lineTo(s * 320, 26); g.closePath(); g.fill(); }
-  g.restore();
-  for (let i = 0; i < 9000; i++){ g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,240,220'},${rnd(0,.05)})`; g.fillRect(rnd(0,w), rnd(0,h), 2, 2); } // pile
-  for (let x = 0; x < w; x += 6){ g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x, 0, 2, 22); g.fillRect(x, h - 22, 2, 22); } // fringe threads
-});
-const rug = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.2), std({ map:rugTex, roughness:1, envMapIntensity:.1 }));
+const rugTex = artTex('assets/tabriz.webp');
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.2), std({ map:rugTex, bumpMap:LITE ? null : rugTex, bumpScale:.0018, roughness:1, envMapIntensity:.1 }));
 add(rug, 0, .004, .1, false).rotation.x = -Math.PI / 2;
 
 /* ---------------- poker table ---------------- */
 const TABLE_Y = 0.4, TRX = 1.0, TRZ = 0.62;
 const feltTex = canvasTex(512, 512, (g, w, h) => {
-  g.fillStyle = '#1b6443'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#104b38'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 26000; i++){ g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.05)'; g.fillRect(rnd(0,w), rnd(0,h), 1.5, 1.5); }
 }, [3, 3]);
 const feltMarks = canvasTex(1024, 640, (g, w, h) => {
@@ -261,7 +243,7 @@ const grain = canvasTex(512, 128, (g,w,h) => {
   g.putImageData(data,0,0);
 }, [10,1]);
 grain.colorSpace = THREE.NoColorSpace;
-const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .07, 18, 128), std({ color:'#361c13', bumpMap:LITE ? null : grain, bumpScale:.0016, roughness:.43, metalness:.05, envMapIntensity:.6 }));
+const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .07, 18, 128), std({ color:'#27130e', bumpMap:LITE ? null : grain, bumpScale:.0016, roughness:.43, metalness:.05, envMapIntensity:.6 }));
 rim.rotation.x = Math.PI / 2; rim.scale.set(TRX, TRZ, 1); rim.position.y = TABLE_Y + .01; rim.castShadow = true; table.add(rim);
 const trim = new THREE.Mesh(new THREE.TorusGeometry(1,.006,8,128), gildM);
 trim.rotation.x = Math.PI/2;
@@ -322,14 +304,14 @@ board.forEach((t, i) => {
 /* lamp over the table */
 const lampY = 2.65;
 /* the shade, cord, bulb and light cone are gone: just the light on the felt */
-const spot = new THREE.SpotLight('#ffdfb8', 22, 6, .82, .6, 1.85);
+const spot = new THREE.SpotLight('#ffdfb8', 17, 6, .82, .6, 1.85);
 spot.position.set(-.27, lampY - .05, .2); spot.target.position.set(0, 0, 0);
 spot.castShadow = true; spot.shadow.mapSize.setScalar(LITE ? 1024 : 2048); spot.shadow.normalBias = .002; spot.shadow.bias = -.00015; spot.shadow.radius = 4; spot.shadow.camera.near = .2; spot.shadow.camera.far = 6;
 scene.add(spot, spot.target);
 
 
-scene.add(new THREE.HemisphereLight('#adc8eb', '#63382b', .54));
-const fill = new THREE.PointLight('#ffbf91', 5, 10, 1.6); fill.position.set(0, 2.6, 3.6); scene.add(fill);
+scene.add(new THREE.HemisphereLight('#adc8eb', '#63382b', .34));
+const fill = new THREE.PointLight('#ffbf91', 3.3, 10, 1.6); fill.position.set(0, 2.6, 3.6); scene.add(fill);
 
 /* ---------------- back wall: flag, neon, sconces, wanted poster ---------------- */
 /* (now: the flag in a gilt shadow box, brass candle sconces, the house portrait of the dog, a draped window) */
@@ -346,12 +328,14 @@ const flagTex = canvasTex(880, 640, (g, w, h) => {
 const flagGeo = new THREE.PlaneGeometry(1.7, 1.24, 40, 24);
 const flagBase = flagGeo.attributes.position.array.slice();
 const flag = new THREE.Mesh(flagGeo, std({ map:flagTex, roughness:.85, side:THREE.DoubleSide }));
-add(flag, 0, 2.05, -RD / 2 + .12, true, true); flag.userData.act = 'projects';
-add(new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, 2.0, 16), gildM), 0, 2.68, -RD / 2 + .12, false, false).rotation.z = Math.PI / 2;
-[-1, 1].forEach(sx => { const k = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), gildM); add(k, sx * 1.0, 2.68, -RD / 2 + .12, false, false); });
+const flagX = 3.65;
+flag.scale.setScalar(.81);
+add(flag, flagX, 2.05, -RD / 2 + .12, true, true); flag.userData.act = 'projects';
+add(new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, 1.6, 16), gildM), flagX, 2.58, -RD / 2 + .12, false, false).rotation.z = Math.PI / 2;
+[-1, 1].forEach(sx => { const k = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), gildM); add(k, flagX + sx * .8, 2.58, -RD / 2 + .12, false, false); });
 /* gilt shadow box around the flag, dark velvet behind it */
 K.velvet.at = K.gilt.at = K.wood.at = WALLS.back;
-K.wood.box(2.24, 1.6, .03, 0, 2.05, .015);
+K.wood.box(1.74, 1.28, .03, flagX, 2.05, .015);
 const ornateFrame = (k, w, h, x, y, z, t = .09, d = .07) => {   // two-step moulding with corner blocks
   k.box(w, t, d, x, y + h / 2 - t / 2, z); k.box(w, t, d, x, y - h / 2 + t / 2, z);
   k.box(t, h - 2 * t, d, x - w / 2 + t / 2, y, z); k.box(t, h - 2 * t, d, x + w / 2 - t / 2, y, z);
@@ -361,7 +345,7 @@ const ornateFrame = (k, w, h, x, y, z, t = .09, d = .07) => {   // two-step moul
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) k.put(knob, x + sx * (w / 2 - t / 2), y + sy * (h / 2 - t / 2), z + d / 2, 0, 0, 0, 1, 1, .6);
   k.put(new THREE.SphereGeometry(t * .7, 12, 8), x, y + h / 2 + t * .15, z + d * .2, 0, 0, 0, 1.6, .9, .5); // cartouche on top
 };
-ornateFrame(K.gilt, 2.34, 1.7, 0, 2.05, .05, .11, .1);
+ornateFrame(K.gilt, 1.84, 1.38, flagX, 2.05, .05, .11, .1);
 /* picture light above the flag */
 const picLight = (at, x, y, w, spread = 1.3) => {
   K.gilt.at = at; K.gilt.box(w, .045, .06, x, y, .2); K.gilt.box(.025, .025, .18, x, y + .03, .1); K.gilt.put(new THREE.CylinderGeometry(.035, .035, .015, 16), x, y + .03, .01, Math.PI / 2);
@@ -370,12 +354,12 @@ const picLight = (at, x, y, w, spread = 1.3) => {
 };
 const envBulbs = []; // matrices of small glowing elements (candle flames, picture-light tubes), drawn as one instanced mesh
 function glowBit(at, x, y, z, sx, sy, sz){ const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz)); if (at) m.premultiply(at); envBulbs.push(m); }
-picLight(WALLS.back, 0, 2.98, .9);
+picLight(WALLS.back, flagX, 2.87, .9);
 function plaque(text, w = 1.2){
   const t = canvasTex(512, 96, (g, W, H) => { g.fillStyle = '#c99a3e'; g.fillRect(0, 0, W, H); g.strokeStyle = '#7a5a1c'; g.lineWidth = 4; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = '#1c120b'; g.font = '700 40px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W/2, H/2 + 2); });
   return new THREE.Mesh(new THREE.BoxGeometry(w, w * 96 / 512, .015), [0,0,0,0, std({ map:t, metalness:.6, roughness:.35, envMapIntensity:1 }), 0].map(m => m || std({ color:'#a37b2c', metalness:.8, roughness:.3 })));
 }
-add(plaque('BEHIND THE FLAG · PROJECTS', 1.05), 0, 1.25, -RD / 2 + .045, false, false);
+add(plaque('PROJECTS', .69), flagX, 1.24, -RD / 2 + .045, false, false);
 
 /* the neon sign is gone. neonMat stays (the loop flickers it) and now drives the fireplace flames. */
 const flameTex = canvasTex(128, 256, (g, w, h) => {
@@ -405,9 +389,9 @@ function sconce(at, x, y){
   wallGlow(at, x, y + .12, .95, 1.25);
   K.gilt.at = K.shade.at = K.candle.at = null;
 }
-[-1.55, 1.55].forEach(x => {
+[-2.59, 2.59].forEach(x => {
   sconce(WALLS.back, x, 2.05);
-  const l = new THREE.PointLight('#ffc07a', 5, 4.5, 1.6); l.position.set(x, 2.1, -RD / 2 + .35); scene.add(l);
+  const l = new THREE.PointLight('#ffb268', 2.4, 4.5, 1.6); l.position.set(x, 2.1, -RD / 2 + .35); scene.add(l);
 });
 
 /* the house portrait: the real dog, oil-on-canvas look, heavy gilt frame */
@@ -417,7 +401,7 @@ const portraitTex = canvasTex(512, 660, (g, w, h) => {
   for (let i = 0; i < 2200; i++){ g.strokeStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,210,150'},${rnd(0,.05)})`; g.lineWidth = rnd(1, 3); const x = rnd(0, w), y = rnd(0, h); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-14, 14), y + rnd(-6, 6)); g.stroke(); }
   g.fillStyle = 'rgba(80,20,20,.55)'; g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * .62); g.quadraticCurveTo(w * .25, h * .55, w * .3, h); g.fill(); // a drape painted behind the sitter
 });
-const portrait = add(new THREE.Mesh(new THREE.PlaneGeometry(.86, 1.11), std({ map:portraitTex, roughness:.55, envMapIntensity:.3 })), -3.1, 1.92, -RD / 2 + .05, false, true);
+const portrait = add(new THREE.Mesh(new THREE.PlaneGeometry(.86, 1.11), std({ map:portraitTex, roughness:.55, envMapIntensity:.3 })), -3.65, 1.92, -RD / 2 + .05, false, true);
 { const img = new Image(); img.onload = () => {
   const g = portraitTex.image.getContext('2d'), w = 512, h = 660;
   g.drawImage(img, 120, 0, 800, 1010, 46, 110, 420, 530);                 // head and shoulders
@@ -425,123 +409,30 @@ const portrait = add(new THREE.Mesh(new THREE.PlaneGeometry(.86, 1.11), std({ ma
   g.fillStyle = v; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(120,70,20,.12)'; g.fillRect(0, 0, w, h); // varnish
   portraitTex.needsUpdate = true;
 }; img.src = 'assets/dog.webp'; }
-K.gilt.at = WALLS.back; ornateFrame(K.gilt, 1.12, 1.37, -3.1, 1.92, .05, .12, .09);
-picLight(WALLS.back, -3.1, 2.72, .6, .9);
-add(plaque('THE HOUSE · [DOG’S NAME]', .7), -3.1, 1.15, -RD / 2 + .045, false, false);
+K.gilt.at = WALLS.back; ornateFrame(K.gilt, 1.12, 1.37, -3.65, 1.92, .05, .12, .09);
+picLight(WALLS.back, -3.65, 2.72, .6, .9);
+add(plaque('TOFEE', .7), -3.65, 1.15, -RD / 2 + .045, false, false);
 
-/* a tall window onto Seattle at golden hour, velvet drapes on a gilt pole.
-   The view is four painted layers at real distances (Mount Rainier, Elliott Bay, downtown with the Space Needle,
-   the rooftops below). The shader finds where each view ray meets each layer, so near rooftops slide past the
-   frame while the mountain stays put: real parallax, no extra geometry. Layers are painted in "slope" space:
-   x = sideways / depth, y = up / depth, across x -2.5…2.5 and y -1…0.8. */
-const SEA = { W:2048, H:820, x0:-1, x1:1, y0:-.45, y1:.35 };
-/* drawing coordinates are spread out for easy authoring, then squeezed into the window's real view (x .28, y .6) */
-const seaX = sx => ((sx * .28 + .3) - SEA.x0) / (SEA.x1 - SEA.x0) * SEA.W, seaY = sy => (SEA.y1 - sy * .6) / (SEA.y1 - SEA.y0) * SEA.H;
-const SUN = [-2.4, .14], SUN_VIEW = [SUN[0] * .28 + .3, SUN[1] * .6];
-function seaLayer(draw){ const t = canvasTex(SEA.W, SEA.H, draw); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; return t; }
-function seattleView(){
-  const ridge = (g, pts, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(seaX(pts[0][0]), SEA.H); for (const [x, y] of pts) g.lineTo(seaX(x), seaY(y)); g.lineTo(seaX(pts[pts.length - 1][0]), SEA.H); g.fill(); };
-  const noisy = (x0, x1, base, amp, step, ph) => { const out = []; for (let x = x0; x <= x1 + 1e-6; x += step) out.push([x, base + amp * (Math.sin(x * 7 + ph) * .5 + Math.sin(x * 19 + ph * 2) * .3 + Math.sin(x * 41 + ph) * .2)]); return out; };
-  /* 1. far: the Cascades and Mount Rainier in alpenglow */
-  const far = seaLayer((g) => {
-    ridge(g, noisy(-4.6, 3.3, .012, .012, .01, 1), 'rgba(122,104,150,.9)');
-    const peak = [.13, .1], L = .45, R = .5;                         // behind downtown, framed by the window from the room's opening view
-    const body = new Path2D(); body.moveTo(seaX(peak[0] - L), seaY(-.005));
-    for (let k = 0; k <= 1.0001; k += .02){ const x = peak[0] - L + L * k; body.lineTo(seaX(x), seaY(-.005 + (peak[1] + .005) * Math.pow(k, 2.2) + Math.sin(k * 40) * .002)); }
-    for (let k = 0; k <= 1.0001; k += .02){ const x = peak[0] + R * k; body.lineTo(seaX(x), seaY(peak[1] - (peak[1] + .005) * Math.pow(k, .55) + Math.sin(k * 33) * .002)); }
-    body.closePath();
-    const gr = g.createLinearGradient(seaX(peak[0] - .3), 0, seaX(peak[0] + .3), 0); gr.addColorStop(0, '#f6b79a'); gr.addColorStop(.48, '#e99a8a'); gr.addColorStop(.52, '#9a7fa6'); gr.addColorStop(1, '#7b6a96');
-    g.fillStyle = gr; g.fill(body);
-    g.save(); g.clip(body);                                          // snowline: lower slopes fade into the haze
-    const lo = g.createLinearGradient(0, seaY(.07), 0, seaY(-.005)); lo.addColorStop(0, 'rgba(120,100,140,0)'); lo.addColorStop(1, 'rgba(120,100,140,.95)'); g.fillStyle = lo; g.fillRect(0, seaY(.07), SEA.W, seaY(-.005) - seaY(.07));
-    g.strokeStyle = 'rgba(255,236,220,.5)'; g.lineWidth = 2;          // glacier streaks on the lit face
-    for (let i = 0; i < 14; i++){ const x = peak[0] - rnd(.02, .35); g.beginPath(); g.moveTo(seaX(x), seaY(peak[1] - (peak[0] - x) * .2)); g.lineTo(seaX(x - rnd(.02, .08)), seaY(.06)); g.stroke(); }
-    g.restore();
-    ridge(g, noisy(-4.6, 3.3, -.004, .01, .008, 4), 'rgba(98,86,126,.95)');
-  });
-  /* 2. Elliott Bay: water from the far shore down, a gold path under the sun */
-  const bay = seaLayer((g) => {
-    const wy = -.03, w = g.createLinearGradient(0, seaY(wy), 0, SEA.H); w.addColorStop(0, '#e6a982'); w.addColorStop(.08, '#9c7d95'); w.addColorStop(.4, '#38506e'); w.addColorStop(1, '#16223a');
-    g.fillStyle = w; g.fillRect(0, seaY(wy), SEA.W, SEA.H - seaY(wy));
-    for (let i = 0; i < 1400; i++){ const y = rnd(wy - .7, wy - .004), spread = .05 + (wy - y) * .5, x = SUN[0] + (Math.random() - .5) * spread * 2;
-      const a = Math.max(0, 1 - Math.abs(x - SUN[0]) / spread) * rnd(.25, .8); g.fillStyle = `rgba(255,${190 + rnd(0, 50) | 0},120,${a})`; g.fillRect(seaX(x), seaY(y), rnd(4, 18) * (1 + (wy - y) * 3), 1.5 + (wy - y) * 3); }
-    for (let i = 0; i < 500; i++){ const y = rnd(wy - .8, wy - .01); g.fillStyle = `rgba(255,220,190,${rnd(.03, .1)})`; g.fillRect(seaX(rnd(-4.6, 3.3)), seaY(y), rnd(10, 40), 1); }
-    ridge(g, [[-4.6, -.024], ...noisy(-4.6, -1.9, -.02, .008, .01, 2), [-1.9, -.03]], '#4a3e5e');      // West Seattle
-    ridge(g, [[1.9, -.03], ...noisy(1.9, 3.3, -.018, .006, .01, 5)], '#4a3e5e');                     // Beacon Hill
-  });
-  /* 3. downtown: towers with sun on their west faces, the Space Needle, the Great Wheel on the waterfront */
-  const city = seaLayer((g) => {
-    const base = -.085;
-    /* the skyline is drawn at authoring scale, then shrunk to 36% around its middle and moved to where the window
-       sits from the room's opening view (slope x ~.33), so the Needle, the towers and the Wheel all fit in the frame */
-    const HERO = .36, PX = seaX(-1.045), TX = seaX(.075), PY = seaY(base);
-    g.translate(TX, PY); g.scale(HERO, HERO); g.translate(-PX, -PY);
-    g.fillStyle = '#3a2c44'; g.fillRect(seaX(-1.65), seaY(base), seaX(-.5) - seaX(-1.65), seaY(base - .012) - seaY(base));      // the waterfront
-    const towers = []; let x = -1.33; while (x < -.8){ const w = rnd(.055, .11), mid = 1 - Math.abs(x + 1.07) / .36; towers.push([x, w, .05 + Math.max(0, mid) * rnd(.08, .24)]); x += w + rnd(.003, .012); }
-    towers.push([-1.15, .09, .36], [-1.03, .085, .3], [-1.26, .08, .27], [-.92, .075, .24]);                                  // Columbia Center and friends
-    towers.sort((a, b) => a[2] - b[2]).reverse();
-    for (const [x0, w, h] of towers){
-      const X0 = seaX(x0), X1 = seaX(x0 + w), Y = seaY(base + h), B = seaY(base);
-      const f = g.createLinearGradient(X0, 0, X1, 0); f.addColorStop(0, '#d58a5e'); f.addColorStop(.18, '#5a3e52'); f.addColorStop(1, '#2a2036'); g.fillStyle = f; g.fillRect(X0, Y, X1 - X0, B - Y);
-      if (Math.random() < .5){ g.fillStyle = 'rgba(255,190,120,.35)'; g.fillRect(X0 + 2, Y + 4, (X1 - X0) * .35, (B - Y) * rnd(.2, .6)); }   // sun on the glass
-      for (let yy = Y + 6; yy < B - 4; yy += 7) for (let xx = X0 + 4; xx < X1 - 3; xx += 6) if (Math.random() < .14){ g.fillStyle = `rgba(255,${200 + rnd(0, 40) | 0},140,${rnd(.4, .9)})`; g.fillRect(xx, yy, 2.5, 3); }
-    }
-    /* the Space Needle: three-legged waist, the saucer, the spire */
-    const nx = -1.45, nb = base, top = .27; g.fillStyle = '#2a2034'; g.strokeStyle = '#2a2034'; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(seaX(nx - .045), seaY(nb)); g.quadraticCurveTo(seaX(nx - .004), seaY(nb + .17), seaX(nx - .016), seaY(top)); g.lineTo(seaX(nx + .016), seaY(top)); g.quadraticCurveTo(seaX(nx + .004), seaY(nb + .17), seaX(nx + .045), seaY(nb)); g.closePath(); g.fill();
-    g.beginPath(); g.ellipse(seaX(nx), seaY(top + .016), seaX(.11) - seaX(0), seaY(0) - seaY(.016), 0, 0, Math.PI * 2); g.fill();
-    g.fillRect(seaX(nx - .05), seaY(top + .036), seaX(.1) - seaX(0), seaY(top + .014) - seaY(top + .036));
-    g.fillStyle = '#e9a070'; g.fillRect(seaX(nx - .11), seaY(top + .02), seaX(.05) - seaX(0), seaY(top + .01) - seaY(top + .02));   // sunlit rim
-    g.fillStyle = '#2a2034'; g.fillRect(seaX(nx - .006), seaY(top + .12), seaX(.012) - seaX(0), seaY(top + .036) - seaY(top + .12));
-    g.fillStyle = '#ffdca0'; g.beginPath(); g.arc(seaX(nx), seaY(top + .122), 3, 0, Math.PI * 2); g.fill();
-    /* the Great Wheel */
-    const wx = seaX(-.64), wy = seaY(base + .045), wr = seaY(0) - seaY(.045); g.strokeStyle = '#3a2c40'; g.lineWidth = 2; g.beginPath(); g.arc(wx, wy, wr, 0, Math.PI * 2); g.stroke();
-    for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr); g.stroke(); g.fillStyle = '#ffd59a'; g.fillRect(wx + Math.cos(a) * wr - 1.5, wy + Math.sin(a) * wr - 1.5, 3, 3); }
-  });
-  /* 4. near: the rooftops just below the room */
-  const near = seaLayer((g) => {
-    let x = -4.6; while (x < 3.3){ const w = rnd(.35, 1), top = rnd(-.78, -.6);
-      const f = g.createLinearGradient(0, seaY(top), 0, SEA.H); f.addColorStop(0, '#3a2a30'); f.addColorStop(1, '#140e14'); g.fillStyle = f; g.fillRect(seaX(x), seaY(top), seaX(x + w) - seaX(x), SEA.H - seaY(top));
-      g.fillStyle = 'rgba(240,150,90,.55)'; g.fillRect(seaX(x), seaY(top), seaX(x + w) - seaX(x), 3);                       // sun along the parapet
-      for (let yy = seaY(top) + 14; yy < SEA.H - 6; yy += 16) for (let xx = seaX(x) + 8; xx < seaX(x + w) - 8; xx += 14) if (Math.random() < .2){ g.fillStyle = `rgba(255,200,130,${rnd(.4, .85)})`; g.fillRect(xx, yy, 6, 8); }
-      if (Math.random() < .3){ const tx = seaX(x + w * .6), ty = seaY(top); g.fillStyle = '#1c1418'; g.fillRect(tx - 10, ty - 34, 20, 26); g.beginPath(); g.moveTo(tx - 13, ty - 34); g.lineTo(tx, ty - 48); g.lineTo(tx + 13, ty - 34); g.fill(); g.fillRect(tx - 8, ty - 8, 3, 8); g.fillRect(tx + 5, ty - 8, 3, 8); }   // a wooden water tank
-      x += w; }
-  });
-  const lin = h => new THREE.Color(h);   // THREE.Color parses hex as sRGB and stores linear
-  return new THREE.ShaderMaterial({
-    uniforms:{ uFar:{ value:far }, uBay:{ value:bay }, uCity:{ value:city }, uNear:{ value:near },
-      uSun:{ value:new THREE.Vector2(...SUN_VIEW) }, uHor:{ value:lin('#ffc58a') }, uMid:{ value:lin('#f1906a') }, uHigh:{ value:lin('#8a6a9c') }, uTop:{ value:lin('#2e3f6e') } },
-    vertexShader:`varying vec3 vP; varying vec3 vC;
-      void main(){ vP = position; vC = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader:`uniform sampler2D uFar, uBay, uCity, uNear; uniform vec2 uSun; uniform vec3 uHor, uMid, uHigh, uTop; varying vec3 vP; varying vec3 vC;
-      vec4 layer(sampler2D t, vec2 s, float d){ vec2 q = s + vP.xy / d; return texture2D(t, vec2((q.x + 1.) / 2., (q.y + .45) / .8)); }
-      void main(){
-        vec3 dir = normalize(vP - vC); vec2 s = dir.xy / max(-dir.z, .05);
-        s.y += vC.y / max(vC.z, .3) - .02;   // the horizon sits at the window's middle whatever your eye height; sideways parallax stays real
-        vec3 c = mix(uHor, uMid, smoothstep(.0, .08, s.y)); c = mix(c, uHigh, smoothstep(.06, .2, s.y)); c = mix(c, uTop, smoothstep(.18, .45, s.y));
-        float ds = length(s - uSun); c += vec3(1., .72, .42) * (exp(-ds * 60.) * .9 + exp(-ds * 12.) * .35) + vec3(1., .95, .8) * smoothstep(.011, .008, ds) * 2.;
-        vec4 L = layer(uFar, s, 6000.); c = mix(c, L.rgb, L.a);
-        L = layer(uBay, s, 1800.); c = mix(c, L.rgb, L.a);
-        L = layer(uCity, s, 420.); c = mix(c, L.rgb, L.a);
-        L = layer(uNear, s, 6.); c = mix(c, L.rgb, L.a);
-        gl_FragColor = vec4(c * 1.05, 1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  });
-}
+/* Picture window overlooking Seattle. The frame projects beyond the wainscot. */
+const glassPane = skyline(4.12,2.04,LITE);
 {
-  const WX = 3.1, WY = 1.95, WW = 1.15, WH = 1.85;
-  add(new THREE.Mesh(new THREE.PlaneGeometry(WW, WH), seattleView()), WX, WY, -RD / 2 + .015, false, false);
-  /* golden light from the window: a soft warm spill across the floor */
-  const sunIn = new THREE.SpotLight('#a2caff', 20, 9, .83, .68, 1.4); sunIn.position.set(WX, WY + .4, -RD / 2 + .3); sunIn.target.position.set(WX - .9, 0, -RD / 2 + 3.2); scene.add(sunIn, sunIn.target);
-  floorGlow(WX - .5, -RD / 2 + 1.6, 1.6, 2.2);
+  const WX=0, WY=1.88, WW=4.12, WH=2.04;
+  add(glassPane, WX, WY, -RD/2+.14, false, false);
+  const sky = new THREE.SpotLight('#92bbff', 26, 9, .99, .65, 1.75);
+  sky.position.set(0,2.42,-4.24);
+  sky.target.position.set(.15,.38,-.55);
+  scene.add(sky,sky.target);
   K.wood.at = K.gilt.at = K.velvet.at = WALLS.back;
-  ornateFrame(K.wood, WW + .16, WH + .16, WX, WY, .04, .08, .07);
-  K.wood.box(.03, WH, .03, WX, WY, .03); K.wood.box(WW, .03, .03, WX, WY + .3, .03); K.wood.box(WW, .03, .03, WX, WY - .35, .03); // glazing bars
-  K.wood.box(WW + .3, .05, .16, WX, WY - WH / 2 - .1, .08);     // sill
-  K.gilt.put(new THREE.CylinderGeometry(.018, .018, WW + .9, 12), WX, 3.0, .2, 0, 0, Math.PI / 2);
-  for (const s of [-1, 1]) K.gilt.put(new THREE.SphereGeometry(.04, 12, 8), WX + s * (WW / 2 + .45), 3.0, .2);
+  ornateFrame(K.wood,WW+.18,WH+.16,WX,WY,.14,.09,.12);
+  for (const sign of [-1,1]){
+    K.wood.box(.038,WH,.045,sign*1.47,WY,.17);
+    K.gilt.box(.006,WH,.006,sign*1.47,WY,.195);
+    K.gilt.box(WW,.012,.023,0,WY+sign*(WH/2-.012),.16);
+  }
+  K.wood.box(WW,.035,.045,WX,2.66,.17);
+  K.wood.box(WW+.28,.065,.34,WX,.78,.17);
+  K.gilt.box(WW+.28,.009,.012,WX,.78,.342);
+  K.gilt.put(new THREE.CylinderGeometry(.018,.018,WW+.9,12),WX,3.04,.24,0,0,Math.PI/2);
   /* drapes: pleated planes, gathered with a tassel tie-back */
   for (const s of [-1, 1]){
     const dg = new THREE.PlaneGeometry(.6, 3.0, 24, 30), pa = dg.attributes.position;
@@ -552,12 +443,12 @@ function seattleView(){
       pa.setX(i, x + (s < 0 ? -1 : 1) * (1 - gather) * .1); pa.setZ(i, Math.sin(u * Math.PI * 7) * .035 * (1.2 - v * .4) + .1);
     }
     dg.computeVertexNormals();
-    K.velvet.put(dg, WX + s * (WW / 2 + .2), 1.5, .08);
-    K.gilt.put(new THREE.TorusGeometry(.05, .012, 6, 16), WX + s * (WW / 2 + .2), 1.25, .14, 0, Math.PI / 2, 0);
-    K.gilt.put(new THREE.ConeGeometry(.03, .12, 10), WX + s * (WW / 2 + .26), 1.12, .16);
+    K.velvet.put(dg, WX + s * (WW / 2 + .2), 1.5, .18);
+    K.gilt.put(new THREE.TorusGeometry(.05, .012, 6, 16), WX + s * (WW / 2 + .2), 1.25, .26, 0, Math.PI / 2, 0);
+    K.gilt.put(new THREE.ConeGeometry(.03, .12, 10), WX + s * (WW / 2 + .26), 1.12, .28);
   }
-  K.velvet.box(WW + .7, .28, .06, WX, 2.92, .24);                // pelmet
-  K.gilt.box(WW + .72, .025, .07, WX, 2.79, .24);
+  K.velvet.box(WW + .7, .18, .06, WX, 2.99, .33);                // pelmet
+  K.gilt.box(WW + .72, .025, .07, WX, 2.9, .33);
   K.wood.at = K.gilt.at = K.velvet.at = null;
 }
 K.velvet.at = K.gilt.at = K.wood.at = null;
@@ -755,7 +646,7 @@ K.green = kit(greenGlassM);
   K.gilt.at = at; ornateFrame(K.gilt, 1.4, 1.11, FX, 1.85, .05, .12, .09); K.gilt.at = null;
   picLight(at, FX, 2.55, .6, .8);
   /* hearth rug, club chairs, a wine table, a standard lamp */
-  const hr = add(new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.9), std({ map:rugTex, roughness:1, envMapIntensity:.1 })), 3.85, .006, FX, false); hr.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+  const hr = add(new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.9), std({ map:rugTex, bumpMap:LITE ? null : rugTex, bumpScale:.0018, roughness:1, envMapIntensity:.1 })), 3.85, .006, FX, false); hr.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
   const clubChair = (x, z, ry) => {
     K.leather.at = K.wood.at = K.gilt.at = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1));
     K.leather.put(new RoundedBoxGeometry(.62, .16, .58, 4, .05), 0, .12, 0);         // base
@@ -1052,7 +943,7 @@ Object.values(K).forEach(k => k.done());
 /* ---------------- the empty chair (your seat) ---------------- */
 const SEAT = new THREE.Vector3(0, 0, TRZ + .38);
 const chair = new THREE.Group();
-const leather = std({ color:'#7e1f2a', roughness:.45, envMapIntensity:.5 }), darkWood = std({ color:'#1d0f06', roughness:.4 });
+const leather = std({ color:'#541f21', bumpMap:LITE ? null : grain,bumpScale:.002, roughness:.49, envMapIntensity:.5 }), darkWood = std({ color:'#1d0f06', roughness:.4 });
 /* card-room armchair, sized for a dog: padded leather seat and tufted back, walnut arms, turned legs, brass studs */
 const walnut = std({ color:'#3a1d0c', roughness:.35, envMapIntensity:.6 }), brass = std({ color:'#c9a24a', metalness:1, roughness:.3 });
 const cAdd = (geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; chair.add(m); return m; };
@@ -1079,7 +970,7 @@ seatRing.rotation.x = -Math.PI / 2; seatRing.position.set(SEAT.x, .01, SEAT.z + 
 
 /* ---------------- interactables ---------------- */
 const SPOTS = [
-  { id:'projects', pos:new THREE.Vector3(0, 0, -RD / 2 + .9), r:1.3, label:'see all projects' },
+  { id:'projects', pos:new THREE.Vector3(flagX, 0, -RD / 2 + .9), r:1.3, label:'see all projects' },
   { id:'soccer', pos:new THREE.Vector3(-RW / 2 + .9, 0, -1.6), r:1.3, label:'see soccer photos' },
   { id:'piano', pos:new THREE.Vector3(PN.seat.x - .55, 0, PN.z), r:.8, label:'play the piano', dot:'#8be08b' },
   { id:'sit', pos:SEAT.clone().add(new THREE.Vector3(0, 0, .5)), r:.85, label:'join the table' }
@@ -1173,7 +1064,7 @@ function recolor(tex, look, key){
 }
 /* sleeves and sides of the shirt become the jacket cloth: bright, unsaturated texels inside the jacket area take the suit colour */
 function dressJacket(mat, hex, pantsHex){
-  const suit = new THREE.Color(hex), pants = new THREE.Color(pantsHex);
+  const suit = new THREE.Color(hex).multiplyScalar(.67), pants = new THREE.Color(pantsHex);
   mat.customProgramCacheKey = () => 'jacket';
   mat.onBeforeCompile = sh => {
     sh.uniforms.uSuit = { value:suit }; sh.uniforms.uPants = { value:pants };
@@ -1186,8 +1077,8 @@ function dressJacket(mat, hex, pantsHex){
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012, .011, .012) * clamp(L / .4, .6, 2.5), smoothstep(2.4, 2.6, vJacket)); }`);
   };
 }
-const collarFold = new THREE.TorusGeometry(.092,.017,10,32);
-function makeCharacter(look, cast, tint){
+const collarFold = new THREE.TorusGeometry(.089,.013,10,32);
+function makeCharacter(look, cast, tint, id){
   const model = SkeletonUtils.clone(baseScene);
   model.scale.setScalar(charScale); model.position.copy(charOffset);
   const meshes = [];
@@ -1202,7 +1093,7 @@ function makeCharacter(look, cast, tint){
   // A rolled collar bridges the gap between the separately rigged head and jacket.
   const collar = new THREE.Mesh(sph, std({color:look?.vest || '#3a3526',roughness:.86}));
   collar.position.set(0,.653,0);
-  collar.scale.set(.104,.066,.097);
+  collar.scale.set(.1,.061,.095);
   hm.add(collar);
   const fold = new THREE.Mesh(collarFold, collar.material);
   fold.position.set(0,.647,0);
@@ -1216,6 +1107,9 @@ function makeCharacter(look, cast, tint){
   const c = { group:g, body, model, head:hm, meshes, mixer, acts, w, want:{ idle:1 }, rate:6,
     aim:[[bone(/spine2$/i), .2], [bone(/neck$/i), .35], [hb, .45]], headBone:hb, lookAt:null, yaw:0, pitch:0, yv:0, pv:0, glance:rnd(1, 4), glanceAt:null };
   w.idle = 1; acts.idle.setEffectiveWeight(1);
+  fitFace(c,look,id);
+  if(id==='tofee') rigTail(c);
+  else if(id!=='bar' && id!=='chess') rigArms(c);
   chars.push(c); g.userData.char = c;
   return g;
 }
@@ -1227,7 +1121,7 @@ function aimHead(c, forced, dt, g){
   const dh = dogHead(), dx = dh.x - g.position.x, dz = dh.z - g.position.z, dist = Math.hypot(dx, dz);
   const fwd = Math.atan2(dx, dz) - g.rotation.y, ang = Math.abs(Math.atan2(Math.sin(fwd), Math.cos(fwd)));
   const lim = c.watching ? [3, 2.1] : [2.6, 1.6];
-  c.watching = (mode === 'walk' || mode === 'modal') && dist < lim[0] && ang < lim[1];
+  c.watching = c !== dogChar && (mode === 'walk' || mode === 'modal') && dist < lim[0] && ang < lim[1];
   if (c.watching){ c.lookAt = dh; c.glance = rnd(1.5, 3); return; }
   c.glance -= dt;
   if (c.glance <= 0){
@@ -1246,6 +1140,7 @@ function tickChar(c, dt){
   for (const k in c.acts){ const tgt = c.want[k] || 0; c.w[k] += (tgt - c.w[k]) * Math.min(1, dt * c.rate); c.acts[k].setEffectiveWeight(c.w[k]); }
   /* undo last frame's head turn first: bones the clips don't key would otherwise keep adding it up and spin */
   for (const [bn] of c.aim) if (bn && bn.userData.pre) bn.quaternion.copy(bn.userData.pre);
+  restoreArms(c);
   c.mixer.update(dt);
   for (const [bn] of c.aim) if (bn) (bn.userData.pre || (bn.userData.pre = new THREE.Quaternion())).copy(bn.quaternion);
   /* head turns: spine, neck and head share the turn toward whatever the character is looking at */
@@ -1255,6 +1150,12 @@ function tickChar(c, dt){
     c.headBone.getWorldPosition(_v1); c.group.worldToLocal(_v1); _v2.copy(c.lookAt); c.group.worldToLocal(_v2); _v2.sub(_v1);
     ty = THREE.MathUtils.clamp(Math.atan2(_v2.x, _v2.z), -1.15, 1.15);
     tp = THREE.MathUtils.clamp(Math.atan2(_v2.y, Math.hypot(_v2.x, _v2.z)), -.45, .35);
+  }
+  const reaction=c.performance;
+  if (reaction.beat && !reducedMotion.matches){
+    const phase=1-reaction.beat/reaction.life;
+    tp-=Math.sin(phase*Math.PI)*.18;
+    ty+=Math.sin(phase*2*Math.PI)*.055;
   }
   /* critically damped spring: quick to start, no drift, no overshoot */
   const W = 10, h = Math.min(dt, .033);
@@ -1302,7 +1203,7 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
   const hipsTrack = c => c.tracks.find(t => /hips\.position$/i.test(t.name));
   const lift = hipsTrack(clips.idle).values[1] - hipsBone.position.y;
   for (const k in clips){ const tr = hipsTrack(clips[k]); if (tr) for (let i = 1; i < tr.values.length; i += 3) tr.values[i] -= lift; }
-  baseScene.traverse(o => { if (o.isMesh){ const m = o.material; m.color.setScalar(.82); m.metalness = 0; m.roughness = .85; m.envMapIntensity = .35; if (m.map){ m.map.colorSpace = THREE.SRGBColorSpace; m.map.anisotropy = 8; } } });
+  baseScene.traverse(o => { if (o.isMesh){ const m = o.material; m.color.setScalar(.82); m.metalness = 0; m.roughness = .83; m.envMapIntensity = .35; if (m.map){ m.map.colorSpace = THREE.SRGBColorSpace; m.map.anisotropy = 8; } } });
   /* scale the rest pose to 1 unit tall, feet on the floor, centred */
   baseScene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(baseScene), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
@@ -1334,10 +1235,10 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
     g.setAttribute('jacket', new THREE.BufferAttribute(jk, 1)); }
   /* line the new head up with the old one: same crown, same centre */
   let hsrc = null; headGltf.scene.traverse(o => { if (o.isMesh) hsrc = o; });
-  headGeo = toCreasedNormals(hsrc.geometry, Math.PI / 2.3); headMat = hsrc.material; headMat.map.colorSpace = THREE.SRGBColorSpace; headMat.map.anisotropy = 8; headMat.color.setScalar(.78); headMat.roughness = .86; headMat.metalness = 0; headMat.envMapIntensity = .35;
+  headGeo = toCreasedNormals(hsrc.geometry, Math.PI / 2.3); headMat = hsrc.material; headMat.map.colorSpace = THREE.SRGBColorSpace; headMat.map.anisotropy = 8; headMat.color.setScalar(.83); headMat.roughness = .86; headMat.metalness = 0; headMat.envMapIntensity = .35;
   headGeo.computeBoundingBox(); const nb = headGeo.boundingBox;
   headShift.set((headBox.min.x + headBox.max.x) / 2 - (nb.min.x + nb.max.x) / 2 * HEAD_SCALE, headBox.max.y - nb.max.y * HEAD_SCALE, (headBox.min.z + headBox.max.z) / 2 - (nb.min.z + nb.max.z) / 2 * HEAD_SCALE);
-  const d = makeCharacter(DOG_LOOK, true); dogChar = d.userData.char; dog.add(d);
+  const d = makeCharacter(DOG_LOOK, true, false, 'tofee'); dogChar = d.userData.char; dog.add(d);
   emberMark = new THREE.Object3D(); emberMark.position.copy(EMBER_AT); dogChar.head.add(emberMark);
   /* The dog, the dealer and seven guests. */
   const SLOTS = 9, DEALER_SLOT = 3, slotAngle = k => Math.PI / 2 + (k + 1) * (2 * Math.PI / SLOTS);
@@ -1348,7 +1249,7 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
     return { x, z };
   };
   { const { x, z } = seatAt(DEALER_SLOT);
-    const c = makeCharacter(DEALER_LOOK, false, true), dc = c.userData.char;
+    const c = makeCharacter(DEALER_LOOK, !LITE, true, 'dealer'), dc = c.userData.char;
     c.position.set(x, 0, z); c.rotation.y = Math.atan2(-x, -z); scene.add(c);
     pose(dc, { sitidle:1 }); dc.w.idle = 0; dc.w.sitidle = 1; dc.acts.sitidle.timeScale = .8;
     const lb = label('Dealer'); lb.position.set(x, 1.2, z); scene.add(lb);
@@ -1362,7 +1263,7 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
   PLAYERS.forEach((p, i) => {
     const a = slotAngle(PLAYER_SLOTS[i] ?? 0);
     const x = Math.cos(a) * (TRX + .38), z = Math.sin(a) * (TRZ + .38);
-    const c = makeCharacter(p.look, !LITE, true), pc = c.userData.char;
+    const c = makeCharacter(p.look, !LITE, true, p.id), pc = c.userData.char;
     c.position.set(x, 0, z); c.rotation.y = Math.atan2(-x, -z); scene.add(c);
     pose(pc, { sitidle:1 }); pc.w.idle = 0; pc.w.sitidle = 1; pc.acts.sitidle.time = Math.random() * clips.sitidle.duration;
     pc.acts.sitidle.timeScale = .85 + Math.random() * .3;
@@ -1373,8 +1274,10 @@ Promise.all([loadGlb('assets/dog_rigged.glb.b64.txt'), loadGlb('assets/dog_head.
     players.push({ ...p, group:c, label:lb, base:c.rotation.y, idx:i });
   });
   READY.forEach(f => f());
-  startBtn.disabled = document.getElementById('wander').disabled = false;
+  startBtn.disabled = skylineBtn.disabled = document.getElementById('wander').disabled = false;
   startBtn.textContent = 'Join the table';
+  if(location.hash === '#seattle') skylineBtn.click();
+  if(location.hash === '#walk') start(false);
 }).catch(e => { console.error(e); startBtn.textContent = 'The dog model did not load. Reload the page.'; });
 
 /* ---------------- input ---------------- */
@@ -1435,6 +1338,7 @@ function pickAt(x, y){
   const hit = _pickRay.intersectObjects(scene.children, true).find(h => !seeThrough(h.object) && h.object !== ember);
   const act = hit && hit.object.userData.act;
   if (!act) return null;
+  if (act === 'seattle') return act;
   if (Math.hypot(hit.point.x - dog.position.x, hit.point.z - dog.position.z) > PICK_REACH) return null;
   return act;
 }
@@ -1646,7 +1550,7 @@ const Music = (() => {
 })();
 document.getElementById('musicBtn').addEventListener('click', e => { e.currentTarget.blur(); Music.toggle(); });
 
-function togglePov(){ pov = !pov; document.getElementById('viewLbl').textContent = pov ? 'VIEW · DOG’S EYES' : 'VIEW · CHASE CAM'; }
+function togglePov(){ pov = !pov; document.getElementById('viewLbl').textContent = pov ? 'TOFEE’S VIEW' : 'VIEW · CHASE CAM'; }
 
 /* ---------------- the page never zooms or scrolls: no pinch, no double-tap, no ctrl+wheel or ctrl +/- ---------------- */
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive:false });
@@ -1686,12 +1590,19 @@ tour.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', ()
 addEventListener('keydown', e => { if (modeBeforeSheet !== null && e.key === 'Escape') closeSheets(); }, true);
 /* The direct route follows the same walk and sit animation as choosing the chair. */
 document.getElementById('wander').addEventListener('click', () => start(false));
+let greeting = 0;
 function start(takeSeat = true){
   if (mode !== 'title' || startBtn.disabled) return;
   phoneLandscape(); document.getElementById('title').hidden = true; mode = 'walk'; document.getElementById('tbtns').hidden = false;
   camPos.set(.66,1.24,4.1); camLook.set(0,.7,.35);
   coachStart();
   if (takeSeat) sitDown();
+  else if (!reducedMotion.matches){
+    greeting = 3.6;
+    dog.rotation.y = .25;
+    camPos.set(.17,.81,3.52);
+    camLook.set(0,.74,2.78);
+  }
   requestAnimationFrame(frame);
 }
 
@@ -1747,7 +1658,7 @@ function coachTick(){
   }
   /* the marker floats over the target; when it is off-screen an arrow on the edge points the way */
   const tgt = mode === 'walk' && S.target ? S.target() : null;
-  beacon.visible = live && !!tgt; coachArrow.hidden = true;
+  beacon.visible = live && !!tgt && tgt !== SEAT; coachArrow.hidden = true;
   if (!live || !tgt) return;
   const t = clock.elapsedTime;
   beacon.position.set(tgt.x, 1.05 + Math.sin(t * 3) * .07, tgt.z); beacon.rotation.y = t * 1.6;
@@ -1813,6 +1724,7 @@ let guestIndex = 0;
 function selectGuest(i){
   guestIndex = (i + players.length) % players.length;
   speaker = players[guestIndex];
+  cue(speaker.group.userData.char,.82);
   $id('guest').textContent = speaker.rank + speaker.suit + '   ' + speaker.name;
   $id('question').textContent = topics[speaker.id] || speaker.short;
 }
@@ -1824,7 +1736,7 @@ let speaker = null;
 function sitDown(){
   if (Math.hypot(dog.position.x - SEAT.x, dog.position.z - SEAT.z) > 2.4){ toast('Walk up to the empty chair first.'); return; }
   if (document.pointerLockElement) document.exitPointerLock();
-  mode = 'sitting'; mark('sat');
+  greeting=0; mode = 'sitting'; mark('sat');
   seatRing.visible = false; for (const k in keys) keys[k] = false;
   /* walk round the side of the chair to stand in front of it, then sit back into it */
   const side = dog.position.x < SEAT.x ? -1 : 1, front = SEAT.clone().add(new THREE.Vector3(0, 0, -SIT_FWD));
@@ -1905,14 +1817,19 @@ function* betting(street){
     const strong = pre ? (s.cards[0].r === s.cards[1].r || Math.max(s.cards[0].r, s.cards[1].r) >= 12) : sc[0] >= 1;
     const others = H.seats.filter(x => x.in && !x.you && x !== s).length;
     if (!strong && others > 0 && s.p !== speaker && Math.random() < (pre ? .4 : .3)){
+      cue(s.p.group.userData.char,.76,'fold');
       s.in = false; const mk = towards(deckAt().x, deckAt().z, .7);
       s.meshes.forEach((m, i) => tw(m, mk.clone().setY(CARD_Y + .002 * i), { dur:.45, done:() => { m.visible = false; } }));
       handLine(street + ' · ' + s.p.name + ' folds');
     } else if (strong && Math.random() < .6){
+      cue(s.p.group.userData.char,.74,'bet');
       for (let i = 0; i < 2; i++){ const ch = new THREE.Mesh(chipGeo, chipMs[(i + s.k) % chipMs.length]); ch.position.copy(towards(s.x, s.z, .46)).setY(CARD_Y + i * .008); scene.add(ch); H.things.push(ch); H.pot.push(ch);
         const n = H.pot.length; tw(ch, new THREE.Vector3(.06 + (n % 3) * .05, CARD_Y + Math.floor(n / 3) * .0075, .14), { dur:.5, lift:.06 }); }
       handLine(street + ' · ' + s.p.name + (pre ? ' raises' : ' bets'));
-    } else handLine(street + ' · ' + s.p.name + (pre ? ' calls' : ' checks'));
+    } else {
+      cue(s.p.group.userData.char,.62,'bet');
+      handLine(street + ' · ' + s.p.name + (pre ? ' calls' : ' checks'));
+    }
     yield .7 + Math.random() * .5;
   }
 }
@@ -1924,9 +1841,11 @@ function* handScript(){
   H.board = []; H.pot = [];
   handLine('New hand · the dealer shuffles'); yield .9;
   for (let round = 0; round < 2; round++) for (const s of H.seats){
+    if(dealer) cue(dealer.char,.33,'deal');
+    yield .12;
     const c = deck.pop(), m = makeCard(c); s.cards.push(c); s.meshes.push(m);
     const t = new THREE.Vector3(-s.z, 0, s.x).normalize().multiplyScalar(round ? .042 : -.042), to = towards(s.x, s.z, s.you ? .55 : .52).add(t);
-    m.rotation.z = Math.atan2(s.x, s.z); tw(m, to, { dur:.35, lift:.05, rx:s.you ? FACE_UP : FACE_DOWN }); yield .08;
+    m.rotation.z = Math.atan2(s.x, s.z); tw(m, to, { dur:.35, lift:.05, rx:s.you ? FACE_UP : FACE_DOWN }); yield .22;
   }
   yield .6;
   yield* betting('PREFLOP');
@@ -2161,6 +2080,35 @@ function soccerTick(dt){
 /* a station takes over the camera and the panel at the bottom of the screen; Esc always walks you back out */
 const stUI = document.getElementById('stUI'), stWho = document.getElementById('stWho'), stSub = document.getElementById('stSub'), stText = document.getElementById('stText'), stActs = document.getElementById('stActs');
 const STATIONS = {};
+const skylineBtn = document.getElementById('viewSeattle');
+const closeView = document.getElementById('closeSeattle');
+SPOTS.push({id:'seattle',pos:new THREE.Vector3(0,0,-3.65),r:1.42,label:'look out over Seattle',dot:'#a6dfff'});
+STATIONS.seattle = {
+  chipLater:true, hideDog:true,
+  cam:{p:new THREE.Vector3(0,1.83,-2.02),l:new THREE.Vector3(0,1.87,-4.5)},
+  enter(){
+    if(greeting){ greeting=0; dog.rotation.y=Math.PI; }
+    document.body.classList.add('skyline');
+    closeView.hidden=false;
+    closeView.focus({preventScroll:true});
+    camPos.copy(this.cam.p); camLook.copy(this.cam.l);
+  },
+  key(k,e){ if(k==='escape'||k==='e'||k==='enter'||k===' ') leaveStation(); },
+  leave(done){
+    closeView.hidden=true;
+    document.body.classList.remove('skyline');
+    // Avoid flying the camera through the table on the way back.
+    camPos.copy(dog.position).add(new THREE.Vector3(.36,1.26,1.5));
+    camPos.z=Math.min(4.22,camPos.z);
+    camLook.copy(dog.position).add(new THREE.Vector3(0,.76,-.8));
+    done();
+  }
+};
+closeView.onclick = leaveStation;
+skylineBtn.onclick = () => {
+  if(mode==='title') start(false);
+  if(mode==='walk') enterStation('seattle');
+};
 let station = null, stTyper = null;
 function stSay(who, text, sub = ''){
   stUI.hidden = false; stWho.textContent = who; stSub.textContent = sub;
@@ -2252,7 +2200,7 @@ const barGlass = (() => {
 })();
 const bar = { beer:null, level:0, line:0, anim:null, barman:null, barmanG:null, talk:0 };
 READY.push(() => {
-  const g = makeCharacter(BARTENDER_LOOK, false, true); g.position.set(-4.47, 0, 2.1); g.rotation.y = Math.PI / 2; scene.add(g);
+  const g = makeCharacter(BARTENDER_LOOK, false, true, 'bar'); g.position.set(-4.47, 0, 2.1); g.rotation.y = Math.PI / 2; scene.add(g);
   bar.barmanG = g; bar.barman = g.userData.char;
   const lb = label('Bartender'); lb.position.set(-4.47, 1.22, 2.1); scene.add(lb);
 });
@@ -2777,7 +2725,7 @@ function chPick(e){
 READY.push(() => {
   /* the two chairs, and EyalBot in the far one */
   for (const [at, rot] of [[CH.seat, 0], [CH.botAt, Math.PI]]){ const ch = chair.clone(); ch.traverse(o => { if (o.isMesh) o.userData.act = null; }); ch.position.copy(at); ch.rotation.y = rot; scene.add(ch); chairBox(at.x, at.z, rot); }
-  const g = makeCharacter({ fur:'#9aa1a8', hat:'#14161a', vest:'#1e2733', shirt:'#f3f1ec', pants:'#1e2733' }, false, true), c = g.userData.char;
+  const g = makeCharacter({ fur:'#9aa1a8', hat:'#14161a', vest:'#1e2733', shirt:'#f3f1ec', pants:'#1e2733' }, false, true, 'chess'), c = g.userData.char;
   g.position.copy(CH.botAt); g.rotation.y = 0; scene.add(g);
   pose(c, { sitidle:1 }); c.w.idle = 0; c.w.sitidle = 1; c.acts.sitidle.timeScale = .7;
   const lb = label('EyalBot'); lb.position.set(CH.botAt.x, 1.2, CH.botAt.z); scene.add(lb);
@@ -3175,7 +3123,7 @@ function drawMap(){
   const W = map.width, s = W / 13;
   mg.clearRect(0, 0, W, W); mg.save(); mg.translate(W/2, W/2); mg.rotate(yaw); mg.translate(-dog.position.x * s, -dog.position.z * s);
   mg.fillStyle = '#2a1810'; mg.fillRect(-RW/2 * s, -RD/2 * s, RW * s, RD * s); mg.strokeStyle = '#6a2230'; mg.lineWidth = 3; mg.strokeRect(-RW/2 * s, -RD/2 * s, RW * s, RD * s);
-  mg.fillStyle = '#1b6443'; mg.beginPath(); mg.ellipse(0, 0, TRX * s, TRZ * s, 0, 0, Math.PI * 2); mg.fill();
+  mg.fillStyle = '#104b38'; mg.beginPath(); mg.ellipse(0, 0, TRX * s, TRZ * s, 0, 0, Math.PI * 2); mg.fill();
   const dot = (x, z, c) => { mg.fillStyle = c; mg.strokeStyle = '#000'; mg.lineWidth = 1.5; mg.beginPath(); mg.arc(x * s, z * s, 4.5, 0, Math.PI * 2); mg.fill(); mg.stroke(); };
   dot(SPOTS[0].pos.x, SPOTS[0].pos.z, found.has('projects') ? '#666' : '#ffd75a');
   dot(SPOTS[1].pos.x, SPOTS[1].pos.z, found.has('soccer') ? '#666' : '#5aa9ff');
@@ -3190,7 +3138,7 @@ function drawMap(){
 /* ---------------- loop ---------------- */
 const clock = new THREE.Clock();
 const camPos = new THREE.Vector3(0, 1.2, 5.5), camLook = new THREE.Vector3(0, .8, 0), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
-let speed = 0;
+let speed = 0, turnLean = 0, tailClock = 0;
 const prompt = document.getElementById('prompt');
 function blocked(x, z){
   if (Math.abs(x) > RW / 2 - .35 || Math.abs(z) > RD / 2 - .35) return true;
@@ -3216,6 +3164,7 @@ function frame(now){
   lastFrame = now;
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
 
+  glassPane.material.uniforms.time.value = reducedMotion.matches ? 0 : t;
   /* flag ripple */
   const pa = flagGeo.attributes.position;
   for (let i = 0; i < pa.count; i++){ const x = flagBase[i * 3], y = flagBase[i * 3 + 1]; const k = (x + .85) / 1.7; pa.setZ(i, Math.sin(x * 4 - t * 2.2 + y * 1.5) * .035 * (.3 + k) ); }
@@ -3233,21 +3182,35 @@ function frame(now){
     const mv = new THREE.Vector3().addScaledVector(fwd, f).addScaledVector(right, r);
     const L = Math.min(1, mv.length());
     const target = L > .05 ? (keys.shift || Math.hypot(stickVec.x, stickVec.y) > .93 ? 1.7 : 1.0) * L : 0;
-    speed += (target - speed) * Math.min(1, dt * 8);
+    if(greeting){
+      if(L>.05 || pov || Math.abs(yaw)>.03 || reducedMotion.matches) greeting=0;
+      else {
+        greeting=Math.max(0,greeting-dt);
+        dog.rotation.y=THREE.MathUtils.lerp(.25,Math.PI,THREE.MathUtils.smoothstep(2.05-greeting,0,1.14));
+      }
+    }
+    const previousX=dog.position.x, previousZ=dog.position.z;
+    speed += (target - speed) * (1 - Math.exp(-dt * (target > speed ? 9 : 16)));
+    turnLean *= Math.exp(-dt*6);
     if (L > .05){
       mv.normalize();
       const want = Math.atan2(mv.x, mv.z);
-      let d = want - dog.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); dog.rotation.y += d * Math.min(1, dt * 10);
-      const nx = dog.position.x + mv.x * speed * dt, nz = dog.position.z + mv.z * speed * dt;
+      let d = want - dog.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      turnLean+=THREE.MathUtils.clamp(d,-1,1)*(1-Math.exp(-dt*6));
+      dog.rotation.y += d * (1-Math.exp(-dt*11));
+      const step = speed*dt*Math.max(.08,Math.cos(d*.68));
+      const nx = dog.position.x + mv.x * step, nz = dog.position.z + mv.z * step;
       if (!blocked(nx, nz)){ dog.position.x = nx; dog.position.z = nz; }
       else if (!blocked(nx, dog.position.z)) dog.position.x = nx;
       else if (!blocked(dog.position.x, nz)) dog.position.z = nz;
     }
     if (pov && L <= .05){ let d = (yaw + Math.PI) - dog.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); dog.rotation.y += d * Math.min(1, dt * 6); }
     /* blend idle → walk with speed; play the walk cycle as fast as the dog actually moves */
-    const wk = Math.min(1, speed / .45);
+    const actual = Math.hypot(dog.position.x-previousX,dog.position.z-previousZ)/Math.max(dt,.001);
+    const pivot = greeting ? Math.sin(Math.PI*THREE.MathUtils.clamp((2.05-greeting)/1.14,0,1)) : 0;
+    const wk = Math.max(.48*pivot,Math.min(1, actual/.45));
     pose(dogChar, { walk:wk, idle:1 - wk }, 10);
-    dogChar.acts.walk.timeScale = Math.max(.7, speed / WALK_NAT);
+    dogChar.acts.walk.timeScale = Math.max(.42+.55*pivot, actual / WALK_NAT);
 
     nearSpot = null;
     for (const s of SPOTS){ if (Math.hypot(dog.position.x - s.pos.x, dog.position.z - s.pos.z) < s.r){ nearSpot = s; break; } }
@@ -3261,12 +3224,24 @@ function frame(now){
   /* players idle + speaker */
   players.forEach((p, i) => {
     const talking = p === speaker && atTable;
-    p.group.userData.char.body.rotation.z = talking ? Math.sin(t * 2.5) * .03 : 0;
+
     aimHead(p.group.userData.char, talking ? camPos : speaker ? headOf(speaker.group.userData.char) : null, dt, p.group);
   });
   if (dealer) aimHead(dealer.char, speaker ? headOf(speaker.group.userData.char) : null, dt, dealer.group);
-  if (dogChar) dogChar.lookAt = (speaker && atTable) ? headOf(speaker.group.userData.char) : null;
-  chars.forEach(c => tickChar(c, dt));
+  if (dogChar){
+    dogChar.lookAt = speaker && atTable ? headOf(speaker.group.userData.char) : null;
+    if (mode==='walk' && !pov && speed < .1) aimHead(dogChar,greeting>2.15 ? camPos : null,dt,dog);
+  }
+  for (const c of chars){
+    tickChar(c, dt);
+    perform(c,dt,t,reducedMotion.matches);
+  }
+  if (dogChar && !reducedMotion.matches){
+    const stride = dogChar.w.walk;
+    tailClock += dt * (4.2 + 4.6*stride);
+    dogChar.performTail(tailClock,stride,turnLean);
+    dogChar.body.rotation.z = -.085*turnLean*stride;
+  }
   soccerTick(dt);
   handTick(dt);
   stationTick(dt);
@@ -3276,15 +3251,28 @@ function frame(now){
   /* camera */
   const k = 1 - Math.exp(-dt * 6);
   if (mode === 'station' && station){
+    if (station === STATIONS.seattle){
+      const distance = Math.min(4.4,Math.max(2.26,4.06 / camera.aspect));
+      station.cam.p.z = -4.36 + distance;
+      station.cam.p.x = reducedMotion.matches ? 0 : .105*Math.sin(t*.22);
+    }
     camPos.lerp(station.cam.p, Math.min(1, dt * 2.5)); camLook.lerp(station.cam.l, Math.min(1, dt * 2.5));
   } else if (mode === 'soccer' || (mode === 'modal' && modal.dataset.prev === 'soccer')){
     camPos.lerp(soccerCam.p, Math.min(1, dt * 3)); camLook.lerp(soccerCam.l, Math.min(1, dt * 3));
+  } else if (mode==='walk' && greeting){
+    const pull = THREE.MathUtils.smoothstep(3.6-greeting,.4,3.6);
+    camPos.set(.17+.21*pull,.81+.24*pull,3.52+.70*pull);
+    camLook.set(.38*pull,.74+.04*pull,2.78-.8*pull);
+  } else if (mode === 'sitting' && !reducedMotion.matches){
+    const behind=dog.position.clone().add(new THREE.Vector3(.87,1.03,1.22));
+    camPos.lerp(behind,k*.58);
+    camLook.lerp(dog.position.clone().setY(.67),k);
   } else if (atTable || mode === 'sitting'){
     const eye = (pov && atTable) ? new THREE.Vector3(SEAT.x, .68, SEAT.z - .1) : new THREE.Vector3(SEAT.x + .23, 1.22, SEAT.z + .65);
     // Slide along the inside of the rail so even the two neighbours face the lens.
     if (speaker && !pov && !reducedMotion.matches){
-      const opposite = speaker.group.position.clone().setY(0).normalize().multiplyScalar(-.83);
-      eye.set(opposite.x, .97, opposite.z);
+      const opposite = speaker.group.position.clone().setY(0).normalize().multiplyScalar(-.54);
+      eye.set(opposite.x, .88, opposite.z);
     }
     camPos.lerp(eye, 1 - Math.exp(-dt * (pov ? 6 : 3.6)));
     const mid = new THREE.Vector3(0, TABLE_Y + .1, 0);
@@ -3302,7 +3290,12 @@ function frame(now){
     camLook.lerp(dog.position.clone().setY(.78).addScaledVector(right, .38).add(new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(.8)), k);
   }
 
-  camera.position.copy(camPos); camera.lookAt(camLook);
+  camera.position.copy(camPos);
+  if (mode==='walk' && !reducedMotion.matches && dogChar){
+    const stepAngle = dogChar.acts.walk.time / clips.walk.duration * Math.PI*2;
+    camera.position.y += Math.sin(2*stepAngle)*dogChar.w.walk*(pov?.012:.006);
+  }
+  camera.lookAt(camLook);
 
   /* smoke from the cigarette */
   puffT += dt;

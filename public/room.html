@@ -16,8 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=21">
+<link rel="stylesheet" href="src/styles.css?v=23">
 
+<button type="button" id="closeSeattle" hidden>← Back to room</button>
 <div id="stage"></div>
 <div id="vignette" class="hud"></div>
 <div id="coach" class="hud" hidden role="status" aria-live="polite"><div class="cTop"><small id="coachStep"></small><button type="button" id="coachSkip">Skip guide</button></div><b id="coachTitle"></b><span id="coachText"></span><div class="cBar"><i id="coachFill"></i></div></div>
@@ -33,7 +34,7 @@
 <div id="jam" hidden role="region" aria-label="Music corner controls"><span id="jamWho">THE MUSIC CORNER</span><span id="jamHint"></span><span class="pBtns"><button type="button" class="pnOnly" id="pnDown" aria-label="Octave down">‹ <span class="kOnly">Z</span></button><em class="pnOnly" id="pnOct">C3–F4</em><button type="button" class="pnOnly" id="pnUp" aria-label="Octave up"><span class="kOnly">X</span> ›</button><button type="button" class="pnOnly fav" id="pnSong">▶ Eyal’s favourite</button><button type="button" id="jamExit">Stand up<span class="kOnly"> · Esc</span></button></span></div>
 <div id="reader" hidden role="dialog" aria-label="Book"><div class="book"><div class="pages" id="rdPages"><div id="rdFlow"></div></div><div class="rdNav"><button type="button" id="rdPrev" aria-label="Previous page">‹</button><span id="rdNum"></span><button type="button" id="rdNext" aria-label="Next page">›</button><button type="button" id="rdClose" class="btn">Put it back · Esc</button></div></div></div>
 <canvas id="map" class="hud" width="170" height="170" aria-hidden="true"></canvas>
-<div id="keys" class="hud"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span>Drag to look</span><span>Click to open</span><span><kbd>Shift</kbd> run</span><span><kbd>E</kbd> interact</span><span><kbd>V</kbd> dog's eyes</span><span><kbd>M</kbd> music</span><span><kbd>H</kbd> help</span></div>
+<div id="keys" class="hud"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span>Drag to look</span><span>Click to open</span><span><kbd>Shift</kbd> run</span><span><kbd>E</kbd> interact</span><span><kbd>V</kbd> Tofee’s view</span><span><kbd>M</kbd> music</span><span><kbd>H</kbd> help</span></div>
 <div id="prompt" class="hud" hidden></div>
 
 <small id="handLog" hidden aria-live="off"></small>
@@ -66,7 +67,7 @@
   <div data-step="0">
     <p class="kick">Welcome to the card room</p>
     <h2 id="tourTitle">Exploring the room</h2>
-    <p class="lede">I’m Eyal. I build software for football clubs at Arkero. In here, you play as my dog.</p>
+    <p class="lede">I’m Eyal. I build software for football clubs at Arkero. In here, you play as my dog Tofee.</p>
     <p>At the table, choose three highlights or a specific project. When you stand up, the gold marker points to an activity.</p>
     <div class="foot"><a class="pbtn" href="/" data-close>Read my résumé</a><button type="button" class="pbtn solid" data-next>Show me around →</button></div>
   </div>
@@ -87,7 +88,7 @@
   <div data-step="2" hidden>
     <p class="kick">How to play</p>
     <h2>Controls</h2>
-    <div class="ctrls kOnly"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Walk (hold <kbd>Shift</kbd> to run)</span><span>Mouse</span><span>Drag to look around</span><span><kbd>E</kbd></span><span>Sit down, talk, interact. Or just click things.</span><span><kbd>V</kbd> <kbd>M</kbd> <kbd>Esc</kbd></span><span>Dog's-eye view · music · get up</span></div>
+    <div class="ctrls kOnly"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Walk (hold <kbd>Shift</kbd> to run)</span><span>Mouse</span><span>Drag to look around</span><span><kbd>E</kbd></span><span>Sit down, talk, interact. Or just click things.</span><span><kbd>V</kbd> <kbd>M</kbd> <kbd>Esc</kbd></span><span>Tofee’s view · music · get up</span></div>
     <div class="ctrls tOnly"><span>Left thumb</span><span>Walk. Push to the edge to run.</span><span>Right thumb</span><span>Drag to look. Tap anything to use it.</span><span>E button</span><span>Sit down or interact with what's nearby</span></div>
     <p class="note">At the table, use the arrows to choose a project. Select its name to open the story.</p>
     <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i></div><button type="button" class="pbtn gold" data-close>Back to the room</button></div>
@@ -114,28 +115,28 @@
 </div>
 <dialog id="stories" hidden aria-label="Portfolio stories"></dialog>
 <div id="touch"><div id="stick"><div id="knob"></div></div></div>
-<div id="tbtns" hidden><button type="button" id="tV" aria-label="Dog's eye view">V</button><button type="button" id="tE" class="e" aria-label="Interact">E</button></div>
+<div id="tbtns" hidden><button type="button" id="tV" aria-label="Tofee’s view">V</button><button type="button" id="tE" class="e" aria-label="Interact">E</button></div>
 
 <div id="title">
   <div class="copy">
     <span class="eyebrow">Eyal Shechtman · Seattle</span>
     <h1>The Card<br>Room</h1>
-    <p class="tag">I build software for football clubs at Arkero. Join the table to see my work or walk around as my dog.</p>
+    <p class="tag">I build software for football clubs at Arkero. Join the table to see my work or walk around as my dog Tofee.</p>
     <div class="ctas">
       <button class="btn" id="startBtn" type="button" disabled>Loading room…</button>
       <button class="btn ghost" id="wander" type="button" disabled>Walk around</button>
     </div>
-    <div class="alternatives"><button class="storyLink" id="storiesBtn" type="button">View all stories</button><a href="/">Work &amp; projects</a></div>
+    <div class="alternatives"><button id="viewSeattle" disabled>Seattle view</button><button class="storyLink" id="storiesBtn" type="button">View all stories</button><a href="/">Work &amp; projects</a></div>
     <noscript>Enable JavaScript to enter the room.</noscript>
   </div>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/phone.js?v=21"></script>
+<script type="module" src="src/phone.js?v=23"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=21').catch(error => {
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=23').catch(error => {
   console.error(error);
   document.getElementById('startBtn').textContent = 'Room unavailable. Reload to retry.';
 }); };

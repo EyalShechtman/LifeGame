@@ -14,7 +14,7 @@ export const PLAYERS = [
     slides:[
       { img:S + 'chewy-1.jpg', kick:"June 2025 – February 2026", title:"Order routing at Chewy", details:"The dashboard used SNS, SQS and Lambda across AWS accounts. I also led a team of three at Chewy’s hackathon. We placed third, and two teams adopted our Airflow tool for 11 reporting workflows.", body:"I moved an order routing dashboard from spreadsheets to AWS. It showed why each of 40,000 daily orders went to a particular warehouse. I also made order imports 30% faster.", alt:"Chewy hackathon team holding award signs" },
     ],
-    look:{fur:'#c9a27a', hat:'#0d2a6b', vest:'#1c49c2', shirt:'#f5f6fa', pants:'#13234a'} },
+    look:{fur:'#c9a27a', hat:'#19263a', vest:'#2d4360', shirt:'#f5f6fa', pants:'#13234a'} },
   { id:'hackathons', name:'Hackathons', rank:'Q', suit:'♥', short:'1st at Google DeepMind × YC, 4th at OpenAI’s GPT-5 hackathon, a win at Vercept, OpenStylist at Meta.',
     when:'2025', avatar:S + 'hack-2.jpg',
     slides:[

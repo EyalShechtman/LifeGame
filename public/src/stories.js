@@ -1,4 +1,4 @@
-import { PLAYERS, CHAPTERS } from './content.js?v=21';
+import { PLAYERS, CHAPTERS } from './content.js?v=23';
 
 // Both routes share the same photos and captions. Keep the room's player indices.
 const all = PLAYERS.flatMap((player,p) => player.slides.map((slide,j) => ({player,p,slide,j})));
