@@ -1,5 +1,5 @@
-import { fitFace, rigTail, rigArms, restoreArms, cue, perform } from './performance.js?v=2';
-import { skyline } from './skyline.js?v=1';
+import { fitFace, rigTail, rigArms, restoreArms, cue, perform } from './performance.js?v=3';
+import { skyline } from './skyline.js?v=2';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -356,10 +356,13 @@ const envBulbs = []; // matrices of small glowing elements (candle flames, pictu
 function glowBit(at, x, y, z, sx, sy, sz){ const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz)); if (at) m.premultiply(at); envBulbs.push(m); }
 picLight(WALLS.back, flagX, 2.87, .9);
 function plaque(text, w = 1.2){
-  const t = canvasTex(512, 96, (g, W, H) => { g.fillStyle = '#c99a3e'; g.fillRect(0, 0, W, H); g.strokeStyle = '#7a5a1c'; g.lineWidth = 4; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = '#1c120b'; g.font = '700 40px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W/2, H/2 + 2); });
+  const t = canvasTex(512, 96, (g, W, H) => { g.fillStyle = '#c99a3e'; g.fillRect(0, 0, W, H); g.strokeStyle = '#7a5a1c'; g.lineWidth = 4; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = '#1c120b'; g.font = '700 40px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W/2, H/2 + 2, W-40); });
   return new THREE.Mesh(new THREE.BoxGeometry(w, w * 96 / 512, .015), [0,0,0,0, std({ map:t, metalness:.6, roughness:.35, envMapIntensity:1 }), 0].map(m => m || std({ color:'#a37b2c', metalness:.8, roughness:.3 })));
 }
-add(plaque('PROJECTS', .69), flagX, 1.24, -RD / 2 + .045, false, false);
+const flagPlaque = plaque('PROJECTS FOR THE MOSSAD', 1.56);
+flagPlaque.scale.y = .71;
+flagPlaque.userData.act = 'projects';
+add(flagPlaque, flagX, 1.225, -RD / 2 + .045, false, false);
 
 /* the neon sign is gone. neonMat stays (the loop flickers it) and now drives the fireplace flames. */
 const flameTex = canvasTex(128, 256, (g, w, h) => {
@@ -713,7 +716,7 @@ K.green = kit(greenGlassM);
   for (const [x, z] of centres){
     const jar = [[0,0],[.13,0],[.16,.06],[.2,.2],[.19,.34],[.22,.38],[.2,.4],[0,.4]].map(([r, y]) => new THREE.Vector2(r, y));
     K.gilt.put(new THREE.LatheGeometry(jar, 20), x, 0, z);
-    for (let i = 0; i < per; i++){ const a = i / per * Math.PI * 2 + rnd(-.2, .2), tilt = rnd(.25, .9), s = rnd(.75, 1.15); m4.compose(new THREE.Vector3(x, .38, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(-tilt, a, 0, 'YXZ')), new THREE.Vector3(s, s * 1.1, s)); fronds.setMatrixAt(n++, m4); }
+    for (let i = 0; i < per; i++){ const a = i / per * Math.PI * 2 + rnd(-.2, .2), tilt = rnd(.25, .9), s = x > 0 ? rnd(.42, .54) : rnd(.75, 1.15); m4.compose(new THREE.Vector3(x, .38, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(-tilt, a, 0, 'YXZ')), new THREE.Vector3(s, s * 1.1, s)); fronds.setMatrixAt(n++, m4); }
     ENV_COLLIDERS.push({ x, z, r:.35 });
   }
   scene.add(fronds);

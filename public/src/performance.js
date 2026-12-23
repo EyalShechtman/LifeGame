@@ -4,7 +4,7 @@ const {Vector3, Quaternion, MathUtils} = THREE;
 const sphere = new THREE.SphereGeometry(1,16,12);
 const ring = new THREE.TorusGeometry(.039,.0027,8,40);
 const brass = new THREE.MeshStandardMaterial({color:0xc39454,metalness:.9,roughness:.24});
-const pupil = new THREE.MeshStandardMaterial({color:0x100907,roughness:.16,envMapIntensity:1.1});
+const pupil = new THREE.MeshStandardMaterial({color:0x100907,roughness:.45,envMapIntensity:.38});
 const glint = new THREE.MeshBasicMaterial({color:0xfff4cf,toneMapped:false});
 const lens = new THREE.MeshStandardMaterial({color:0x6c8a9a,metalness:.25,roughness:.15,transparent:true,opacity:.19,depthWrite:false});
 const silk = new THREE.MeshStandardMaterial({color:0x621728,roughness:.52});
@@ -29,7 +29,7 @@ export function fitFace(c,look,id){
   head.add(face);
   const glasses = ['arkero','esec','dealer','chess'].includes(id);
   const eyes = [];
-  const iris = new THREE.MeshStandardMaterial({color:id==='panenka'?0x435564:0x623315,roughness:.24});
+  const iris = new THREE.MeshStandardMaterial({color:id==='panenka'?0x435564:0x402715,roughness:.48});
   const lid = new THREE.MeshStandardMaterial({color:look.fur,roughness:.95});
   for(const sign of [-1,1]){
     const socket = new THREE.Group();
@@ -39,9 +39,9 @@ export function fitFace(c,look,id){
     face.add(socket);
     const eye = new THREE.Group();
     socket.add(eye);
-    part(eye,sphere,iris,0,0,0,.021,.011,.008);
-    part(eye,sphere,pupil,0,0,.005,.012,.010,.006);
-    part(eye,sphere,glint,-.004,.004,.0105,.0026,.0026,.001);
+    part(eye,sphere,iris,0,0,0,.019,.008,.005);
+    part(eye,sphere,pupil,0,0,.003,.010,.007,.004);
+    part(eye,sphere,glint,-.003,.003,.0068,.0013,.0013,.0006);
     const blink = part(socket,sphere,lid,0,.001,.004,.024,.014,.008);
     blink.visible = false;
     eyes.push({eye,blink});
