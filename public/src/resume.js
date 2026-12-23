@@ -93,7 +93,7 @@
       document.getElementById(location.hash.endsWith('5') ? 'project-pictur' : 'project-panenka').scrollIntoView();
       return;
     }
-    if (target?.matches('#projects article, article[id^=hack-]')) {
+    if (target?.matches('article.entry')) {
       const entry = entries.find(e=>target.contains(e.panel));
       if (entry && !entry.open) entry.show(true,true);
     }
@@ -107,7 +107,7 @@
   followAnchor();
   addEventListener('hashchange',followAnchor);
   // Clicking a dot again after collapsing its entry does not fire hashchange.
-  for (const dot of document.querySelectorAll('.project-dot,.hack-dot,.result-row')) {
+  for (const dot of document.querySelectorAll('.timeline a,.result-row')) {
     dot.addEventListener('click', () => {
       if (dot.getAttribute('href') === location.hash) followAnchor();
     });

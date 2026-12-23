@@ -1,6 +1,6 @@
 :root{--ink:#171e26;--muted:#59636d;--line:#e2e6e9}
 body{font:400 16px/1.55 system-ui,sans-serif;letter-spacing:-.008em}
-main{padding-top:62px}
+main{padding-top:48px}
 header{margin-bottom:20px}
 @font-face{font-family:"Rock Salt";src:url("../assets/fonts/rock-salt.woff2") format("woff2");font-weight:400;font-display:swap}
 h1{font-family:"Rock Salt",cursive;font-size:38px;line-height:1.5;letter-spacing:0;font-weight:400;margin:0 0 22px}
@@ -20,13 +20,51 @@ main .entry{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;paddi
 .mark:is(.arkero,.ssf,.beambell,.openai){padding:4px}
 .mark.esec{padding:3px;background:#12273e}
 .entry-copy{grid-column:2;min-width:0}
-:is(.project-dot,.hack-dot){cursor:pointer;text-decoration:none}
-:is(.project-dot,.hack-dot) .point{fill:#24374d;stroke:#24374d;stroke-width:1.25}
-:is(.project-dot,.hack-dot) .dot-label{display:none;pointer-events:none}
-.dot-label rect{fill:#17212e}
-.dot-label text{fill:white;font-size:12px;font-weight:500}
-:is(.project-dot,.hack-dot):is(:hover,:focus-visible) .dot-label{display:block}
-:is(.project-dot,.hack-dot):is(:hover,:focus-visible) .point{fill:#1649c9;stroke:#1649c9;stroke-width:4}
+/* One column per month, December 2023 through December 2026. */
+.timeline{--label:112px;position:relative;max-width:620px;margin:10px auto 0;font-size:12px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums}
+.timeline :is(.period,.events,.years){display:grid;grid-template-columns:var(--label) repeat(37,minmax(0,1fr));align-items:center;min-height:19px}
+.timeline .years{margin-bottom:3px;font-size:11px}
+.years span{padding-left:4px}
+.years span:nth-child(1){grid-column:3/15}
+.years span:nth-child(2){grid-column:15/27}
+.years span:nth-child(3){grid-column:27/-1}
+.timeline:before{content:"";position:absolute;inset:20px 0 0 var(--label);pointer-events:none;background:repeating-linear-gradient(to right,transparent 0 calc(100% / 37),#e9ebee calc(100% / 37) calc(100% / 37 + 1px),transparent calc(100% / 37 + 1px) calc(1200% / 37))}
+.period{color:#3c4651;text-decoration:none;position:relative}
+.period i{height:8px;border-radius:2px;grid-row:1;background:#24282e}
+.period span,.events>span{grid-column:1;grid-row:1;color:#3c4651}
+.period[href="#dubhacks-next"] i{background:#dc5395}
+.period[href="#hack-chewy"] i{background:#1649c9}
+.period[href="#uw-research"] i{background:#4b2e83}
+.period[href="#esec"] i{background:#adb6bf}
+.period:hover span,.period:focus-visible span{text-decoration:underline;text-underline-offset:3px}
+.timeline .events{position:relative;min-height:22px}
+.events a{position:relative;grid-row:1;height:22px;display:grid;place-items:center;text-decoration:none}
+.events a:before{content:"";width:8px;height:8px;background:#26394c;border-radius:50%}
+.events .hack-dot:nth-of-type(1){grid-column:15/18}
+.events .hack-dot:nth-of-type(2){grid-column:18/21}
+.events .hack-dot:nth-of-type(3){grid-column:21/24}
+.events .hack-dot:nth-of-type(4){grid-column:24/27}
+.events .project-dot:nth-of-type(1){grid-column:20/23}
+.events .project-dot:nth-of-type(2){grid-column:23/26}
+.events .project-dot:nth-of-type(3){grid-column:28/31}
+.events .project-dot:nth-of-type(4){grid-column:31/34}
+.events .project-dot:nth-of-type(5){grid-column:34/37}
+.dot-label{display:none;position:absolute;bottom:100%;z-index:2;white-space:nowrap;border-radius:4px;background:#17212e;color:white;font:500 12px/1.5 system-ui;padding:3px 8px;pointer-events:none}
+.events a:is(:hover,:focus-visible) .dot-label{display:block}
+.events a:is(:hover,:focus-visible):before{background:#1649c9;box-shadow:0 0 0 3px #dce8ff}
+.events .project-dot:nth-last-child(-n+2) .dot-label{right:0}
+@media(min-width:561px){
+ .events .hack-dot:nth-of-type(1){grid-column:18/20}
+ .events .hack-dot:nth-of-type(2){grid-column:20/22}
+ .events .hack-dot:nth-of-type(3){grid-column:22/24}
+ .events .hack-dot:nth-of-type(4){grid-column:24/26}
+ .events .project-dot:nth-of-type(1){grid-column:22/24}
+ .events .project-dot:nth-of-type(2){grid-column:24/26}
+}
+@media(max-width:560px){
+ .timeline{--label:101px;font-size:11.5px}
+ .events .hack-dot .dot-label,.events .project-dot:nth-of-type(3) .dot-label{right:0}
+}
 article:target h3{color:#1649c9}
 .entry-copy .date{float:right;margin-left:12px;padding-top:2px;font-size:13px}
 main .entry .role{font-size:14px;line-height:1.5}
@@ -85,7 +123,7 @@ main .entry .media :is(video,img){aspect-ratio:3/2}
 .contact a:hover,.contact a:focus-visible{text-decoration:underline;text-underline-offset:4px}
 footer{text-align:center}
 header .contact{margin-top:6px}
-header .tl{margin-top:18px}
+
 .result-row{cursor:pointer;text-decoration:none}
 .result-row:is(:hover,:focus-visible) .field{fill:#dce8ff}
 .result-row:is(:hover,:focus-visible) :is(.lbl,.job,.val){fill:#1649c9}

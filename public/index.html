@@ -30,7 +30,7 @@
 section{padding-top:34px}
 .room{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));right:calc(20px + env(safe-area-inset-right,0px));z-index:5;background:#111;color:#fff;text-decoration:none;font-weight:600;font-size:13px;line-height:1;padding:11px 16px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .room:hover{color:#fff;background:#000}.room:focus-visible{outline:2px solid #111;outline-offset:3px}.room .s{display:none}
-.chart{margin:0}.chart svg{width:100%;height:auto;display:block}.chart svg.narrow{display:none;max-width:420px}@media(max-width:560px){.chart svg.wide{display:none}.chart svg.narrow{display:block}.chart .narrow .lbl{font-size:12px}}.tl{margin-top:34px}.hk{margin:4px 0 30px}
+.chart{margin:0}.chart svg{width:100%;height:auto;display:block}.chart svg.narrow{display:none;max-width:420px}@media(max-width:560px){.chart svg.wide{display:none}.chart svg.narrow{display:block}.chart .narrow .lbl{font-size:12px}}.hk{margin:4px 0 30px}
 .chart .grid{stroke:#eee}.chart .yr{font-size:11px;fill:#626975;text-anchor:middle}.chart .leg{font-size:11px;fill:#626975}.chart .lbl{font-size:14px;fill:#555}.chart .now{font-size:11px;fill:#626975}
 .chart .job{fill:#252525}.chart .side{fill:#cfcfcf}.chart .field{fill:#eee}.chart .val{font-size:12px;fill:#252525}.chart .b{font-weight:600}.hk .lbl{font-size:12px}
 figcaption{font-size:12px;color:var(--muted);margin-top:6px}
@@ -70,7 +70,7 @@ html:has(dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.map a,.here{transition:none}}
 @media print{.room,.map,.here,.strip,.media,.posts{display:none}.entry.has-media{grid-template-columns:105px minmax(0,1fr)}nav.contact,footer nav{display:flex}}
 </style>
-<link rel="stylesheet" href="src/resume.css?v=7">
+<link rel="stylesheet" href="src/resume.css?v=8">
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -82,129 +82,31 @@ html:has(dialog[open]){overflow:hidden}
 <h1>Eyal Shechtman</h1>
 <p>Founding engineer at <a href="https://arkero.ai">Arkero</a>, building software for football clubs. Previously at Chewy.</p>
 <nav class="contact" aria-label="Contact"><a href="mailto:eyal.shechtman@gmail.com"><img alt="" width="17" height="17" src="assets/logos/email.svg">Email</a><a href="https://www.linkedin.com/in/eyal-shechtman"><img alt="" width="17" height="17" src="assets/logos/linkedin.svg">LinkedIn</a><a href="https://github.com/EyalShechtman"><img alt="" width="17" height="17" src="assets/logos/github.svg">GitHub</a><a href="https://x.com/eyal_shechtman"><img alt="X" width="17" height="17" src="assets/logos/x.svg"></a></nav>
-<figure class="chart tl"><svg class="wide" viewBox="0 0 760 220" role="group" aria-label="Career timeline. Arkero from Jan 2026 to now, Chewy from Apr 2025 to Dec 2025, TAMID / ESEC from Oct 2024 to now, UW research from Dec 2023 to Jun 2024, and four hackathon finishes in 2025."><line x1="182" y1="8" x2="182" y2="190" class="grid"/><text x="182" y="208" class="yr">2024</text><line x1="366" y1="8" x2="366" y2="190" class="grid"/><text x="366" y="208" class="yr">2025</text><line x1="551" y1="8" x2="551" y2="190" class="grid"/><text x="551" y="208" class="yr">2026</text><text x="0" y="27" class="lbl">Arkero</text><rect x="551" y="14" width="169" height="18" rx="3" class="job"><title>Arkero: Jan 2026 to now</title></rect><text x="726" y="27" class="now">now</text><text x="0" y="57" class="lbl">Chewy</text><rect fill="#1649c9" x="412" y="44" width="139" height="18" rx="3"><title>Chewy: Apr 2025 to Dec 2025</title></rect><text x="0" y="87" class="lbl">TAMID / ESEC</text><rect x="320" y="74" width="400" height="18" rx="3" class="side"><title>TAMID / ESEC: Oct 2024 to now</title></rect><text x="726" y="87" class="now">now</text><text x="0" y="117" class="lbl">UW research</text><rect fill="#4b2e83" x="166" y="104" width="92" height="18" rx="3"><title>UW research: Dec 2023 to Jun 2024</title></rect><text x="0" y="147" class="lbl">Hackathons</text><line x1="120" y1="143" x2="720" y2="143" class="grid"/><a href="#hack-openstylist" class="hack-dot" aria-label="OpenStylist · 7th of 300+">
-<circle cx="439" cy="143" r="12" fill="transparent"/>
-<circle class="point" cx="439" cy="143" r="5"/>
-<g class="dot-label" transform="translate(345 108)">
-<rect width="188" height="23" rx="4"/><text x="94" y="16" text-anchor="middle">OpenStylist · 7th of 300+</text>
-</g></a>
-<a href="#hack-dress2impress" class="hack-dot" aria-label="Dress2Impress · 4th of 800">
-<circle cx="465" cy="143" r="12" fill="transparent"/>
-<circle class="point" cx="465" cy="143" r="5"/>
-<g class="dot-label" transform="translate(371 108)">
-<rect width="188" height="23" rx="4"/><text x="94" y="16" text-anchor="middle">Dress2Impress · 4th of 800</text>
-</g></a>
-<a href="#hack-workday" class="hack-dot" aria-label="Workday agent · Winner">
-<circle cx="489" cy="143" r="12" fill="transparent"/>
-<circle class="point" cx="489" cy="143" r="5"/>
-<g class="dot-label" transform="translate(395 108)">
-<rect width="188" height="23" rx="4"/><text x="94" y="16" text-anchor="middle">Workday agent · Winner</text>
-</g></a>
-<a href="#hack-beambell" class="hack-dot" aria-label="BeamBell · 1st of 350">
-<circle cx="514" cy="143" r="12" fill="transparent"/>
-<circle class="point" cx="514" cy="143" r="5"/>
-<g class="dot-label" transform="translate(420 108)">
-<rect width="188" height="23" rx="4"/><text x="94" y="16" text-anchor="middle">BeamBell · 1st of 350</text>
-</g></a><text x="0" y="177" class="lbl">Projects</text>
-<line x1="120" y1="173" x2="720" y2="173" class="grid"/>
-<a href="#project-pictur" class="project-dot" aria-label="Pictur.ai · 2025">
-  <circle cx="489" cy="173" r="15" fill="transparent"/>
-  <circle class="point" cx="489" cy="173" r="5"/>
-  <g class="dot-label" transform="translate(428 138)">
-    <rect width="122" height="23" rx="4"/><text x="61.0" y="16" text-anchor="middle">Pictur.ai · 2025</text>
-  </g>
-</a>
-<a href="#project-vidunderstand" class="project-dot" aria-label="VidUnderstand · 2025">
-  <circle cx="527" cy="173" r="15" fill="transparent"/>
-  <circle class="point" cx="527" cy="173" r="5"/>
-  <g class="dot-label" transform="translate(453 138)">
-    <rect width="148" height="23" rx="4"/><text x="74.0" y="16" text-anchor="middle">VidUnderstand · 2025</text>
-  </g>
-</a>
-<a href="#project-sofimed" class="project-dot" aria-label="SofiMed · 2026">
-  <circle cx="596" cy="173" r="15" fill="transparent"/>
-  <circle class="point" cx="596" cy="173" r="5"/>
-  <g class="dot-label" transform="translate(542 138)">
-    <rect width="108" height="23" rx="4"/><text x="54.0" y="16" text-anchor="middle">SofiMed · 2026</text>
-  </g>
-</a>
-<a href="#project-panenka" class="project-dot" aria-label="Panenka · 2026">
-  <circle cx="659" cy="173" r="15" fill="transparent"/>
-  <circle class="point" cx="659" cy="173" r="5"/>
-  <g class="dot-label" transform="translate(605 138)">
-    <rect width="108" height="23" rx="4"/><text x="54.0" y="16" text-anchor="middle">Panenka · 2026</text>
-  </g>
-</a>
-<a href="#project-card-room" class="project-dot" aria-label="The Card Room · 2026">
-  <circle cx="699" cy="173" r="15" fill="transparent"/>
-  <circle class="point" cx="699" cy="173" r="5"/>
-  <g class="dot-label" transform="translate(611 138)">
-    <rect width="148" height="23" rx="4"/><text x="74.0" y="16" text-anchor="middle">The Card Room · 2026</text>
-  </g>
-</a></svg><svg class="narrow" viewBox="0 0 350 200" role="group" aria-label="Career timeline"><line x1="121" y1="6" x2="121" y2="178" class="grid"/><text x="121" y="194" class="yr">2024</text><line x1="194" y1="6" x2="194" y2="178" class="grid"/><text x="194" y="194" class="yr">2025</text><line x1="268" y1="6" x2="268" y2="178" class="grid"/><text x="268" y="194" class="yr">2026</text><text x="0" y="22" class="lbl">Arkero</text><rect x="268" y="10" width="68" height="16" rx="3" class="job"/><text x="0" y="50" class="lbl">Chewy</text><rect fill="#1649c9" x="212.5" y="38" width="55.5" height="16" rx="3"/><text x="0" y="78" class="lbl">TAMID / ESEC</text><rect x="176" y="66" width="160" height="16" rx="3" class="side"/><text x="0" y="106" class="lbl">UW research</text><rect fill="#4b2e83" x="114" y="94" width="37" height="16" rx="3"/><text x="0" y="134" class="lbl">Hackathons</text><line x1="96" y1="130" x2="336" y2="130" class="grid"/><a href="#hack-openstylist" class="hack-dot" aria-label="OpenStylist · 7th of 300+">
-<circle cx="202" cy="130" r="9.5" fill="transparent"/>
-<circle class="point" cx="202" cy="130" r="4.5"/>
-<g class="dot-label" transform="translate(108 95)">
-<rect width="188" height="23" rx="4"/><text x="94" y="16" text-anchor="middle">OpenStylist · 7th of 300+</text>
-</g></a>
-<a href="#hack-dress2impress" class="hack-dot" aria-label="Dress2Impress · 4th of 800">
-<circle cx="221" cy="130" r="9.5" fill="transparent"/>
-<circle class="point" cx="221" cy="130" r="4.5"/>
-<g class="dot-label" transform="translate(127 95)">
-<rect width="188" height="23" rx="4"/><text x="94" y="16" text-anchor="middle">Dress2Impress · 4th of 800</text>
-</g></a>
-<a href="#hack-workday" class="hack-dot" aria-label="Workday agent · Winner">
-<circle cx="240" cy="130" r="9.5" fill="transparent"/>
-<circle class="point" cx="240" cy="130" r="4.5"/>
-<g class="dot-label" transform="translate(146 95)">
-<rect width="188" height="23" rx="4"/><text x="94" y="16" text-anchor="middle">Workday agent · Winner</text>
-</g></a>
-<a href="#hack-beambell" class="hack-dot" aria-label="BeamBell · 1st of 350">
-<circle cx="259" cy="130" r="9.5" fill="transparent"/>
-<circle class="point" cx="259" cy="130" r="4.5"/>
-<g class="dot-label" transform="translate(160 95)">
-<rect width="188" height="23" rx="4"/><text x="94" y="16" text-anchor="middle">BeamBell · 1st of 350</text>
-</g></a><text x="0" y="162" class="lbl">Projects</text>
-<line x1="96" y1="158" x2="336" y2="158" class="grid"/>
-<a href="#project-pictur" class="project-dot" aria-label="Pictur.ai · 2025">
-  <circle cx="235" cy="158" r="9" fill="transparent"/>
-  <circle class="point" cx="235" cy="158" r="4.5"/>
-  <g class="dot-label" transform="translate(174 123)">
-    <rect width="122" height="23" rx="4"/><text x="61.0" y="16" text-anchor="middle">Pictur.ai · 2025</text>
-  </g>
-</a>
-<a href="#project-vidunderstand" class="project-dot" aria-label="VidUnderstand · 2025">
-  <circle cx="254" cy="158" r="9" fill="transparent"/>
-  <circle class="point" cx="254" cy="158" r="4.5"/>
-  <g class="dot-label" transform="translate(180 123)">
-    <rect width="148" height="23" rx="4"/><text x="74.0" y="16" text-anchor="middle">VidUnderstand · 2025</text>
-  </g>
-</a>
-<a href="#project-sofimed" class="project-dot" aria-label="SofiMed · 2026">
-  <circle cx="283" cy="158" r="9" fill="transparent"/>
-  <circle class="point" cx="283" cy="158" r="4.5"/>
-  <g class="dot-label" transform="translate(229 123)">
-    <rect width="108" height="23" rx="4"/><text x="54.0" y="16" text-anchor="middle">SofiMed · 2026</text>
-  </g>
-</a>
-<a href="#project-panenka" class="project-dot" aria-label="Panenka · 2026">
-  <circle cx="309" cy="158" r="9" fill="transparent"/>
-  <circle class="point" cx="309" cy="158" r="4.5"/>
-  <g class="dot-label" transform="translate(241 123)">
-    <rect width="108" height="23" rx="4"/><text x="54.0" y="16" text-anchor="middle">Panenka · 2026</text>
-  </g>
-</a>
-<a href="#project-card-room" class="project-dot" aria-label="The Card Room · 2026">
-  <circle cx="328" cy="158" r="9" fill="transparent"/>
-  <circle class="point" cx="328" cy="158" r="4.5"/>
-  <g class="dot-label" transform="translate(201 123)">
-    <rect width="148" height="23" rx="4"/><text x="74.0" y="16" text-anchor="middle">The Card Room · 2026</text>
-  </g>
-</a></svg></figure>
+<figure class="timeline" aria-label="Career timeline">
+<div class="years" aria-hidden="true"><span>2024</span><span>2025</span><span>2026</span></div>
+<a class="period" href="#arkero" aria-label="Arkero, Jan 2026 to present" title="Arkero · Jan 2026 to present"><span>Arkero</span><i style="grid-column:27/39"></i></a>
+<a class="period" href="#dubhacks-next" aria-label="DubHacks NEXT, Dec 2025 to Apr 2026 · Humet" title="DubHacks NEXT · Dec 2025 to Apr 2026 · Humet"><span>DubHacks NEXT</span><i style="grid-column:26/31"></i></a>
+<a class="period" href="#hack-chewy" aria-label="Chewy, Apr to Dec 2025" title="Chewy · Apr to Dec 2025"><span>Chewy</span><i style="grid-column:18/27"></i></a>
+<a class="period" href="#esec" aria-label="TAMID / ESEC, Oct 2024 to present" title="TAMID / ESEC · Oct 2024 to present"><span>TAMID / ESEC</span><i style="grid-column:12/39"></i></a>
+<a class="period" href="#uw-research" aria-label="UW research, Dec 2023 to Jun 2024" title="UW research · Dec 2023 to Jun 2024"><span>UW research</span><i style="grid-column:2/9"></i></a>
+<div class="events"><span>Hackathons</span>
+<a class="hack-dot" href="#hack-openstylist" aria-label="OpenStylist · 7th of 300+"><span class="dot-label">OpenStylist · 7th of 300+</span></a>
+<a class="hack-dot" href="#hack-dress2impress" aria-label="Dress2Impress · 4th of 800"><span class="dot-label">Dress2Impress · 4th of 800</span></a>
+<a class="hack-dot" href="#hack-workday" aria-label="Workday agent · Winner"><span class="dot-label">Workday agent · Winner</span></a>
+<a class="hack-dot" href="#hack-beambell" aria-label="BeamBell · 1st of 350"><span class="dot-label">BeamBell · 1st of 350</span></a>
+</div>
+<div class="events"><span>Projects</span>
+<a class="project-dot" href="#project-pictur" aria-label="Pictur.ai · 2025"><span class="dot-label">Pictur.ai · 2025</span></a>
+<a class="project-dot" href="#project-vidunderstand" aria-label="VidUnderstand · 2025"><span class="dot-label">VidUnderstand · 2025</span></a>
+<a class="project-dot" href="#project-sofimed" aria-label="SofiMed · 2026"><span class="dot-label">SofiMed · 2026</span></a>
+<a class="project-dot" href="#project-panenka" aria-label="Panenka · 2026"><span class="dot-label">Panenka · 2026</span></a>
+<a class="project-dot" href="#project-card-room" aria-label="The Card Room · 2026"><span class="dot-label">The Card Room · 2026</span></a>
+</div>
+</figure>
 </header>
 <section id="work" tabindex="-1">
 <h2 class="vh">Work</h2>
-<article class="entry">
+<article id="arkero" class="entry">
 <span class="mark arkero" aria-hidden="true"><img src="assets/logos/arkero.png" width="40" height="40" alt=""></span><div class="entry-copy"><div class="date">Jan 2026 — now</div>
 <h3><a href="https://arkero.ai">Arkero</a></h3><div class="role">Founding Engineer / FDE · Seattle, WA</div><p class="lead"><span>I built Arkero Commercial, a sponsorship CRM for football clubs.</span> <span>Seven clubs use it. Three signed with Arkero for this product.</span></p>
 <p>I joined as the second engineering hire at a startup with $6M in seed funding. I work directly with club staff on sponsorship sales, finance and stadium operations.</p>
@@ -240,12 +142,20 @@ html:has(dialog[open]){overflow:hidden}
 <a href="https://www.linkedin.com/feed/update/urn:li:share:7515717263367340032/" aria-haspopup="dialog"><img src="assets/cards/s/arkero-3.jpg" alt="" loading="lazy"><span>Talking AI with football and cricket executives in London<small>Shivaas Gulati · LinkedIn ↗</small></span></a>
 </div>
 </div></article>
+<article id="dubhacks-next" class="entry">
+<span class="mark next" aria-hidden="true"><img src="assets/logos/dubhacks-next.png" width="40" height="40" alt=""></span>
+<div class="entry-copy"><div class="date">Dec 2025 — Apr 2026</div>
+<h3><a href="https://next.dubhacks.co/">DubHacks NEXT</a></h3>
+<div class="role">Entrepreneur in Residence</div>
+<p class="lead"><span>I built Humet to help engineering teams track how they use AI.</span> <span>It connects coding sessions to code changes and token usage.</span></p>
+<p>Humet records Claude Code sessions and Git activity locally. Engineers can review what an agent changed, how many tokens it used and how much of its work they kept.</p>
+</div></article>
 <article id="hack-chewy" class="entry">
 <span class="mark chewy" aria-hidden="true"><img src="assets/logos/chewy.png" width="40" height="40" alt=""></span><div class="entry-copy"><div class="date">Apr 2025 — Dec 2025</div>
 <h3>Chewy</h3><div class="role">Software Engineer I · Bellevue, WA</div><p class="lead"><span>I worked on order routing and supply chain simulations.</span> <span>I cut import time by 30% and simulation time by 25%.</span></p><div class="strip"><a class="photo" href="assets/cards/s/chewy-1.jpg" aria-label="Enlarge photo of Chewy hackathon team holding up their signs" aria-haspopup="dialog"><img src="assets/cards/s/chewy-1.jpg" alt="Chewy hackathon team holding up their signs" loading="lazy"></a></div>
 <ul><li>Worked full-time while studying at UW, on order-routing and supply chain simulations.</li><li>Collaborated with an ML engineer and two BI engineers to build an agentic Apache Airflow framework for ET-AI-L pipelines, delivering 11 automated workflows; placed third of 200 in the internal hackathon.</li><li>I used custom PostgreSQL indexes and automated batch imports to speed up order routing and supply chain simulations.</li><li>Built infrastructure for a dashboard reviewed weekly by the COO and Ops-Tech organization.</li><li>Designed a cross-account AWS SNS/SQS event pipeline and Dockerized Lambda in Terraform to automate order-routing reasoning.</li></ul>
 </div></article>
-<article class="entry">
+<article id="uw-research" class="entry">
 <span class="mark uw" aria-hidden="true"><img src="assets/logos/uw.svg" width="40" height="40" alt=""></span><div class="entry-copy"><div class="date">Dec 2023 — Jun 2024</div><h3>University of Washington iSchool</h3><div class="role">Undergraduate Researcher · Seattle, WA</div><p class="lead"><span>I built a Chrome extension that adds context to news headlines.</span> <span>We tested it with 35+ participants.</span></p><ul><li>The Chrome extension used GPT-3.5 and spaCy to summarize the articles behind the headlines.</li><li>Conducted 20+ user interviews and a 35+ participant impact study; work submitted for CHI 2025.</li></ul></div></article>
 </section>
 <section id="contributions"><h2>Open source &amp; contributions</h2>
@@ -281,7 +191,7 @@ html:has(dialog[open]){overflow:hidden}
 <span class="mark meta" aria-hidden="true"><img src="assets/logos/meta.webp" width="40" height="40" alt=""></span><div class="entry-copy"><div class="date">Jun 2025</div><h3><a href="https://github.com/parsakhaz/open-ai-stylist">OpenStylist</a> — 7th place</h3><div class="role">Meta hackathon</div><p class="lead"><span>We built an open-source AI stylist.</span> <span>Our demo drew 150,000+ views on Reddit.</span></p><p>We placed seventh in a field of 300+ participants. The open-source Next.js project earned 75+ GitHub stars.</p><p class="links"><a href="https://www.reddit.com/r/vibecoding/comments/1llzipu/i_used_ai_to_build_an_ai_stylist_in_24_hours_and/">Reddit</a></p></div><figure class="media"><a href="https://www.reddit.com/r/vibecoding/comments/1llzipu/i_used_ai_to_build_an_ai_stylist_in_24_hours_and/"><video muted loop playsinline preload="metadata" poster="assets/demos/openstylist.jpg" src="assets/demos/openstylist.mp4" aria-label="OpenStylist demo video"></video><span class="tag">See it on Reddit →</span></a></figure></article>
 </section>
 <section id="community"><h2 class="vh">Community</h2>
-<article class="entry">
+<article id="esec" class="entry">
 <span class="mark esec" aria-hidden="true"><img src="assets/stories/esec-logo.png" width="40" height="40" alt=""></span><div class="entry-copy"><div class="date">Oct 2024 — now</div><h3><a href="https://www.esecuw.org/">TAMID / ESEC UW</a></h3><div class="role">Founder &amp; President</div><p class="lead"><span>I founded UW’s TAMID chapter, now ESEC.</span> <span>We grew to 80+ members and advised at least six startups.</span></p><ul><li>We connected UW students with founders in Seattle and Israel.</li><li>Hosted roughly 20 speaker nights with founders, CEOs and investors, including Bob Muglia, Oren Etzioni and Greg Gottesman.</li><li>Ran an internship program connecting members to Israeli companies.</li><li>Hosted Zero-to-One, UW's first Startupathon, with 200+ participants, 40 teams and $5.7K in prizes.</li></ul></div></article>
 <article class="entry" id="sammamish-sports">
 <span class="mark ssf" aria-hidden="true"><img src="assets/logos/ssf.png" width="40" height="40" alt=""></span><div class="entry-copy"><div class="date">Sammamish, WA</div>
@@ -302,7 +212,7 @@ html:has(dialog[open]){overflow:hidden}
 <p><a href="mailto:eyal.shechtman@gmail.com">eyal.shechtman@gmail.com</a></p>
 <nav aria-label="Footer"><a href="/room.html">Enter the 3D room</a><a href="#">Back to top</a></nav></footer>
 </main>
-<script src="src/resume.js?v=5"></script>
+<script src="src/resume.js?v=6"></script>
 <dialog id="photo-view" aria-label="Enlarged photo">
 <form method="dialog"><button autofocus>Close ×</button></form>
 <img alt="">
