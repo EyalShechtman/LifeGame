@@ -483,3 +483,44 @@ body[data-station="bar"] #stSub{display:none}
 #stActs .btn:focus-visible{outline:2px solid #f5d7a2;outline-offset:2px}
 #stActs .btn:hover{filter:brightness(1.15)}
 #stActs .ghost:hover{background:#ffffff12}
+
+/* The flag opens a self-contained keyboard and touch puzzle. */
+#flagStory{width:min(560px,94vw);max-width:none;max-height:92dvh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:clamp(14px,4vw,32px);margin:auto;background:linear-gradient(145deg,#14283a,#09121c 75%);border:1px solid #c4ac794f;border-radius:16px;box-shadow:0 24px 90px #000b;color:#f8f0de;font:15px/1.5 var(--body);touch-action:pan-y}
+#flagStory::backdrop{background:#03070dba;backdrop-filter:blur(6px)}
+#flagStory header,#flagStory .entry,#flagStory .puzzle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#flagStory header,.misses{color:#e6c786;font:600 11px var(--body);letter-spacing:.11em;text-transform:uppercase}
+#flagStory button,#flagStory input{border:1px solid #bad0de38;border-radius:7px;background:#ffffff09;color:inherit;font:600 15px var(--body);min-height:40px;padding:0;cursor:pointer}
+#flagStory button:focus-visible,#flagStory input:focus-visible{outline:2px solid #f8d58c;outline-offset:2px}
+#flagStory .dismiss{min-width:40px;font-size:17px}
+#flagStory h2{font:600 clamp(24px,5vw,34px)/1.15 Georgia,serif;margin:8px 0 18px}
+#flagStory .puzzle{background:#02081266;border-block:1px solid #c4ac7930;padding:15px 0;justify-content:space-evenly}
+#flagStory svg{width:clamp(38px,11vw,68px);color:#c3d2dd}
+#flagStory svg[data-misses="0"] :is(circle,.torso,.legs),#flagStory svg[data-misses="1"] :is(.torso,.legs),#flagStory svg[data-misses="2"] .legs{visibility:hidden}
+#flagStory .slots{display:flex;gap:.65em;color:#fff;font:600 clamp(15px,4.1vw,29px)/1.45 monospace;letter-spacing:.11em}
+#flagStory p{margin:14px 0;color:#c6d2dc}
+#flagStory .letters div{display:flex;justify-content:center;gap:clamp(2px,.8vw,6px);margin-bottom:6px}
+#flagStory .letters button{width:9%;flex-shrink:1;min-width:0;touch-action:manipulation}
+#flagStory button:hover:enabled{background:#e6c7862b}
+#flagStory .letters .hit{color:#b0edc8;background:#194531}
+#flagStory .letters .miss{opacity:.45;text-decoration:line-through}
+#flagStory :disabled{cursor:default;opacity:.65}
+#flagStory .entry{margin-top:18px}
+#flagStory input{flex:1;min-width:0;padding:0 12px;font-size:16px;cursor:text}
+#flagStory button[type=submit]{padding:0 18px;background:#e6c786;color:#211810}
+#flagStory [role=status]{color:#f0ce8c;margin:8px 0 0;min-height:1.5em}
+#flagStory form[hidden]+[role=status]:empty{display:none}
+#flagStory section{border-top:1px solid #bad0de33;padding:14px 0}
+#flagStory h3{margin:0;font:600 17px var(--body);color:#e6c786}
+#flagStory section p{margin:6px 0 0}
+#flagStory section a{display:inline-block;margin-top:8px;color:#f8f0de;text-underline-offset:4px}
+@media(max-width:380px){#flagStory .slots{font-size:13px}#flagStory .letters button{font-size:13px}}
+@media(max-height:500px) and (orientation:landscape){
+ #flagStory{width:min(94vw,840px);padding:12px 18px}
+ #flagStory h2{font-size:24px;margin:0 0 8px}
+ #flagStory form{display:grid;grid-template-columns:41% 1fr;grid-template-rows:auto auto;gap:8px 20px}
+ #flagStory .letters{grid-column:2;grid-row:1}
+ #flagStory .slots{font-size:clamp(12px,2vw,19px)}
+ #flagStory svg{width:40px}
+ #flagStory form p{font-size:12px;margin:0}
+ #flagStory .entry{margin:0}
+}

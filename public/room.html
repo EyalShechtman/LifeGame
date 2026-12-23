@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=27">
+<link rel="stylesheet" href="src/styles.css?v=28">
 
 <button type="button" id="closeSeattle" hidden>← Back to room</button>
 <div id="stage"></div>
@@ -105,6 +105,7 @@
     <button type="button" class="cover" id="hmPlay"><span class="ph" aria-hidden="true"></span><span class="cv"><span class="pl" aria-hidden="true">▶</span><span><b>View three highlights</b><small id="hmPlayN">Arkero, BeamBell and Panenka</small></span></span></button>
     <button type="button" class="row" id="hmAll"><span class="ic" aria-hidden="true">♠</span><span class="w"><b>All seven stories</b><small>Work, projects and community</small></span><span class="ar" aria-hidden="true">›</span></button>
     <a class="row" id="hmWork" href="/"><span class="ic" aria-hidden="true">≡</span><span class="w"><b>Work &amp; projects</b><small>Résumé and links</small></span><span class="ar" aria-hidden="true">›</span></a>
+    <button type="button" class="row" id="hmFlag"><span class="ic" aria-hidden="true">♦</span><span class="w"><b>Projects for the Mossad</b><small>Unlock with a password or play Hangman</small></span><span class="ar">›</span></button>
     <button type="button" class="row" id="hmRoom"><span class="ic t" aria-hidden="true"></span><span class="w"><b>Enter the 3D room</b><small>Best on desktop</small></span><span class="ar" aria-hidden="true">›</span></button>
     <nav class="hmLinks" aria-label="Contact"><a href="mailto:eyal.shechtman@gmail.com">Email</a><a href="https://www.linkedin.com/in/eyal-shechtman">LinkedIn</a><a href="https://github.com/EyalShechtman">GitHub</a></nav>
   </div>
@@ -135,12 +136,31 @@
   </div>
 </div>
 
+<dialog id="flagStory" aria-labelledby="flagHeading">
+  <header><span>♦ &nbsp; The Card Room</span><button class="dismiss" type="button" aria-label="Close">✕</button></header>
+  <h2 id="flagHeading">Projects for the Mossad</h2>
+  <form hidden autocomplete="off">
+    <div class="puzzle">
+      <svg viewBox="0 0 70 92" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 88H45 M12 88V5H49V16 M12 24L31 5"/>
+        <circle cx="49" cy="25" r="9"/><path class="torso" d="M49 34V60M34 48L49 38L64 48"/><path class="legs" d="M36 78L49 60L62 78"/>
+      </svg>
+      <div><div class="slots" aria-live="polite"></div><small class="misses"></small></div>
+    </div>
+    <p>Guess a letter or enter the password. Three misses lock the game for one minute. A wrong password counts as a miss.</p>
+    <div class="letters" role="group" aria-label="Guess a letter"></div>
+    <div class="entry"><input type="password" placeholder="Password" aria-label="Password" maxlength="40" autocapitalize="off" spellcheck="false" autocomplete="off"><button type="submit">Unlock</button></div>
+  </form>
+  <p role="status"></p>
+  <article hidden></article>
+</dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="src/flag.js?v=1"></script>
 <script type="module" src="src/phone.js?v=23"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=27').catch(error => {
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=28').catch(error => {
   console.error(error);
   document.getElementById('startBtn').textContent = 'Room unavailable. Reload to retry.';
 }); };

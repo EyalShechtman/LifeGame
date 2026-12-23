@@ -1,3 +1,4 @@
+import { openFlag } from './flag.js?v=1';
 import { parquet, wallpaper, fireBed, clockFace } from './interior.js';
 import { fitFace, rigTail, rigArms, restoreArms, cue, perform } from './performance.js?v=4';
 import { skyline } from './skyline.js?v=2';
@@ -1312,7 +1313,7 @@ seatRing.rotation.x = -Math.PI / 2; seatRing.position.set(SEAT.x, .01, SEAT.z + 
 
 /* ---------------- interactables ---------------- */
 const SPOTS = [
-  { id:'projects', pos:new THREE.Vector3(flagX, 0, -RD / 2 + .9), r:1.3, label:'see all projects' },
+  { id:'projects', pos:new THREE.Vector3(flagX, 0, -RD / 2 + .9), r:1.3, label:'unlock Projects for the Mossad' },
   { id:'soccer', pos:new THREE.Vector3(-RW / 2 + .9, 0, -1.6), r:1.3, label:'see soccer photos' },
   { id:'piano', pos:new THREE.Vector3(PN.seat.x - .55, 0, PN.z), r:.8, label:'play the piano', dot:'#8be08b' },
   { id:'sit', pos:SEAT.clone().add(new THREE.Vector3(0, 0, .5)), r:.85, label:'join the table' }
@@ -1675,6 +1676,15 @@ Promise.all([loadGlb('assets/dog_rigged.glbz'),loadGlb('assets/dog_head.glbz')])
   startBtn.textContent = 'Join the table';
   if(location.hash === '#seattle') skylineBtn.click();
   if(location.hash === '#walk') start(false);
+  if(location.hash === '#flag'){
+    start(false);
+    greeting=0;
+    dog.position.set(flagX,0,-RD/2+1.25);
+    dog.rotation.y=Math.PI;
+    camPos.set(flagX+.38,1.35,-.9);
+    camLook.set(flagX,1.73,-RD/2);
+    doAct('projects');
+  }
   if(location.hash === '#bar'){
     start(false); greeting=0; dog.position.set(-3.1,0,2.1); dog.rotation.y=-Math.PI/2;
     camPos.set(-2.18,1.27,2.68);camLook.set(-4.6,1.03,2.1);
@@ -1743,7 +1753,7 @@ function pickAt(x, y){
   const hit = _pickRay.intersectObjects(scene.children, true).find(h => !seeThrough(h.object) && h.object !== ember);
   const act = hit && hit.object.userData.act;
   if (!act) return null;
-  if (act === 'seattle' || act.startsWith('tv:')) return act;
+  if (act === 'seattle' || act === 'projects' || act.startsWith('tv:')) return act;
   if (Math.hypot(hit.point.x - dog.position.x, hit.point.z - dog.position.z) > PICK_REACH) return null;
   return act;
 }
@@ -2099,7 +2109,13 @@ startBtn.addEventListener('click', () => start());
 /* ---------------- interactions ---------------- */
 let nearSpot = null;
 function interact(){ if (mode === 'walk' && nearSpot) doAct(nearSpot.id); }
+const flagDialog = document.getElementById('flagStory');
 function doAct(act){
+  if (act === 'projects'){
+    if (document.pointerLockElement) document.exitPointerLock();
+    for(const key in keys) keys[key]=false;
+    return openFlag(()=>mark('projects'));
+  }
   if (act === 'sit') return sitDown();
   if (act.startsWith('tv:')) { enterSoccer(); return soccerKey('watch' + act.slice(3)); }
   if (act === 'soccer') return enterSoccer();
@@ -3682,7 +3698,7 @@ function frame(now){
   // Once a reel fills the screen, the iframe is independently composited.
   const watching = mode === 'soccer' && playing >= 0 && tvWrap.style.opacity === '1';
   const frameInterval = watching ? 120 : LITE ? 31 : 15;
-  if (now-lastFrame < frameInterval || document.hidden || portraitGate.matches || !readerEl.hidden || mode === 'modal'){ requestAnimationFrame(frame); return; }
+  if (now-lastFrame < frameInterval || document.hidden || flagDialog.open || portraitGate.matches || !readerEl.hidden || mode === 'modal'){ requestAnimationFrame(frame); return; }
   lastFrame = now;
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
 
