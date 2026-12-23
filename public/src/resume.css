@@ -2,7 +2,9 @@
 body{font:400 16px/1.55 system-ui,sans-serif;letter-spacing:-.008em}
 main{padding-top:62px}
 header{margin-bottom:20px}
-h1{font-size:32px;font-weight:600;letter-spacing:-.045em;margin-bottom:10px}
+@font-face{font-family:"Rock Salt";src:url("../assets/fonts/rock-salt.woff2") format("woff2");font-weight:400;font-display:swap}
+h1{font-family:"Rock Salt",cursive;font-size:38px;line-height:1.5;letter-spacing:0;font-weight:400;margin:0 0 22px}
+@media(max-width:560px){h1{font-size:min(28px,7.4vw);margin-top:22px}}
 header p{max-width:100%;color:#37424d}
 header .contact{margin-top:14px}
 main section>h2,main section>h2.vh{
@@ -69,7 +71,6 @@ main .entry .media :is(video,img){aspect-ratio:3/2}
  main .entry .media{width:100%;margin:5px 0}
  main .entry .media :is(video,img){aspect-ratio:16/9}
  main{padding-top:38px}
- h1{font-size:28px}
 }
 @media print{
  .reveal::after{display:none}
