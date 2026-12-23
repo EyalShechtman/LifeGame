@@ -78,6 +78,71 @@ function miss(){
   } else message.textContent=state.misses===2?'One miss left.':'Two misses left.';
   save();
 }
+// The two chambers voted on different sets of bills. Keep their scales separate.
+function scoreChart(chambers){
+  const figure=node('figure','');
+  const tabs=node('div','');
+  tabs.className='chambers';
+  const plot=node('div','');
+  plot.setAttribute('aria-live','polite');
+  const names=['House','Senate'];
+  function draw(index){
+    Array.from(tabs.children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
+    plot.replaceChildren();
+    const limit=index===0 ? 28 : 3;
+    const step=index===0 ? .5 : .1;
+    const bins=chambers[index].map(scores=>{
+      const counts=Array(Math.round(limit/step)+1).fill(0);
+      for(const score of scores) counts[Math.round(score/step)]++;
+      return counts;
+    });
+    const peak=Math.max(...bins.flat());
+    chambers[index].forEach((scores,party)=>{
+      const middle=Math.floor(scores.length/2);
+      const median=(scores[middle]+scores[Math.floor((scores.length-1)/2)])/2;
+      const row=node('div','');
+      row.className=party?'republican':'democrat';
+      const label=node('div','');
+      label.className='scoreLabel';
+      label.append(node('span',(party?'Republicans':'Democrats')+' · '+scores.length),node('strong','Median '+median.toFixed(1)));
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 420 76');
+      svg.setAttribute('aria-hidden','true');
+      const width=420/bins[party].length;
+      bins[party].forEach((count,i)=>{
+        if(!count) return;
+        const bar=document.createElementNS(svg.namespaceURI,'rect');
+        const height=72*count/peak;
+        bar.setAttribute('x',i*width+1);
+        bar.setAttribute('width',width-2);
+        bar.setAttribute('y',76-height);
+        bar.setAttribute('height',height);
+        bar.dataset.count=count;
+        const title=document.createElementNS(svg.namespaceURI,'title');
+        title.textContent=count+' at approximately '+(i*step).toFixed(1);
+        bar.append(title);
+        svg.append(bar);
+      });
+      row.append(label,svg);
+      plot.append(row);
+    });
+    const axis=node('div','');
+    axis.className='scoreAxis';
+    for(const value of (index===0?[0,7,14,21,28]:[0,1,2,3])) axis.append(node('span',value));
+    plot.append(axis);
+  }
+  names.forEach((name,i)=>{
+    const button=node('button',name);
+    button.type='button';
+    button.onclick=()=>draw(i);
+    tabs.append(button);
+  });
+  figure.append(node('figcaption','Weighted vote scores · September 2024'),tabs,plot,
+    node('p','Taller bars mean more lawmakers scored near that value. Higher scores indicate more support for Israel under my scoring system. Compare within each chamber.'));
+  draw(0);
+  return figure;
+}
+
 async function unlock(answer,run){
   const keyMaterial=await crypto.subtle.importKey('raw',encoder.encode(answer),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(data.salt),iterations:data.iterations,hash:'SHA-256'},keyMaterial,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -90,9 +155,10 @@ async function unlock(answer,run){
     return;
   }
   if(session!==run) return;
-  for(const [heading,copy,url] of JSON.parse(new TextDecoder().decode(plain))){
+  for(const [heading,copy,url,results] of JSON.parse(new TextDecoder().decode(plain))){
     const section=node('section','');
     section.append(node('h3',heading),node('p',copy));
+    if(results) section.append(scoreChart(results));
     if(url){
       const link=node('a','View the project on GitHub ↗');
       link.href=url;link.target='_blank';link.rel='noopener';
@@ -152,7 +218,7 @@ export async function openFlag(done){
   message.textContent='Loading…';
   try{
     if(!crypto.subtle) throw Error();
-    data ??= await fetch('assets/flag.json?v=1').then(r=>r.json());
+    data ??= await fetch('assets/flag.json?v=2').then(r=>r.json());
     if(session!==run) return;
     board=data.slots.map(x=>x?'_':' ');
     for(const letter of state.guesses){

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="src/styles.css?v=28">
+<link rel="stylesheet" href="src/styles.css?v=29">
 
 <button type="button" id="closeSeattle" hidden>← Back to room</button>
 <div id="stage"></div>
@@ -155,12 +155,12 @@
   <article hidden></article>
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="src/flag.js?v=1"></script>
+<script type="module" src="src/flag.js?v=2"></script>
 <script type="module" src="src/phone.js?v=23"></script>
 <script type="module">
 /* the 3D room loads only when it can be seen: never while a phone is held upright (the feed covers it) */
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)');
-const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=28').catch(error => {
+const room = () => { upright.removeEventListener('change', onTurn); import('./src/main.js?v=29').catch(error => {
   console.error(error);
   document.getElementById('startBtn').textContent = 'Room unavailable. Reload to retry.';
 }); };

@@ -1,4 +1,4 @@
-import { openFlag } from './flag.js?v=1';
+import { openFlag } from './flag.js?v=2';
 import { parquet, wallpaper, fireBed, clockFace } from './interior.js';
 import { fitFace, rigTail, rigArms, restoreArms, cue, perform } from './performance.js?v=4';
 import { skyline } from './skyline.js?v=2';

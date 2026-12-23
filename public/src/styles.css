@@ -524,3 +524,14 @@ body[data-station="bar"] #stSub{display:none}
  #flagStory form p{font-size:12px;margin:0}
  #flagStory .entry{margin:0}
 }
+#flagStory figure{margin:16px 0 6px;padding:clamp(10px,2vw,18px);background:#050e18a8;border:1px solid #ffffff20;border-radius:10px}
+#flagStory figcaption{font:600 14px/1.4 var(--body)}
+#flagStory .chambers{display:flex;gap:6px;margin:12px 0}
+#flagStory .chambers button{flex:1;min-height:36px;font-size:14px}
+#flagStory .chambers button[aria-pressed=true]:enabled{color:#172031;background:#e6c786}
+#flagStory figure svg{display:block;width:100%;border-bottom:1px solid #ffffff36;fill:currentColor;color:inherit}
+#flagStory .democrat{color:#86c9ff;margin-bottom:12px}
+#flagStory .republican{color:#ffa68c}
+#flagStory .scoreLabel,#flagStory .scoreAxis{display:flex;justify-content:space-between;font-size:clamp(11px,3vw,13px);font-variant-numeric:tabular-nums}
+#flagStory .scoreAxis{color:#adc0d6;padding:3px 1%}
+#flagStory figure p{font-size:13px;line-height:1.5}
