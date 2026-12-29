@@ -1,0 +1,11 @@
+# Eyal Shechtman
+
+> personal website. Eyal Shechtman on building software for football clubs, playing football and teaching a chess bot to play like him.
+
+## Facts
+
+- Email: eyal.shechtman@gmail.com
+
+## Website
+
+- [Eyal Shechtman](https://eyalshechtman.com/)
